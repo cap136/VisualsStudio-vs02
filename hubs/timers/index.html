@@ -432,7 +432,7 @@ function updLinks(){const p=P();if(!p)return;const base=location.href.split(/[?#
  const s=new URL(base);s.searchParams.set("run",p.id);s.searchParams.set("lock","1");if(SHARE)s.searchParams.set("share","1");$("#copy").dataset.url=s.toString()+pk}
 $("#copy").onclick=()=>{const u=$("#copy").dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#copied").textContent=`✓ ${TM.link} copied. They only see the timer, not the Studio.`}).catch(()=>prompt("Copy this link:",u))};
 $("#bankBtn").onclick=openBank;
-$("#new").onclick=()=>{edTab="what";const p={id:T.uid(),name:"New timer",emoji:"⏱️",source:"manual",min:5,label:"",pic:"⏱️",style:"wedge",opts:{}};L.push(p);autoTag(p);cur=p.id;save();drawAll();$("#nm").select()};
+$("#new").onclick=()=>{edTab="what";const p={id:T.uid(),name:"Timer",emoji:"⏱️",source:"manual",min:5,label:"Timer",pic:"⏱️",style:"wedge",opts:{}};L.push(p);autoTag(p);cur=p.id;save();drawAll();$("#nm").select()};
 function pubNote(s){const g=T.gh();const el=$("#pub");
  if(s==="busy")el.textContent="⏳ Publishing to every device…";
  else if(s==="ok")el.textContent="✅ Published. Every device gets your timers in a minute or two.";
