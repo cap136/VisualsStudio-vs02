@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" data-share="1">
 <head>
-<meta charset="utf-8"><script src="../../scope.js?v=farm8"></script>
-<script src="../../swap.js?v=farm8"></script>
+<meta charset="utf-8"><script src="../../scope.js?v=farm9"></script>
+<script src="../../swap.js?v=farm9"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-<script src="../../config.js?v=farm8"></script>
-<script src="../../pics.js?v=farm8"></script>
-<script src="../shared/daywheel.js?v=farm8"></script>
-<script src="../shared/timers.js?v=farm8"></script>
+<script src="../../config.js?v=farm9"></script>
+<script src="../shared/vsset.js?v=farm9"></script>
+<script src="../../pics.js?v=farm9"></script>
+<script src="../shared/daywheel.js?v=farm9"></script>
+<script src="../shared/timers.js?v=farm9"></script>
 <style>
 /* Visuals Studio (was Timer Studio): build visual timers and routines once, use them everywhere.
    ?run=ID opens one timer full screen (add &lock=1 to hide the Studio link). */
@@ -149,7 +150,7 @@ body.run #runT .tt[data-bg=wall]{background:none!important}
 .pz{width:1.3in;height:1.3in;border:1.5px dashed #8a7f99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.03in;--pw:.85in;break-inside:avoid;page-break-inside:avoid}.pz .pc-p{margin:0}.pz b{font-size:10pt;text-align:center;line-height:1.1}.pz.tk .pc-p{border:2px solid #1d1626;border-radius:50%;padding:.06in}.pz .lt{font:900 44pt Nunito,sans-serif}
 .modes{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:3px;margin-bottom:10px}.modes button{flex:1;border:none;background:none;border-radius:9px;padding:6px 4px;font-weight:900;min-height:40px;font-size:14px}.modes button[aria-pressed=true]{background:#fff;box-shadow:0 1px 0 2px var(--ink)}
 body.cbmode #vPv,body.cbmode #ed,body.cbmode #visSide{display:none}
-body.btmode #vPv,body.btmode #ed,body.btmode #visSide,body.btmode #cbSide,body.btmode #cbPv,body.btmode #cbEd{display:none!important}#btBox,#btSide{display:none}body.btmode #btBox,body.btmode #btSide{display:block}#btBox{grid-column:2 / -1;padding:8px}#btBox iframe{width:100%;height:min(820px,calc(100vh - 120px));border:0;border-radius:14px}@media(max-width:760px){#btBox{grid-column:auto}}#cbSide,#cbPv,#cbEd{display:none}body.cbmode #cbSide,body.cbmode #cbPv,body.cbmode #cbEd{display:block}
+body.btmode #vPv,body.btmode #ed,body.btmode #visSide,body.btmode #cbSide,body.btmode #cbPv,body.btmode #cbEd{display:none!important}#btBox,#btSide,#pgBox,#pgSide,#setBox,#setSide{display:none}body.pgmode #pgBox,body.pgmode #pgSide,body.setmode #setBox,body.setmode #setSide{display:block}body.pgmode #vPv,body.pgmode #ed,body.pgmode #visSide,body.pgmode #cbSide,body.pgmode #cbPv,body.pgmode #cbEd,body.setmode #vPv,body.setmode #ed,body.setmode #visSide,body.setmode #cbSide,body.setmode #cbPv,body.setmode #cbEd{display:none!important}#pgBox,#setBox{grid-column:2 / -1}#pgBox iframe{width:100%;height:min(820px,calc(100vh - 120px));border:0;border-radius:14px}.modes{flex-wrap:wrap}.modes>*{flex:1 1 30%!important}.modelink{flex:1;display:flex;align-items:center;justify-content:center;border-radius:9px;padding:6px 4px;font-weight:900;min-height:40px;font-size:14px;color:inherit;text-decoration:none;text-align:center}.modes .modelink:hover{background:#fff}.pgrow{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:12px;padding:6px 8px;margin-bottom:6px}.pgrow .pe{font-size:22px;width:30px;text-align:center}.pgrow .pn{flex:1;min-width:0}.pgrow .pn input{width:100%}.pgrow small{display:block;color:var(--mute);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:760px){#pgBox,#setBox{grid-column:auto}}body.btmode #btBox,body.btmode #btSide{display:block}#btBox{grid-column:2 / -1;padding:8px}#btBox iframe{width:100%;height:min(820px,calc(100vh - 120px));border:0;border-radius:14px}@media(max-width:760px){#btBox{grid-column:auto}}#cbSide,#cbPv,#cbEd{display:none}body.cbmode #cbSide,body.cbmode #cbPv,body.cbmode #cbEd{display:block}
 .cbprev{--pic:120px;--fs:22px;--hs:17px;overflow:auto}.cbprev>.pc{flex:1;border-radius:16px;padding:12px;gap:8px}.cbprev>.cbcards{flex:1;align-content:start}
 .cbprev [data-slot]{cursor:pointer;outline:3px dashed transparent;outline-offset:2px}.cbprev [data-slot]:hover{outline-color:var(--accent)}.cbprev [data-slot].on{outline:4px solid #ff6b4a}
 .cbbank{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px;max-height:230px;overflow:auto}.cbt{border:2px solid var(--line);border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900;padding:4px 2px;min-height:58px}.cbt span{font-size:26px;line-height:1.1}
@@ -160,14 +161,14 @@ body.btmode #vPv,body.btmode #ed,body.btmode #visSide,body.btmode #cbSide,body.b
 </head>
 <body>
 <header>
- <h1>🎨 Visuals Studio</h1>
+ <h1>🎨 <span id="vsTitle">Visuals Studio</span></h1>
  <span class="note nosh">Make timers and routines once. Use them on Today, Screens, My Home and student devices.</span><span class="note shonly">Make visual timers and routines. Show them full screen, or send a link to a participant's phone or tablet. Everything you make stays in this browser.</span>
  <span class="sp"></span>
- <a class="btn sm" href="../../" target="_blank" rel="noopener">❓ How it works</a>
+ <a class="btn sm" id="howBtn" href="../../" target="_blank" rel="noopener">❓ How it works</a><button class="btn sm" id="setBtn" type="button">⚙️ Settings</button>
 </header>
 <main>
- <section class="box side"><div class="modes" role="tablist"><button data-mode="vis" aria-pressed="true">🎨 My visuals</button><button data-mode="cb" aria-pressed="false">🃏 Choice Boards</button><button data-mode="bt" aria-pressed="false">🧪 Bottle</button></div>
-  <div id="btSide"><h2 style="margin:0 0 6px">🧪 Sensory bottle</h2><p class="note">Build a calm-down bottle: pick the bottle, the liquid (how slow things fall) and the color, then drop in glitter, pom poms, beads, toys and more.</p><p class="note">Shake it, flip it, or drag it to move everything. It shows how long it takes to settle, so it works as a calm-down timer.</p><p class="note"><b>🔗 Personal link</b> opens just the bottle on a phone or tablet, and <b>📱 Tilt</b> lets them tip the device to move it.</p><a class="btn sm" href="../bottle/" target="_blank" rel="noopener">Open in its own tab ↗</a></div><div id="cbSide"></div><div id="visSide"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="listName" contenteditable="plaintext-only" spellcheck="false" title="Tap to name your list" aria-label="List name (tap to rename)">✏️ Rename</h2><span class="row" style="gap:6px"><button class="btn pri sm" id="new">＋ New</button><button class="btn yel sm" id="bankBtn">📚 Bank</button></span></div>
+ <section class="box side"><div class="modes" role="tablist" id="modes"></div>
+  <div id="setSide"><h2 style="margin:0 0 6px">⚙️ Settings</h2><p class="note">Choose the content, which tabs show, add your own tabs, hide looks you don't use, and lock settings with a staff PIN.</p></div><div id="pgSide"></div><div id="btSide"><h2 style="margin:0 0 6px">🧪 Sensory bottle</h2><p class="note">Build a calm-down bottle: pick the bottle, the liquid (how slow things fall) and the color, then drop in glitter, pom poms, beads, toys and more.</p><p class="note">Shake it, flip it, or drag it to move everything. It shows how long it takes to settle, so it works as a calm-down timer.</p><p class="note"><b>🔗 Personal link</b> opens just the bottle on a phone or tablet, and <b>📱 Tilt</b> lets them tip the device to move it.</p><a class="btn sm" href="../bottle/" target="_blank" rel="noopener">Open in its own tab ↗</a></div><div id="cbSide"></div><div id="visSide"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="listName" contenteditable="plaintext-only" spellcheck="false" title="Tap to name your list" aria-label="List name (tap to rename)">✏️ Rename</h2><span class="row" style="gap:6px"><button class="btn pri sm" id="new">＋ New</button><button class="btn yel sm" id="bankBtn">📚 Bank</button></span></div>
   <p class="note" id="nameHint" style="margin:-4px 0 8px">Tap <b>✏️ Rename</b> to give your list a name (like your crew or program).</p>
   <input type="search" id="find" placeholder="Search" aria-label="Search my timers and routines">
   <select id="tagF" aria-label="Show timers for a participant, crew or skill area" hidden></select>
@@ -183,6 +184,8 @@ body.btmode #vPv,body.btmode #ed,body.btmode #visSide,body.btmode #cbSide,body.b
   <div class="stage cbprev" id="cbStage"></div><p class="note"><span class="edhint">Tap a box to pick its picture,</span> or tap one in the bank and it fills the next empty box. Nothing here is saved: print it, then Start over.</p></section>
  <section class="box" id="cbEd"></section>
 <section class="box" id="btBox"></section>
+<section class="box" id="pgBox"></section>
+<section class="box" id="setBox"></section>
 </main>
 <div class="modal" id="bankM" hidden><section class="box" id="bankBox" role="dialog" aria-modal="true" aria-label="Bank"></section></div>
 <div class="modal" id="printM" hidden><section class="box" id="printBox" role="dialog" aria-modal="true" aria-label="Print"></section></div>
@@ -221,7 +224,8 @@ let live=null,bankGroup="All",edTab="what",famF="All",kindF="all",findQ="";
 const save=()=>{T.savePresets(L);pubNote()};
 /* ---------- sort timers by student, class and subject ----------
    classes and subjects are saved with the timer; student names stay in this browser only (never published) */
-const TAGK=[["who","👤","Participants","participant"],["cls","🧑‍🌾","Crews","crew"],["subj","📚","Skill areas","skill area"]];
+const TM=window.VS?VS.terms():{Persons:"Students",person:"student",Groups:"Classes",group:"class",Topics:"Subjects",topic:"subject",grpE:"🏫",sortEx:"",link:"Student link"};
+const TAGK=[["who","👤",TM.Persons,TM.person],["cls",TM.grpE,TM.Groups,TM.group],["subj","📚",TM.Topics,TM.topic]];
 function getWho(){try{return JSON.parse(localStorage.getItem("td_visuals_who"))||{}}catch(e){return{}}}
 function setWho(m){try{localStorage.setItem("td_visuals_who",JSON.stringify(m))}catch(e){}}
 function tagsOf(p){const t=p.tags||{};return{who:getWho()[p.id]||[],cls:t.cls||[],subj:t.subj||[]}}
@@ -262,7 +266,7 @@ function closeBank(){$("#bankM").hidden=true;$("#bankBtn").focus()}
 $("#bankM").onclick=e=>{if(e.target.id==="bankM")closeBank()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bankM").hidden)closeBank()});
 function drawBank(){
- const G=["All",...new Set(T.BANK.map(b=>b.g))],have=new Set(L.map(p=>p.name));const items=T.BANK.filter(b=>(bankGroup==="All"||b.g===bankGroup)&&!(SHARE&&b.source==="day"));
+ const BK=T.BANK.filter(b=>!(VSS.hideBank||[]).includes(b.g));const G=["All",...new Set(BK.map(b=>b.g))],have=new Set(L.map(p=>p.name));const items=BK.filter(b=>(bankGroup==="All"||b.g===bankGroup)&&!(SHARE&&b.source==="day"));
  $("#bankBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">📚 Bank</h2><button class="btn sm gh" id="bankX">✕ Close</button></div>
   <p class="note">Ready-made timers and routines. Tap ＋ Add, then change anything: pictures, minutes, how it looks. Tap a card's picture or name to try it in the preview.</p>
   <div class="chips">${G.map(g=>`<button data-bg="${esc(g)}" aria-pressed="${g===bankGroup}">${esc(g)}</button>`).join("")}</div>
@@ -289,8 +293,8 @@ function drawEd(){
  if(p.source==="routine")src=`<div id="steps">${(p.steps||[]).map((s,i)=>`<div class="stp" data-i="${i}"><button class="picb" data-pk="s${i}">${pic(s.pic||"⭐")}</button><input type="text" data-sf="what" value="${esc(s.what||"")}" placeholder="Step"><label class="row" style="gap:4px;font-weight:800"><input type="number" min="0.25" step="0.25" max="240" data-sf="min" value="${esc(s.min)}"> min</label><button class="btn sm gh" data-sa="up">↑</button><button class="btn sm gh" data-sa="dn">↓</button><button class="btn sm gh" data-sa="del">✕</button></div>`).join("")}</div>
   <div class="row"><button class="btn sm" id="addStep">＋ Add step</button><button class="btn sm" id="autoPics">✨ Picture symbols for every step</button><span class="note">Total: ${Math.round((p.steps||[]).reduce((a,s)=>a+(+s.min||0),0)*10)/10} min</span></div>
   ${chk("autoNext","Move to the next step by itself when time is up (off = wait for Next step)")}`;
- const ST=T.STYLES[p.style]||{};const FAMS=["All",...new Set(Object.values(T.STYLES).map(x=>x.fam))];
- const looks=Object.entries(T.STYLES).filter(([k,x])=>!x.hidden&&(famF==="All"||x.fam===famF));
+ const ST=T.STYLES[p.style]||{};const FAMS=["All",...new Set(Object.values(T.STYLES).filter(x=>!x.hidden&&!(VSS.hideFam||[]).includes(x.fam)).map(x=>x.fam))];
+ const looks=Object.entries(T.STYLES).filter(([k,x])=>!x.hidden&&!(VSS.hideFam||[]).includes(x.fam)&&(famF==="All"||x.fam===famF));
  const TABS=[["what","What"],["look","Look"],["words","Aa Words"],["extra","Extras"]];
  const OPTS=` ${uses.includes("face")?sel("face","Wedge size",[["fit","Whole circle = this activity"],["60","60-minute face (like a Time Timer)"]]):""}
  ${uses.includes("ticks")?sel("ticks","Ticks",[["auto","Show ticks"],["none","No ticks"]]):""}
@@ -325,7 +329,7 @@ ${uses.includes("tokens")?`<div class="tokbox">
  let body="";
  if(edTab==="what")body=`<div class="grp"><h4>What it times</h4><div class="seg">${Object.entries(SRC).filter(([k])=>!(SHARE&&k==="day")).map(([k,[e,n]])=>`<button data-src="${k}" aria-pressed="${p.source===k}">${e} ${n}</button>`).join("")}</div><p class="note">${SRC[p.source][2]}</p></div>
   <div class="grp">${src}</div>
-  <div class="grp"><h4>🏷️ Sort it</h4><p class="note">Put it under a participant, a crew or a skill area (like Daily living or Farm jobs). Then pick one from the 📂 menu above your list to see just those.</p>${TAGK.map(([k,e,n,one])=>{const mine=tagsOf(p)[k];return `<div class="tagrow"><b>${e} ${n}</b><div class="chips">${allTags(k).map(v=>`<button data-tg="${k}" data-tv="${esc(v)}" aria-pressed="${mine.includes(v)}">${esc(v)}</button>`).join("")}<input type="text" data-tnew="${k}" placeholder="＋ New ${one}" maxlength="30" aria-label="Add a new ${one}"></div>${k==="who"?`<small class="note">Participant names stay in this browser only and are never published.</small>`:""}</div>`}).join("")}</div>`;
+  <div class="grp"><h4>🏷️ Sort it</h4><p class="note">Put it under a ${TM.person}, a ${TM.group} or a ${TM.topic}${TM.sortEx}. Then pick one from the 📂 menu above your list to see just those.</p>${TAGK.map(([k,e,n,one])=>{const mine=tagsOf(p)[k];return `<div class="tagrow"><b>${e} ${n}</b><div class="chips">${allTags(k).map(v=>`<button data-tg="${k}" data-tv="${esc(v)}" aria-pressed="${mine.includes(v)}">${esc(v)}</button>`).join("")}<input type="text" data-tnew="${k}" placeholder="＋ New ${one}" maxlength="30" aria-label="Add a new ${one}"></div>${k==="who"?`<small class="note">${TM.Person} names stay in this browser only and are never published.</small>`:""}</div>`}).join("")}</div>`;
  if(edTab==="look")body=`<div class="cur"><span>${ST.e||"⏱️"}</span><div><b>${esc(ST.n||"")}</b><small>${esc(ST.d||"")}</small></div></div>
   ${OPTS.trim()?`<div class="grp optsfirst"><h4>Options for ${esc(ST.n||"this look")}</h4>${OPTS}</div>`:""}
   <div class="grp"><h4>Picture size</h4><div class="szr"><span class="szl"><b>Pictures</b><small>Every picture in this timer: cards, steps, tokens, travelers</small></span><span style="font-size:13px">🖼️</span><input type="range" min="0.4" max="2" step="0.1" data-sz="picSize" value="${O.picSize}" aria-label="Picture size"><span style="font-size:24px">🖼️</span><output data-szo="picSize">${Math.round(O.picSize*100)}%</output></div><button class="btn sm gh" data-psr>Reset picture size</button></div>
@@ -349,7 +353,7 @@ ${uses.includes("tokens")?`<div class="tokbox">
   <div class="grp"><h4>✨ Sensory effects</h4><p class="note" style="margin:0 0 6px">Gentle motion behind the timer, on any look. Breathing glow follows a slow 4 in, 4 out breath.</p><div class="seg" style="flex-wrap:wrap">${Object.entries(T.FX||{}).map(([k,[n,e]])=>`<button data-sel2="fx" data-v="${k}" aria-pressed="${(O.fx||"none")===k}">${e} ${n}</button>`).join("")}</div>
    ${O.fx&&O.fx!=="none"&&O.fx!=="breathe"?`<div class="row" style="margin-top:8px;gap:14px"><div><b class="note">Speed</b><div class="seg">${[["calm","🐢 Calm"],["normal","Normal"],["lively","🐇 Lively"]].map(([v,n])=>`<button data-sel2="fxSpeed" data-v="${v}" aria-pressed="${(O.fxSpeed||"normal")===v}">${n}</button>`).join("")}</div></div><div><b class="note">How much</b><div class="seg">${[["few","A few"],["some","Some"],["lots","Lots"]].map(([v,n])=>`<button data-sel2="fxAmt" data-v="${v}" aria-pressed="${(O.fxAmt||"some")===v}">${n}</button>`).join("")}</div></div></div>`:""}</div>
   <div class="grp"><h4>Background and wallpaper</h4><div class="wls">${[["none","None","transparent"],["white","White","#fff"],["soft","Soft purple","#f6f1fb"],["dark","Dark","#14182b"]].map(([k,n,c])=>`<button data-wall="${k}" aria-pressed="${(O.bg||"none")===k}"><i style="background:${c}"></i>${n}</button>`).join("")}${Object.entries(T.WALLS||{}).map(([k,[n,e,c]])=>`<button data-wall="${k}" aria-pressed="${O.bg===k}"><i style="background:${esc(c)}">${e}</i>${esc(n)}</button>`).join("")}<button data-wall="pic" aria-pressed="${O.bg==="pic"}"><i style="${O.bgPic?`background:url(&quot;${esc(String(O.bgPic).replace(/["\\]/g,encodeURIComponent))}&quot;) center/cover`:""}">${O.bgPic?"":"🖼️"}</i>${O.bgPic?"Your picture ✏️":"Your picture"}</button></div>
-   <p class="note">Wallpapers fill the whole screen in ⛶ Full screen and on personal links. Your picture is saved with the timer, so use one without people in it.</p>
+   <p class="note">Wallpapers fill the whole screen in ⛶ Full screen and on ${TM.link.toLowerCase()}s. Your picture is saved with the timer, so use one without ${TM.persons} in it.</p>
    <div class="row" style="margin-top:6px"><label class="f">Size<input type="range" min="0.7" max="1.8" step="0.1" data-num="size" value="${O.size}"></label>${T.wall&&T.wall(O)?"":sel("runBg","Full-screen background",[["","Cream"],["white","White"],["sky","Sky"],["lavender","Lavender"],["chalk","Chalkboard"],["dark","Night"]])}</div></div>
   <details class="more"><summary>Warning color</summary><label class="f">Change color when this many minutes are left (0 = off)<input type="number" min="0" max="60" step="0.5" data-num="warn" value="${O.warn}" style="width:90px"></label>${sw("warnColor")}</details>
   <div class="grp"><h4>This ${p.source==="routine"?"routine":"timer"}</h4><div class="row"><button class="btn" id="dup">⧉ Duplicate</button><button class="btn" id="del">🗑 Delete</button></div></div>`;
@@ -414,7 +418,7 @@ function pick(q,curv,done,emojiOnly){if(window.TDPics&&TDPics.open)TDPics.open({
 function packT(p){try{const b=btoa(unescape(encodeURIComponent(JSON.stringify(p)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");return b.length<7000?"#t="+b:""}catch(e){return ""}}
 function updLinks(){const p=P();if(!p)return;const base=location.href.split(/[?#]/)[0],pk=packT(p);const u=new URL(base);u.searchParams.set("run",p.id);if(SHARE)u.searchParams.set("share","1");$("#run").href=u.toString()+pk;
  const s=new URL(base);s.searchParams.set("run",p.id);s.searchParams.set("lock","1");if(SHARE)s.searchParams.set("share","1");$("#copy").dataset.url=s.toString()+pk}
-$("#copy").onclick=()=>{const u=$("#copy").dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#copied").textContent="✓ Personal link copied. They only see the timer, not the Studio."}).catch(()=>prompt("Copy this link:",u))};
+$("#copy").onclick=()=>{const u=$("#copy").dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#copied").textContent=`✓ ${TM.link} copied. They only see the timer, not the Studio.`}).catch(()=>prompt("Copy this link:",u))};
 $("#bankBtn").onclick=openBank;
 $("#new").onclick=()=>{edTab="what";const p={id:T.uid(),name:"New timer",emoji:"⏱️",source:"manual",min:5,label:"",pic:"⏱️",style:"wedge",opts:{}};L.push(p);autoTag(p);cur=p.id;save();drawAll();$("#nm").select()};
 function pubNote(s){const g=T.gh();const el=$("#pub");
@@ -568,14 +572,21 @@ $("#printBtn").onclick=()=>openPrint();
 
 /* ---------- 🃏 Choice Boards: quick boards to print in the moment. Nothing is saved. ---------- */
 const CBT={ft:["➡️","First / Then",2],ftn:["⏭️","First / Then / Next",3],ch:["🔳","Choices",3],cards:["🃏","Picture cards",6]};
-const CBANK={"Farm jobs":"🐔 Chickens|🥚 Eggs|🐐 Goats|🐄 Cows|🐖 Pigs|🐴 Horses|🐝 Bees|🌱 Plant|💧 Water|🌿 Weed|🥕 Harvest|🍅 Garden|🌾 Hay|🪏 Shovel|🧺 Basket|🚜 Tractor",
+const CBANK_F={"Farm jobs":"🐔 Chickens|🥚 Eggs|🐐 Goats|🐄 Cows|🐖 Pigs|🐴 Horses|🐝 Bees|🌱 Plant|💧 Water|🌿 Weed|🥕 Harvest|🍅 Garden|🌾 Hay|🪏 Shovel|🧺 Basket|🚜 Tractor",
  "Life skills":"🍳 Cook|🥪 Make lunch|🍽️ Set table|🧽 Dishes|🧺 Laundry|🛏️ Make bed|🧹 Sweep|🗑️ Trash|🛒 Shopping|💵 Money|📞 Phone|🕘 Clock in|📋 Checklist|🚿 Shower|🪥 Brush teeth|👕 Get dressed",
  "Breaks & fun":"☕ Coffee|🚶 Walk|🎧 Music|📺 Video|🎮 Game|🧩 Puzzle|🃏 Cards|📖 Read|🎨 Art|🧘 Stretch|🪑 Sit down|🌳 Outside|🐱 Barn cat|🐶 Dog|🏀 Ball|🎣 Fishing",
  "Needs":"🚻 Restroom|💧 Water|🙋 Help|✋ Stop|🤫 Quiet|🍽️ Lunch|😴 Rest|🧥 Jacket|🧤 Gloves|🧴 Sunscreen|🧼 Wash hands|🩹 First aid|➕ More|✅ All done|🙅 No|👍 Yes",
  "Feelings":"😀 Happy|😢 Sad|😠 Mad|😨 Scared|😴 Tired|🤒 Sick|😌 Calm|😕 Confused|🤩 Excited|😟 Worried|😤 Frustrated|💪 Proud",
  "Food":"🍎 Apple|🍌 Banana|🍇 Grapes|🥨 Pretzels|🍿 Popcorn|☕ Coffee|🥛 Milk|🍕 Pizza|🥪 Sandwich|🧀 Cheese|🍓 Strawberry|🥕 Carrots|🍪 Cookie|🥣 Cereal|🥚 Eggs|🍲 Soup",
  "Places":"🏠 Home|🛖 Barn|🐔 Coop|🌱 Garden|🌾 Field|🍳 Kitchen|🍽️ Dining room|🏪 Farm stand|🚐 Van|🛒 Store|🚻 Restroom|🌳 Trail"};
-let CB=null,cbAct=0,cbGrp="Farm jobs",cbSym=false;
+const CBANK_C={"Activities":"✏️ Work|📖 Read|🧮 Math|✍️ Write|🎨 Art|🎵 Music|🧩 Puzzle|🧱 Blocks|💻 Computer|📱 iPad|🏃 Gym|🌳 Outside|🔤 Letters|🔢 Numbers|✂️ Cut|🧪 Science",
+ "Breaks & fun":"🧸 Break|🫧 Bubbles|🎮 Game|📺 Video|🎧 Headphones|🛋️ Calm corner|🚶 Walk|🤸 Move|⭐ Sticker|🎈 Balloon|🚗 Cars|🦖 Dinosaurs|🏀 Ball|🖍️ Color|🧘 Stretch|🎲 Dice",
+ "Needs":"🚽 Bathroom|💧 Water|🙋 Help|✋ Stop|🤫 Quiet|🍽️ Lunch|😴 Rest|🤗 Hug|🧥 Coat|🎒 Backpack|🧼 Wash hands|🩹 Nurse|➕ More|✅ All done|🙅 No|👍 Yes",
+ "Feelings":"😀 Happy|😢 Sad|😠 Mad|😨 Scared|😴 Tired|🤒 Sick|😌 Calm|😕 Confused|🤩 Excited|😟 Worried|😤 Frustrated|🥰 Loved",
+ "Snacks":"🍎 Apple|🍌 Banana|🍇 Grapes|🥨 Pretzels|🍿 Popcorn|🧃 Juice|🥛 Milk|🍕 Pizza|🥪 Sandwich|🧀 Cheese|🍓 Strawberry|🥕 Carrots|🍪 Cookie|🥣 Cereal",
+ "Places":"🏫 School|🏠 Home|🚌 Bus|🍽️ Cafeteria|📚 Library|🏥 Nurse|🛝 Playground|🚗 Car|🛒 Store|🌳 Park|🏊 Pool|🎒 Cubby"};
+const CBANK=window.VS&&VS.pack()==="farm"?CBANK_F:CBANK_C;
+let CB=null,cbAct=0,cbGrp=Object.keys(CBANK)[0],cbSym=false;
 const CBP={layout:"full",copies:1,bw:false,cut:false,nameLine:false,per:3};
 const CBMAX={ch:9,cards:12};
 function cbNew(type,cnt){const old=CB&&CB.slots||[];const n=CBMAX[type]?Math.max(2,Math.min(CBMAX[type],cnt||(CB&&CB.type===type?old.length:CBT[type][2]))):CBT[type][2];CB={type,title:CB&&CB.title||"",heads:CB&&CB.heads||["First","Then","Next"],slots:Array.from({length:n},(_,i)=>old[i]||{pic:"",what:""})};if(cbAct>=n)cbAct=0}
@@ -646,8 +657,80 @@ $("#cbPrint").onclick=()=>{if(!CB.slots.some(s=>s.pic||s.what)){$("#cbMsg").text
   let pz="";if(CBP.cut){const pcs=[];for(let c=0;c<n;c++)CB.slots.forEach(s=>{if(s.pic)pcs.push(`<div class="pz"><div class="pc-p">${window.TDPics?TDPics.html(s.pic,"tdpic"):esc(s.pic)}</div>${s.what?`<b>${esc(s.what)}</b>`:""}</div>`)});if(pcs.length)pz=`<div class="pp-pieces"><h2>✂️ Cut out and Velcro</h2><div class="pz-grid">${pcs.join("")}</div></div>`}
   html=`<div class="pp L-${CBP.layout}${CBP.bw?" bw":""}">${pages}${pz}</div>`}
  printHtml(html,"#cbMsg")};
-function setMode(m){document.body.classList.toggle("cbmode",m==="cb");document.body.classList.toggle("btmode",m==="bt");if(m==="bt"&&!$("#btBox iframe"))$("#btBox").innerHTML=`<iframe src="../bottle/?embed=1" title="Sensory bottle builder" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));if(m==="cb")cbDraw()}
-document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+/* ---------- tabs (pages) and ⚙️ Settings ---------- */
+let VSS=window.VS?VS.get():{pages:[{id:"vis",show:true,builtin:true,name:"My visuals",emoji:"🎨"}],pack:"classroom",hideFam:[],hideBank:[]};
+let curMode="vis",pinOK=false,setMsg="";
+const SHORT={vis:"My visuals",cb:"Choice Boards",bt:"Bottle",sl:"Slime",tr:"Tray",pdf:"PDF Tools"};
+function modeOf(p){return ["vis","cb","bt"].includes(p.id)?p.id:(p.id==="pdf"||(!p.builtin&&p.open==="tab"))?null:"pg:"+p.id}
+function tabName(p){const b=window.VS&&VS.BUILTIN.find(x=>x.id===p.id);return p.builtin&&b&&p.name===b.name?(SHORT[p.id]||p.name):p.name}
+function renderModes(){const P=VSS.pages.filter(p=>p.show);
+ $("#modes").innerHTML=P.map(p=>{const m=modeOf(p),lab=`${esc(p.emoji||"📄")} ${esc(tabName(p))}`;return m?`<button data-mode="${esc(m)}" aria-pressed="${curMode===m}">${lab}</button>`:`<a class="modelink" href="${esc(p.url)}" ${p.id==="pdf"?"":'target="_blank" rel="noopener"'}>${lab}</a>`}).join("");
+ document.querySelectorAll("#modes [data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode))}
+function applyLook(){const t=VS.terms?VS.terms():{};
+ $("#vsTitle").textContent=VSS.title||"Visuals Studio";document.title=VSS.title||"Visuals Studio";
+ const sh=document.querySelector("header .shonly");if(sh)sh.textContent=VSS.tagline||`Make visual timers and routines. Show them full screen, or send a link to ${t.device||"a student's device"}. Everything you make stays in this browser.`;
+ const hb=$("#howBtn");if(hb)hb.hidden=VSS.how===false;
+ const nh=$("#nameHint");if(nh)nh.innerHTML=`Tap <b>✏️ Rename</b> to give your list a name (${esc(t.hint||"like your room or class")}).`;
+ const tf=$("#tagF");if(tf)tf.setAttribute("aria-label",`Show timers for a ${t.person}, ${t.group} or ${t.topic}`);
+ const cp=$("#copy");if(cp)cp.textContent="🔗 "+(t.link||"Student link");
+ renderModes()}
+function pageById(id){return VSS.pages.find(p=>p.id===id)}
+function drawPage(id){const p=pageById(id);if(!p)return;
+ $("#pgSide").innerHTML=`<h2 style="margin:0 0 6px">${esc(p.emoji||"📄")} ${esc(p.name||"Page")}</h2><p class="note">${p.builtin?esc(p.desc||""):"Added in ⚙️ Settings."}</p><a class="btn sm" href="${esc(p.builtin?p.url.replace("?embed=1",""):p.url)}" target="_blank" rel="noopener">Open in its own tab ↗</a>
+  ${p.builtin?"":`<p class="note" style="margin-top:8px">If the page stays blank, that site doesn't allow being shown inside another page. Set it to open in a new tab in ⚙️ Settings.</p>`}`;
+ $("#pgBox").innerHTML=`<iframe src="${esc(p.url)}" title="${esc(p.name||"Page")}" allow="fullscreen; clipboard-write; accelerometer; gyroscope" allowfullscreen></iframe>`}
+async function sha(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("vs-pin:"+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return "p:"+s}}
+function drawSettings(){const S=VSS,t=VS.terms();
+ if(S.pin&&!pinOK){$("#setBox").innerHTML=`<h2>⚙️ Settings</h2><p class="note">Settings are locked. Enter the staff PIN.</p><div class="row"><input type="password" id="pinIn" inputmode="numeric" maxlength="12" style="width:160px" aria-label="Staff PIN"><button class="btn sm" id="pinGo">Unlock</button></div><p class="note" id="pinMsg"></p>`;
+  const go=async()=>{if(await sha($("#pinIn").value)===S.pin){pinOK=true;drawSettings()}else $("#pinMsg").textContent="That PIN didn't match."};$("#pinGo").onclick=go;$("#pinIn").onkeydown=e=>{if(e.key==="Enter")go()};return}
+ const fams=[...new Set(Object.values(T.STYLES).filter(x=>!x.hidden).map(x=>x.fam))];
+ const BG=[...new Set(T.BANK.map(b=>b.g))];
+ const pageRow=(p,i)=>`<div class="pgrow"><span class="pe">${esc(p.emoji||"📄")}</span><div class="pn">${p.builtin?`<input type="text" data-pname="${i}" value="${esc(p.name)}" maxlength="24" aria-label="Tab name">`:`<input type="text" data-pname="${i}" value="${esc(p.name)}" maxlength="24" aria-label="Tab name"><small>${esc(p.url)} · ${p.open==="tab"?"opens in a new tab":"opens inside the Studio"}</small>`}</div>
+  <label class="chk" title="Show this tab"><input type="checkbox" data-pshow="${i}" ${p.show?"checked":""}> Show</label>
+  <button class="btn sm gh" data-pmv="${i}" data-d="-1" ${i===0?"disabled":""} aria-label="Move up">↑</button><button class="btn sm gh" data-pmv="${i}" data-d="1" ${i===S.pages.length-1?"disabled":""} aria-label="Move down">↓</button>
+  ${p.builtin?`<span style="width:34px"></span>`:`<button class="btn sm gh" data-pdel="${i}" aria-label="Remove this tab">🗑️</button>`}</div>`;
+ $("#setBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">⚙️ Settings</h2><span class="note">${esc(setMsg)}</span></div>
+ <div class="grp"><h4>Name</h4><div class="row"><label class="f" style="flex:1">Title at the top<input type="text" id="sTitle" value="${esc(S.title||"Visuals Studio")}" maxlength="40"></label></div>
+  <label class="f" style="margin-top:6px">Line under the title (leave blank for the usual one)<input type="text" id="sTag" value="${esc(S.tagline||"")}" maxlength="140"></label>
+  <label class="chk" style="margin-top:6px"><input type="checkbox" id="sHow" ${S.how!==false?"checked":""}> Show the ❓ How it works button</label></div>
+ <div class="grp"><h4>Content</h4><p class="note">Changes the 📚 Bank, the starter list, the Choice Board pictures and words like ${esc(t.person)}.</p><div class="ftl" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${Object.entries(VS.PACKS).map(([k,[e,n,d]])=>`<button data-pack="${k}" aria-pressed="${S.pack===k}" style="text-align:left;padding:8px"><span style="font-size:22px">${e}</span> ${esc(n)}<small style="display:block;font-weight:700;color:var(--mute)">${esc(d)}</small></button>`).join("")}</div>
+  <div class="row" style="margin-top:8px"><button class="btn sm" id="sStarters">↺ Swap my list for the ${esc(VS.PACKS[S.pack][1])} starters</button></div></div>
+ <div class="grp"><h4>Tabs</h4><p class="note">Show, hide, rename and reorder the tabs at the top of the list. The first one shown opens when the Studio loads.</p><div id="pgList">${S.pages.map(pageRow).join("")}</div>
+  <h4 style="margin-top:12px">＋ Add a tab</h4><div class="row" style="align-items:flex-end"><label class="f" style="width:70px">Emoji<input type="text" id="nE" value="⭐" maxlength="4"></label><label class="f" style="flex:1;min-width:140px">Name<input type="text" id="nN" placeholder="Like Calm Tools" maxlength="24"></label></div>
+  <div class="row" style="margin-top:6px"><label class="f" style="flex:1">Web address<input type="url" id="nU" placeholder="https://…"></label></div>
+  <div class="row" style="margin-top:6px"><div class="seg"><button data-nopen="inside" aria-pressed="true" id="nIn">Open inside the Studio</button><button data-nopen="tab" aria-pressed="false" id="nTab">Open in a new tab</button></div><button class="btn sm" id="nAdd">＋ Add tab</button></div><p class="note" id="nMsg"></p></div>
+ <div class="grp"><h4>Timer looks to show</h4><p class="note">Hide groups of looks you don't use, so the Look tab stays short.</p><div class="row" style="flex-wrap:wrap;gap:4px 14px">${fams.map(f=>`<label class="chk"><input type="checkbox" data-fam="${esc(f)}" ${S.hideFam.includes(f)?"":"checked"}> ${esc(f)}</label>`).join("")}</div></div>
+ <div class="grp"><h4>📚 Bank groups to show</h4><div class="row" style="flex-wrap:wrap;gap:4px 14px">${BG.map(g=>`<label class="chk"><input type="checkbox" data-bgr="${esc(g)}" ${S.hideBank.includes(g)?"":"checked"}> ${esc(g)}</label>`).join("")}</div></div>
+ <div class="grp"><h4>🔒 Lock settings</h4><p class="note">${S.pin?"Settings are locked with a staff PIN.":"Add a staff PIN so only staff can change these settings."}</p><div class="row"><input type="password" id="sPin" inputmode="numeric" maxlength="12" placeholder="New PIN" style="width:150px" aria-label="New staff PIN"><button class="btn sm" id="sPinSet">${S.pin?"Change PIN":"Set PIN"}</button>${S.pin?`<button class="btn sm gh" id="sPinOff">Remove PIN</button>`:""}</div></div>
+ <div class="grp"><h4>💾 Where these are saved</h4><p class="note">Settings are saved in this browser. To make them the starting settings for everyone who opens this copy, copy them and send them to whoever manages the site (they go in config.js).</p>
+  <div class="row"><button class="btn sm" id="sCopy">📋 Copy settings</button><button class="btn sm gh" id="sReset">↺ Back to this site's settings</button></div></div>`;
+ const B=$("#setBox"),upd=(f,redraw)=>{f(VSS);VS.save(VSS);VSS=VS.get();applyLook();if(redraw)drawSettings()};
+ B.querySelector("#sTitle").oninput=e=>upd(s=>s.title=e.target.value);
+ B.querySelector("#sTag").oninput=e=>upd(s=>s.tagline=e.target.value);
+ B.querySelector("#sHow").onchange=e=>upd(s=>s.how=e.target.checked);
+ B.querySelectorAll("[data-pack]").forEach(b=>b.onclick=()=>{if(b.dataset.pack===VSS.pack)return;upd(s=>s.pack=b.dataset.pack);location.reload()});
+ B.querySelector("#sStarters").onclick=()=>{if(!confirmSwap())return;T.savePresets(JSON.parse(JSON.stringify(T.STARTERS)));location.reload()};
+ B.querySelectorAll("[data-pname]").forEach(i=>i.oninput=()=>upd(s=>s.pages[+i.dataset.pname].name=i.value));
+ B.querySelectorAll("[data-pshow]").forEach(c=>c.onchange=()=>upd(s=>s.pages[+c.dataset.pshow].show=c.checked,true));
+ B.querySelectorAll("[data-pmv]").forEach(b=>b.onclick=()=>upd(s=>{const i=+b.dataset.pmv,j=i+(+b.dataset.d);[s.pages[i],s.pages[j]]=[s.pages[j],s.pages[i]]},true));
+ B.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>upd(s=>s.pages.splice(+b.dataset.pdel,1),true));
+ let nOpen="inside";B.querySelectorAll("[data-nopen]").forEach(b=>b.onclick=()=>{nOpen=b.dataset.nopen;B.querySelectorAll("[data-nopen]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+ B.querySelector("#nAdd").onclick=()=>{let u=B.querySelector("#nU").value.trim();const n=B.querySelector("#nN").value.trim();if(!n||!u){B.querySelector("#nMsg").textContent="Add a name and a web address.";return}
+  if(!/^(https?:)?\/\//i.test(u)&&!/^[.\/]/.test(u))u="https://"+u;if(/^\s*javascript:/i.test(u))return;
+  upd(s=>s.pages.push({id:"c"+Date.now().toString(36),name:n,emoji:B.querySelector("#nE").value.trim()||"⭐",url:u,open:nOpen,show:true}),true)};
+ B.querySelectorAll("[data-fam]").forEach(c=>c.onchange=()=>upd(s=>{const f=c.dataset.fam;s.hideFam=s.hideFam.filter(x=>x!==f);if(!c.checked)s.hideFam.push(f)}));
+ B.querySelectorAll("[data-bgr]").forEach(c=>c.onchange=()=>upd(s=>{const g=c.dataset.bgr;s.hideBank=s.hideBank.filter(x=>x!==g);if(!c.checked)s.hideBank.push(g)}));
+ B.querySelector("#sPinSet").onclick=async()=>{const v=B.querySelector("#sPin").value.trim();if(v.length<3){setMsg="Use at least 3 numbers or letters.";drawSettings();return}const h=await sha(v);pinOK=true;setMsg="✓ PIN set.";upd(s=>s.pin=h,true)};
+ const po=B.querySelector("#sPinOff");if(po)po.onclick=()=>{setMsg="PIN removed.";upd(s=>s.pin="",true)};
+ B.querySelector("#sCopy").onclick=()=>{const keep=VS.save(VSS);const txt="window.VS_DEFAULTS = "+JSON.stringify(keep,null,1)+";";(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{setMsg="✓ Settings copied.";drawSettings()}).catch(()=>prompt("Copy these settings:",txt))};
+ B.querySelector("#sReset").onclick=()=>{VS.reset();VSS=VS.get();pinOK=false;setMsg="Back to this site's settings.";applyLook();drawSettings()}}
+function confirmSwap(){return window.confirm("Replace the timers in your list with the starter set? Timers you made will be removed from this list.")}
+function setMode(m){if(m==="set"&&false)return;curMode=m;const B=document.body;B.classList.toggle("cbmode",m==="cb");B.classList.toggle("btmode",m==="bt");B.classList.toggle("pgmode",m.startsWith("pg:"));B.classList.toggle("setmode",m==="set");
+ if(m==="bt"&&!$("#btBox iframe"))$("#btBox").innerHTML=`<iframe src="../bottle/?embed=1" title="Sensory bottle builder" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
+ if(m.startsWith("pg:"))drawPage(m.slice(3));if(m==="set")drawSettings();
+ document.querySelectorAll("#modes [data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));$("#setBtn").setAttribute("aria-pressed",m==="set");if(m==="cb")cbDraw()}
+applyLook();$("#setBtn").onclick=()=>setMode(curMode==="set"?(modeOf(VSS.pages.find(p=>p.show&&modeOf(p))||{id:"vis"})):"set");
+{const f=VSS.pages.find(p=>p.show&&modeOf(p));if(f&&f.id!=="vis")setMode(modeOf(f))}
 if(q.get("tab")==="choice")setMode("cb");if(q.get("tab")==="bottle")setMode("bt");
 
 function drawAll(){drawList();drawEd();$("#pvName").textContent=P()?P().name||"Preview":"Preview";if(P()){if(!live)live=T.mount($("#stage"),P());else live.set(P())}else $("#stage").innerHTML="";updLinks()}

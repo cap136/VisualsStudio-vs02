@@ -52,6 +52,7 @@ input[type=text]{font:inherit;border:2px solid var(--line);border-radius:10px;pa
 .saved{display:flex;flex-wrap:wrap;gap:6px}
 .saved button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;font-weight:900}
 .saved .x{border:none;background:none;color:var(--mute);padding:0 2px}
+.meter{height:14px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff;margin:4px 0}.meter i{display:block;height:100%;background:linear-gradient(90deg,#5cc4f0,#4d96ff);transition:width .2s}
 .recipe{background:#fffbe6;border:2px dashed #e6c229;border-radius:12px;padding:10px;font-size:13px}
 .recipe ul{margin:4px 0 6px 18px;padding:0}
 .view .side,.view .bar .ed{display:none}.view .app{grid-template-columns:1fr}
@@ -132,31 +133,64 @@ function randIn(r){const b=G.body;for(let i=0;i<50;i++){let x,y;if(b.t==="c"){co
 /* ---------- particles ---------- */
 let P=[];
 const HUES=["#ff5e5e","#ff9f43","#ffe14d","#58c96b","#2bb3a3","#4d96ff","#9b6fd1","#ff5e9b"];
-function build(){G=geo();P=[];for(const [k,v] of Object.entries(C.items||{})){const A=ADD[k];if(!A)continue;const n=Math.min(A.max,Math.max(0,v.n|0));
+function build(){G=geo();norm();samples();P=[];for(const [k,v] of Object.entries(C.items||{})){const A=ADD[k];if(!A)continue;const n=Math.min(A.max,Math.max(0,v.n|0));
   for(let i=0;i<n;i++){const r=A.r[0]+Math.random()*(A.r[1]-A.r[0]);const [x,y]=randIn(r);const col=(v.col||A.col)==="rainbow"?HUES[(Math.random()*HUES.length)|0]:(v.col||A.col);
    P.push({k,A,x,y,vx:0,vy:0,r,col,a:Math.random()*6.28,va:(Math.random()-.5)*4,ph:Math.random()*6.28,emoji:v.emoji||A.emoji,dens:A.dens*(.85+Math.random()*.3)})}}
  P.sort((a,b)=>(a.A.hit?1:0)-(b.A.hit?1:0));save()}
 function save(){try{localStorage.setItem("vs:bottleNow",JSON.stringify(C))}catch(e){}}
+/* ---------- the liquid: pours you add, in layers, that mix when shaken ---------- */
+const MISC=l=>l!=="oil"&&l!=="dye";
+function norm(){if(!Array.isArray(C.pours)){C.pours=C.liq?[{l:C.liq,c:C.lc||"clear",a:.92,m:1}]:[]}delete C.liq;delete C.lc}
+let SAMP=[];
+function samples(){const oc=document.createElement("canvas").getContext("2d");bottlePath(oc);const pts=[];for(let y=G.neck[2]+3;y<400;y+=4)for(let x=2;x<200;x+=4)if(oc.isPointInPath(x,y))pts.push([x,y]);SAMP=pts}
+function vols(){let w=0,o=0;for(const p of C.pours||[]){if(p.l==="oil")o+=p.a;else if(MISC(p.l))w+=p.a}return{w,o}}
+const rgb=h=>{const n=parseInt((h||"#ffffff").slice(1),16);return[n>>16,n>>8&255,n&255]},hex=a=>"#"+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join("");
+/* the mixed color and how strong it shows, for water-based pours or for oil */
+function blend(oil){let cw=0,acc=[0,0,0],vol=0;for(const p of C.pours||[]){const ok=oil?p.l==="oil":(MISC(p.l)||p.l==="dye");if(!ok)continue;if(p.l!=="dye")vol+=p.a;if(p.c&&p.c!=="clear"){const w=p.l==="dye"?(p.w||.06):p.a;cw+=w;const c=rgb(p.c);acc=acc.map((v,i)=>v+c[i]*w)}}
+ const col=cw?hex(acc.map(v=>v/cw)):(oil?"#ffe9a8":"#dff3ff");const k=C.tint??.5;const str=cw?Math.min(.9,.15+.8*k*Math.min(1,cw/Math.max(vol,.04)*1.2)):(oil?.35:.22);return{col,str}}
+function mixParams(){let a=0,d=0,g=0;for(const p of C.pours||[])if(MISC(p.l)){const L=LIQ[p.l]||LIQ.water;a+=p.a;d+=p.a*L.drag;g+=p.a*L.g}return a?{drag:d/a,g:g/a}:{drag:LIQ.water.drag,g:1}}
+let thrW=1e9,thrO=1e9,bands=[],YS=[];
+function levels(){const s=Math.sin(ang),c=Math.cos(ang);YS=SAMP.map(([x,y])=>s*(x-100)+c*(y-205)).sort((a,b)=>b-a);const N=YS.length,at=f=>f<=0?1e9:YS[Math.min(N-1,Math.floor(f*N))];
+ const v=vols();thrW=at(v.w);thrO=at(v.w+v.o);bands=[];let cum=0;for(const p of C.pours||[])if(MISC(p.l)&&p.a>0){const lo=at(cum);cum+=p.a;bands.push({p,lo,hi:at(cum)})}}
+const yw=p=>Math.sin(ang)*(p.x-100)+Math.cos(ang)*(p.y-205);
+let pouring=null,capOffUntil=0,dumping=0,dumpAll=false,cup={l:"water",c:"#5cc4f0"};
+function capacityLeft(){const v=vols();return Math.max(0,1-(v.w+v.o))}
+function pourStep(dt){if(!pouring)return;capOffUntil=performance.now()+1200;
+ if(cup.l==="dye"){pouring.acc=(pouring.acc||0)+dt;if(pouring.acc>.33){pouring.acc=0;C.pours.push({l:"dye",c:cup.c,a:0,w:.05,m:0,born:performance.now()})}return}
+ const add=Math.min(capacityLeft(),.16*dt);if(add<=0){pouring=null;$("#st").textContent="The bottle is full!";return}
+ const last=C.pours[C.pours.length-1];if(last&&last.l===cup.l&&last.c===cup.c&&last.m<.5)last.a+=add;else C.pours.push({l:cup.l,c:cup.c,a:add,m:0});
+ for(const p of P){if(yw(p)>thrW-30){p.vx+=(Math.random()-.5)*120*dt*6;p.vy+=(Math.random()-.5)*120*dt*6}}}
+
 
 /* ---------- motion ---------- */
 let ang=0,angT=0,tiltA=0,offX=0,offY=0,vOffX=0,vOffY=0,lastShake=0,useTilt=false;
-function step(dt){const L=LIQ[C.liq]||LIQ.water;
- ang+=(angT+tiltA-ang)*Math.min(1,dt*5);
- const gx=Math.sin(ang)*600*L.g,gy=Math.cos(ang)*600*L.g,dr=Math.exp(-L.drag*dt);
- for(const p of P){const b=p.dens;p.vx+=gx*b*dt;p.vy+=gy*b*dt;
-  if(p.k==="glitter"||p.k==="chunky"){p.vx+=(Math.random()-.5)*40*dt;p.vy+=(Math.random()-.5)*40*dt}
-  p.vx*=dr;p.vy*=dr;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt*(.3+Math.min(3,Math.hypot(p.vx,p.vy)/30));clampIn(p)}
- /* bump into each other (bigger things only) */
+function step(dt){const MP=mixParams(),Lo=LIQ.oil;
+ if(dumping){dumping-=dt;angT=Math.round(angT/(2*Math.PI))*2*Math.PI+2.3;capOffUntil=performance.now()+1500;
+  for(const p of C.pours)p.a*=Math.exp(-2.4*dt);if(dumpAll){for(let i=P.length-1;i>=0;i--)if(Math.random()<dt*2.2)P.splice(i,1)}
+  if(dumping<=0){dumping=0;C.pours=[];if(dumpAll){C.items={};P=[]}angT=Math.round(angT/(2*Math.PI))*2*Math.PI;save();side()}}
+ pourStep(dt);
+ ang+=(angT+tiltA-ang)*Math.min(1,dt*5);levels();
+ const sa=Math.sin(ang),ca=Math.cos(ang);
+ let motion=0;
+ for(const p of P){const y=yw(p),inW=y>=thrW,inO=!inW&&y>=thrO,inAir=!inW&&!inO;
+  let g,b,drag;if(inW){g=MP.g;b=p.dens;drag=MP.drag}else if(inO){g=Lo.g;b=p.k==="oil"?0:p.dens+.2;drag=Lo.drag}else{g=1;b=p.k==="air"?0:1;drag=p.k==="air"?8:.7}
+  p.vx+=sa*600*g*b*dt;p.vy+=ca*600*g*b*dt;
+  if(!inAir&&(p.k==="glitter"||p.k==="chunky")){p.vx+=(Math.random()-.5)*40*dt;p.vy+=(Math.random()-.5)*40*dt}
+  const dr=Math.exp(-drag*dt);p.vx*=dr;p.vy*=dr;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt*(.3+Math.min(3,Math.hypot(p.vx,p.vy)/30));clampIn(p);motion+=Math.hypot(p.vx,p.vy)}
  const B=P.filter(p=>p.A.hit);for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r-(a.k==="oil"&&b.k==="oil"?a.r*.8:0);
   if(d<m&&d>0){const o=(m-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){a.vx+=rv*nx*.5;a.vy+=rv*ny*.5;b.vx-=rv*nx*.5;b.vy-=rv*ny*.5}}}
- /* the bottle springs back after a drag */
+ /* colors blend: slowly on their own, fast when you shake, flip or slosh it */
+ const stir=.04+Math.min(2,(Math.abs(vOffX)+Math.abs(vOffY))/250+Math.abs(angT+tiltA-ang)*2+(P.length?motion/P.length/150:0)+(pouring?.35:0));
+ let merged=false;for(const p of C.pours){p.m=Math.min(1,(p.m||0)+stir*dt*(p.l==="dye"?1.4:1));}
+ /* fully mixed pours of the same kind join into one */
+ for(let i=C.pours.length-1;i>0;i--){const a=C.pours[i-1],b=C.pours[i];if(a.m>=1&&b.m>=1&&MISC(a.l)===MISC(b.l)&&a.l!=="dye"&&b.l!=="dye"&&a.l===b.l&&a.c===b.c){a.a+=b.a;C.pours.splice(i,1);merged=true}}
  vOffX+=(-offX*90-vOffX*10)*dt;vOffY+=(-offY*90-vOffY*10)*dt;offX+=vOffX*dt;offY+=vOffY*dt;
  status()}
 function jolt(sx,sy){for(const p of P){p.vx+=sx*(.6+Math.random()*.8)*(1/(1+p.A.dens*.4));p.vy+=sy*(.6+Math.random()*.8)}}
 function shake(){lastShake=performance.now();for(const p of P){p.vx+=(Math.random()-.5)*900;p.vy+=(Math.random()-.5)*900}vOffX+=300;}
-let stT=0;function status(){const now=performance.now();if(now-stT<300)return;stT=now;
+let stT=0;function status(){const now=performance.now();if(now-stT<300)return;stT=now;const V=vols(),full=Math.round((V.w+V.o)*100);$('#fillPct')&&($('#fillPct').textContent=full+'% full',$('#fillBar').style.width=full+'%');if(pouring){$('#st').textContent=cup.l==='dye'?'Adding drops of color…':`Pouring… ${full}% full`;return}if(dumping){$('#st').textContent='Dumping it out…';return}if(!V.w&&!V.o){$('#st').textContent=P.length?'No liquid yet. Pour some in →':'Empty bottle. Pour in a liquid and drop in add-ins →';return}if(!P.length){$('#st').textContent='Now drop in some add-ins →';return}
  const mov=P.filter(p=>p.k!=="air");const sp=mov.length?mov.reduce((s,p)=>s+Math.hypot(p.vx,p.vy),0)/mov.length:0;
- const L=LIQ[C.liq]||LIQ.water,secs=lastShake?((now-lastShake)/1000):0;
+ const L={g:mixParams().g},secs=lastShake?((now-lastShake)/1000):0;
  $("#st").textContent=!P.length?"Add something to the bottle →":L.g<.2&&sp<4?"Floating in place. Shake it to stir it up.":sp>6?`Settling… ${lastShake?Math.round(secs)+"s":""}`:lastShake?`Settled ✓ (took about ${Math.round(secs)} seconds)`:"All settled. Shake, flip or drag it."}
 
 /* ---------- drawing ---------- */
@@ -185,16 +219,31 @@ function drawP(c,p,t){c.save();c.translate(p.x,p.y);const k=p.A.kind;
 function draw(t){const c=cx,d=window.devicePixelRatio||1;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
  c.setTransform(SC,0,0,SC,OX+offX*SC,OY+offY*SC);c.fillStyle="rgba(0,0,0,.08)";c.beginPath();c.ellipse(100,H+4,80*Math.abs(Math.cos(ang)),8,0,0,7);c.fill();
  const mx=100,my=205;c.translate(mx,my);c.rotate(ang);c.translate(-mx,-my);
- /* liquid */
- c.save();bottlePath(c);c.clip();const lc=C.lc==="clear"?"#dff3ff":C.lc,tn=C.lc==="clear"?.25:(C.tint??.4);
- c.fillStyle="#fff";c.fillRect(0,0,W,H);c.globalAlpha=tn;const lg=c.createLinearGradient(0,0,W,0);lg.addColorStop(0,lc);lg.addColorStop(.5,lc);lg.addColorStop(1,lc);c.fillStyle=lg;c.fillRect(0,0,W,H);c.globalAlpha=1;
+ /* liquid: drawn level with the ground, wherever gravity puts it */
+ c.save();bottlePath(c);c.clip();c.fillStyle="#fff";c.fillRect(-60,-60,W+120,H+120);
+ const surf=Math.max(-12,Math.min(12,-vOffX*.03)),fillBand=(lo,hi,col,al)=>{if(hi>=1e8)return;c.save();c.translate(mx,my);c.rotate(-ang);c.translate(-mx,-my);
+   c.globalAlpha=al;c.fillStyle=col;c.beginPath();c.moveTo(-300,my+hi+surf);c.quadraticCurveTo(mx,my+hi+Math.sin(t*3)*2*(pouring?1:Math.min(1,Math.abs(vOffX)/80)),500,my+hi-surf);c.lineTo(500,my+(lo>=1e8?900:lo)-surf);c.lineTo(-300,my+(lo>=1e8?900:lo)+surf);c.closePath();c.fill();c.restore()};
+ const BW=blend(false),BO=blend(true);
+ if(thrW<1e8){for(const b of bands){const own=b.p.c==="clear"?"#dff3ff":b.p.c,m=b.p.m||0,cA=rgb(own),cB=rgb(BW.col),col=hex(cA.map((v,i)=>v+(cB[i]-v)*m));const al=b.p.c==="clear"?(.22+(BW.str-.22)*m):(BW.str*(m)+.55*(1-m));fillBand(b.lo>=1e8?1e8-1:b.lo,b.hi,col,al)}
+  /* food coloring that hasn't mixed in yet: a cloud near the top */
+  for(const p of C.pours)if(p.l==="dye"&&p.m<1){c.save();c.translate(mx,my);c.rotate(-ang);c.translate(-mx,-my);const yy=my+thrW+18+(1-p.m)*10+((p.born||0)%40);const g=c.createRadialGradient(mx+((p.born||0)%60)-30,yy,2,mx,yy,30+60*p.m);g.addColorStop(0,p.c);g.addColorStop(1,p.c+"00");c.globalAlpha=(1-p.m)*.8;c.fillStyle=g;c.fillRect(-50,yy-120,320,240);c.restore()}}
+ if(thrO<1e8)fillBand(thrW>=1e8?1e8-1:thrW,thrO,BO.col,BO.str+.1);
+ /* measuring marks */
+ c.save();c.globalAlpha=.35;c.strokeStyle="#1d1626";c.lineWidth=1.2;c.font="9px Nunito,sans-serif";c.fillStyle="#1d1626";const xm=G.body.t==="c"?150:G.body.x1-10;
+ if(YS.length&&Math.abs(Math.sin(ang))<.2&&Math.cos(ang)>0){[.25,.5,.75].forEach(f=>{const yy=205+YS[Math.floor(f*YS.length)];c.beginPath();c.moveTo(xm-10,yy);c.lineTo(xm,yy);c.stroke();c.fillText(f===.5?"½":f===.25?"¼":"¾",xm-22,yy+3)})}c.restore();
  for(const p of P)drawP(c,p,t);
  /* glass shine */
  c.fillStyle="rgba(255,255,255,.35)";c.fillRect(G.body.t==="c"?40:G.body.x0+10,0,10,H);c.fillStyle="rgba(255,255,255,.18)";c.fillRect(G.body.t==="c"?56:G.body.x0+24,0,5,H);c.restore();
  bottlePath(c);c.lineWidth=4;c.strokeStyle="rgba(60,70,90,.55)";c.stroke();
- /* cap */
- const cp=G.cap;c.fillStyle=C.cap||"#4d96ff";c.beginPath();c.roundRect?c.roundRect(cp[0],cp[2],cp[1]-cp[0],cp[3]-cp[2],6):c.rect(cp[0],cp[2],cp[1]-cp[0],cp[3]-cp[2]);c.fill();c.strokeStyle="rgba(0,0,0,.25)";c.lineWidth=2;c.stroke();
- for(let x=cp[0]+6;x<cp[1]-3;x+=7){c.beginPath();c.moveTo(x,cp[2]+4);c.lineTo(x,cp[3]-4);c.strokeStyle="rgba(0,0,0,.18)";c.stroke()}}
+ /* cap (off while pouring) */
+ const capOn=performance.now()>capOffUntil;const cp=G.cap;if(!capOn){c.save();c.translate(78,-12);c.rotate(.5)}c.fillStyle=C.cap||"#4d96ff";c.beginPath();c.roundRect?c.roundRect(cp[0],cp[2],cp[1]-cp[0],cp[3]-cp[2],6):c.rect(cp[0],cp[2],cp[1]-cp[0],cp[3]-cp[2]);c.fill();c.strokeStyle="rgba(0,0,0,.25)";c.lineWidth=2;c.stroke();
+ for(let x=cp[0]+6;x<cp[1]-3;x+=7){c.beginPath();c.moveTo(x,cp[2]+4);c.lineTo(x,cp[3]-4);c.strokeStyle="rgba(0,0,0,.18)";c.stroke()}if(!capOn)c.restore();
+ /* the cup you pour from */
+ if(pouring){c.setTransform(SC,0,0,SC,OX+offX*SC,OY+offY*SC);const ny=G.neck[2],col=cup.c==="clear"?"#bfe6ff":cup.c,lx=110,ly=ny-30;
+  c.strokeStyle=col;c.lineWidth=cup.l==="dye"?3:7;c.lineCap="round";c.globalAlpha=.85;c.setLineDash(cup.l==="dye"?[3,12]:[]);c.lineDashOffset=-t*80;c.beginPath();c.moveTo(lx,ly);c.quadraticCurveTo(100,ny-10,100,Math.max(ny+6,205+Math.min(thrW,thrO,1e3)));c.stroke();c.setLineDash([]);c.globalAlpha=1;
+  c.save();c.translate(lx+22,ly-24);c.rotate(-.9);if(cup.l==="dye"){c.fillStyle="#fff";c.strokeStyle="#555";c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(-8,-30,16,34,5):c.rect(-8,-30,16,34);c.fill();c.stroke();c.fillStyle=col;c.fillRect(-6,-10,12,12);c.beginPath();c.moveTo(-5,4);c.lineTo(5,4);c.lineTo(0,14);c.fill()}
+  else{c.fillStyle="rgba(255,255,255,.9)";c.strokeStyle="#7d8b99";c.lineWidth=3;c.beginPath();c.moveTo(-22,-30);c.lineTo(22,-30);c.lineTo(18,26);c.lineTo(-18,26);c.closePath();c.fill();c.stroke();c.fillStyle=col;c.globalAlpha=.75;c.fillRect(-19,-4,37,28);c.globalAlpha=1;c.beginPath();c.arc(26,-2,10,-1.4,1.4);c.stroke();c.font="16px sans-serif";c.textAlign="center";c.fillText((LIQ[cup.l]||{}).e||"",0,-10)}
+  c.restore()}}
 let last=performance.now();function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;step(dt/2);step(dt/2);draw(now/1000);requestAnimationFrame(loop)}
 
 /* ---------- drag / fling the bottle ---------- */
@@ -219,14 +268,24 @@ addEventListener("resize",fit);
 /* ---------- the builder panel ---------- */
 const sw=(list,cur,key,extra)=>`<div class="sw">${list.map(v=>{const val=Array.isArray(v)?v[0]:v,n=Array.isArray(v)?v[1]:v;return `<button data-${key}="${esc(val)}" aria-pressed="${cur===val}" title="${esc(n)}" class="${val==="rainbow"?"rb":val==="clear"?"clr":""}" style="${val!=="rainbow"&&val!=="clear"?"background:"+val:""}"></button>`}).join("")}${extra||""}</div>`;
 let open=null;
-function side(){const L=LIQ[C.liq]||LIQ.water,items=C.items||{};
- const recipe=`<div class="recipe"><b>🧾 Make it for real</b><ul><li>A clear plastic bottle (${esc(SHAPES[C.shape][0].toLowerCase())})</li><li>${esc(L.r)}</li>${C.lc!=="clear"?`<li>A drop or two of ${esc((LCOL.find(x=>x[0]===C.lc)||[0,"colored"])[1].toLowerCase())} food coloring</li>`:""}${Object.entries(items).filter(([k,v])=>v.n>0&&ADD[k]).map(([k,v])=>`<li>${k==="toys"?esc(v.emoji||"🦆")+" small toys":esc(ADD[k].n.toLowerCase())}${k==="glitter"?" (about 1 spoonful)":k==="bubble"?" (leave a little space at the top)":` (about ${v.n})`}</li>`).join("")}</ul><div class="note" style="margin:0">Grown-up step: glue or tape the cap shut. Water beads and small parts are choking hazards outside the bottle.</div><button class="btn sm" id="prRec" style="margin-top:6px">🖨️ Print recipe</button></div>`;
+const CUPS=(a)=>{const q=Math.round(a*2*4);if(q<=0)return "a splash of";const w=Math.floor(q/4),r=q%4;return (w?w+" ":"")+(r?["","¼","½","¾"][r]+" ":"")+(w>1||(w===1&&r)?"cups":"cup")};
+const cname=c=>c==="clear"?"":(LCOL.find(x=>x[0]===c)||[0,"colored"])[1].toLowerCase()+" ";
+function side(){const items=C.items||{},V=vols();
+ const inB=(C.pours||[]).filter(p=>p.a>.004||p.l==="dye"),dyes={};inB.filter(p=>p.l==="dye").forEach(p=>dyes[p.c]=(dyes[p.c]||0)+1);
+ const agg={};inB.filter(p=>p.l!=="dye").forEach(p=>{const k=p.l+"|"+p.c;agg[k]=(agg[k]||0)+p.a});
+ const inList=[...Object.entries(agg).map(([k,a])=>{const [l,c]=k.split("|");return `${CUPS(a)} ${cname(c)}${(LIQ[l]||{n:l}).n.toLowerCase()}`}),...Object.entries(dyes).map(([c,n])=>`${n} drop${n>1?"s":""} of ${cname(c)}food coloring`)];
+ const recipe=`<div class="recipe"><b>🧾 Make it for real</b><ul><li>A clear plastic bottle (${esc(SHAPES[C.shape][0].toLowerCase())})</li>${inList.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>Warm water</li>"}${Object.entries(items).filter(([k,v])=>v.n>0&&ADD[k]).map(([k,v])=>`<li>${k==="toys"?esc(v.emoji||"🦆")+" small toys":esc(ADD[k].n.toLowerCase())}${k==="glitter"?" (about 1 spoonful)":k==="bubble"?" (leave a little space at the top)":` (about ${v.n})`}</li>`).join("")}</ul><div class="note" style="margin:0">Grown-up step: glue or tape the cap shut. Water beads and small parts are choking hazards outside the bottle.</div><button class="btn sm" id="prRec" style="margin-top:6px">🖨️ Print recipe</button></div>`;
  $("#side").innerHTML=`<h3>Start from</h3><div class="saved">${Object.entries(PRESETS).map(([k,p])=>`<button data-pre="${k}">${esc(p.name)}</button>`).join("")}<button data-pre="empty">Empty bottle</button></div>
  <h3>Bottle</h3><div class="opts">${Object.entries(SHAPES).map(([k,[n,e]])=>`<button data-shape="${k}" aria-pressed="${C.shape===k}">${e} ${n}</button>`).join("")}</div>
  <div class="note" style="margin-top:6px">Cap color</div>${sw(["#4d96ff","#e2453c","#ffd23f","#58c96b","#9b6fd1","#ff5e9b","#a4532c","#1d1626","#ffffff"],C.cap,"cap")}
- <h3>Liquid</h3><div class="opts">${Object.entries(LIQ).map(([k,l])=>`<button data-liq="${k}" aria-pressed="${C.liq===k}">${l.e} ${l.n}<small>${l.d}</small></button>`).join("")}</div>
- <div class="note" style="margin-top:6px">Color</div>${sw(LCOL,C.lc,"lc")}
- ${C.lc!=="clear"?`<div class="row"><span class="note" style="margin:0">Light</span><input type="range" id="tint" min=".1" max=".9" step=".05" value="${C.tint??.4}" style="flex:1"><span class="note" style="margin:0">Dark</span></div>`:""}
+ <h3>🫗 Pour it in</h3><div class="meter"><i id="fillBar" style="width:${Math.round((V.w+V.o)*100)}%"></i></div><div class="row" style="justify-content:space-between"><b id="fillPct">${Math.round((V.w+V.o)*100)}% full</b><span class="note" style="margin:0">The whole bottle holds about 2 cups</span></div>
+ <p class="note">Pick a cup, pick its color, then hold the button to pour. Shake or stir to mix the colors. Oil won't mix with water: it floats on top.</p>
+ <div class="opts">${Object.entries(LIQ).map(([k,l])=>`<button data-cup="${k}" aria-pressed="${cup.l===k}">${l.e} ${l.n}<small>${l.d}</small></button>`).join("")}<button data-cup="dye" aria-pressed="${cup.l==="dye"}">🎨 Food coloring<small>Drops of color to mix in.</small></button></div>
+ <div class="note" style="margin-top:6px">${cup.l==="dye"?"Color of the drops":"Color in the cup"}</div>${sw(cup.l==="dye"?LCOL.filter(x=>x[0]!=="clear"):LCOL,cup.c,"cupc")}
+ <div class="row" style="margin-top:6px"><button class="btn y" id="pourBtn" style="flex:1;padding:12px;font-size:16px;touch-action:none">${cup.l==="dye"?"💧 Hold to add drops":"🫗 Hold to pour"}</button><button class="btn" id="pourQ">${cup.l==="dye"?"＋1 drop":"＋¼ cup"}</button></div>
+ <div class="row" style="margin-top:8px"><button class="btn sm" id="stir">🥄 Stir</button><button class="btn sm" id="dumpL">💧 Pour out the liquid</button><button class="btn sm" id="dumpA">🗑️ Dump everything</button></div>
+ <div class="note" style="margin-top:8px"><b>In the bottle:</b> ${inList.length?esc(inList.join(", ")):"nothing yet"}</div>
+ <div class="row"><span class="note" style="margin:0">Pale</span><input type="range" id="tint" min=".1" max="1" step=".05" value="${C.tint??.5}" style="flex:1" aria-label="Color strength"><span class="note" style="margin:0">Bold</span></div>
  <h3>Add-ins</h3><p class="note">Tap ＋ to drop things in. Tap a name to change its color.</p>
  ${Object.entries(ADD).map(([k,A])=>{const v=items[k]||{n:0},on=v.n>0;return `<div class="add ${on?"on":""}"><div class="top"><span class="e">${k==="toys"?esc(v.emoji||A.emoji):A.e}</span><b data-open="${k}" style="cursor:pointer">${A.n}</b><div class="step"><button data-dn="${k}" aria-label="Fewer ${A.n}">−</button><span>${v.n}</span><button data-up="${k}" aria-label="More ${A.n}">＋</button></div></div>
   ${open===k||(on&&k==="toys")?`<div class="more">${k==="toys"?`<div class="emo">${TOYS.map(e=>`<button data-toy="${e}" aria-pressed="${(v.emoji||A.emoji)===e}">${e}</button>`).join("")}</div>`:k==="bubble"?"":sw(ICOL,v.col||A.col,"ic",`<input type="hidden" data-icfor="${k}">`).replace(/data-ic=/g,`data-icfor="${k}" data-ic=`)}</div>`:""}</div>`}).join("")}
@@ -239,11 +298,18 @@ function mine(){try{return JSON.parse(localStorage.getItem("vs:bottles")||"[]")}
 function setMine(l){try{localStorage.setItem("vs:bottles",JSON.stringify(l))}catch(e){}}
 function changed(rebuild){if(rebuild)build();else save();side()}
 function wire(){const S=$("#side");
- S.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{const k=b.dataset.pre;C=k==="empty"?{name:"My bottle",shape:C.shape,liq:"water",lc:"clear",tint:.3,cap:C.cap,items:{}}:JSON.parse(JSON.stringify(PRESETS[k]));angT=Math.round(angT/(2*Math.PI))*2*Math.PI;changed(true)});
+ S.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{const k=b.dataset.pre;C=k==="empty"?{name:"My bottle",shape:C.shape,pours:[],tint:.5,cap:C.cap,items:{}}:JSON.parse(JSON.stringify(PRESETS[k]));angT=Math.round(angT/(2*Math.PI))*2*Math.PI;changed(true)});
  S.querySelectorAll("[data-shape]").forEach(b=>b.onclick=()=>{C.shape=b.dataset.shape;changed(true)});
  S.querySelectorAll("[data-cap]").forEach(b=>b.onclick=()=>{C.cap=b.dataset.cap;changed(false)});
- S.querySelectorAll("[data-liq]").forEach(b=>b.onclick=()=>{C.liq=b.dataset.liq;changed(false)});
- S.querySelectorAll("[data-lc]").forEach(b=>b.onclick=()=>{C.lc=b.dataset.lc;changed(false)});
+ S.querySelectorAll("[data-cup]").forEach(b=>b.onclick=()=>{cup.l=b.dataset.cup;if(cup.l==="dye"&&cup.c==="clear")cup.c="#4d96ff";side()});
+ S.querySelectorAll("[data-cupc]").forEach(b=>b.onclick=()=>{cup.c=b.dataset.cupc;side()});
+ const pb=S.querySelector("#pourBtn"),stop=()=>{if(pouring){pouring=null;save();side()}};
+ pb.onpointerdown=e=>{e.preventDefault();angT=Math.round(angT/(2*Math.PI))*2*Math.PI;pouring={};lastShake=performance.now()};pb.onpointerup=stop;pb.onpointerleave=stop;pb.onpointercancel=stop;
+ pb.onkeydown=e=>{if((e.key===" "||e.key==="Enter")&&!pouring){pouring={}}};pb.onkeyup=stop;
+ S.querySelector("#pourQ").onclick=()=>{angT=Math.round(angT/(2*Math.PI))*2*Math.PI;capOffUntil=performance.now()+1200;if(cup.l==="dye")C.pours.push({l:"dye",c:cup.c,a:0,w:.05,m:0,born:performance.now()});else{const add=Math.min(capacityLeft(),.125);if(add>0)C.pours.push({l:cup.l,c:cup.c,a:add,m:0})}save();side()};
+ S.querySelector("#stir").onclick=()=>{for(const p of C.pours)p.m=Math.min(1,(p.m||0)+.5);for(const q of P){q.vx+=(Math.random()-.5)*300;q.vy+=(Math.random()-.5)*300}lastShake=performance.now();save()};
+ S.querySelector("#dumpL").onclick=()=>{dumping=1.6;dumpAll=false};
+ S.querySelector("#dumpA").onclick=()=>{dumping=1.6;dumpAll=true};
  const tn=S.querySelector("#tint");if(tn)tn.oninput=()=>{C.tint=+tn.value;save()};
  S.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{open=open===b.dataset.open?null:b.dataset.open;side()});
  const bump=(k,dir)=>{C.items=C.items||{};const A=ADD[k],v=C.items[k]||(C.items[k]={n:0,col:A.col});const n=Math.max(0,Math.min(A.max,v.n+dir*A.step));

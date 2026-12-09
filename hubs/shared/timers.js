@@ -106,7 +106,7 @@ const USES={
 };
 
 /* ---------- starter presets (what a fresh copy of the template starts with) ---------- */
-const STARTERS=[
+const STARTERS_F=[
  {id:"s-left",name:"Time left in this activity",emoji:"⏳",source:"day",style:"wedge",opts:{face:"fit"}},
  {id:"s-day",name:"Our day wheel",emoji:"🎡",source:"day",style:"pie",opts:{pics:true,digits:false}},
  {id:"s-next3",name:"Next 3 activities",emoji:"📏",source:"day",style:"timeline",opts:{count:"3",names:true}},
@@ -120,10 +120,24 @@ const STARTERS=[
  {id:"s-hands",name:"Wash hands",emoji:"🧼",source:"routine",style:"steps",steps:[{what:"Wet hands",pic:"💧",min:0.25},{what:"Soap",pic:"🧼",min:0.25},{what:"Scrub for 20 seconds",pic:"🙌",min:0.5},{what:"Rinse",pic:"🚰",min:0.25},{what:"Dry",pic:"🧻",min:0.25}],opts:{autoNext:true,speak:true,names:true}},
  {id:"s-arrive",name:"Morning check-in",emoji:"🕘",source:"routine",style:"steps",steps:[{what:"Sign in",pic:"📋",min:2},{what:"Hang up coat and bag",pic:"🧥",min:2},{what:"Wash hands",pic:"🧼",min:2},{what:"Work boots and gloves on",pic:"🥾",min:4},{what:"Check today's jobs",pic:"🗒️",min:5}],opts:{autoNext:false,names:true}}
 ];
+const STARTERS_C=[
+ {id:"s-left",name:"Time left in this activity",emoji:"⏳",source:"day",style:"wedge",opts:{face:"fit"}},
+ {id:"s-day",name:"Our day wheel",emoji:"🎡",source:"day",style:"pie",opts:{pics:true,digits:false}},
+ {id:"s-next3",name:"Next 3 activities",emoji:"📏",source:"day",style:"timeline",opts:{count:"3",names:true}},
+ {id:"s-ftday",name:"First, then (by the clock)",emoji:"1️⃣",source:"day",style:"firstthen",opts:{}},
+ {id:"s-5",name:"5-minute timer",emoji:"🔴",source:"manual",min:5,label:"Timer",pic:"⏱️",style:"wedge",opts:{face:"60",warn:1}},
+ {id:"s-work",name:"Work, then break",emoji:"✏️",source:"manual",min:10,label:"Work",pic:"✏️",then:{what:"Break",pic:"🧸"},style:"firstthen",opts:{}},
+ {id:"s-clean",name:"Clean up",emoji:"🧹",source:"manual",min:3,label:"Clean up",pic:"🧹",style:"jar",opts:{color:"#1e88e5"}},
+ {id:"s-stars",name:"Earn 5 stars",emoji:"⭐",source:"manual",min:10,label:"Work time",pic:"✏️",style:"tokens",opts:{tokens:5,token:"⭐"}},
+ {id:"s-big",name:"Big countdown",emoji:"🔢",source:"manual",min:2,label:"Line up",pic:"🚶",style:"digital",opts:{color:"#1d1626"}},
+ {id:"s-batt",name:"Battery break",emoji:"🔋",source:"manual",min:5,label:"Break",pic:"🧸",style:"battery",opts:{cells:5,color:"#2bb673"}},
+ {id:"s-hands",name:"Wash hands",emoji:"🧼",source:"routine",style:"steps",steps:[{what:"Wet hands",pic:"💧",min:0.5},{what:"Soap",pic:"🧼",min:0.5},{what:"Scrub",pic:"🙌",min:0.5},{what:"Rinse",pic:"🚰",min:0.5},{what:"Dry",pic:"🧻",min:0.5}],opts:{autoNext:true,speak:true,names:true}},
+ {id:"s-arrive",name:"Morning arrival",emoji:"🎒",source:"routine",style:"steps",steps:[{what:"Hang up backpack",pic:"🎒",min:2},{what:"Wash hands",pic:"🧼",min:2},{what:"Breakfast",pic:"🥣",min:10},{what:"Morning work",pic:"✏️",min:10}],opts:{autoNext:false,names:true}}
+];
 
 /* ---------- the bank: ready-made timers and routines to add in one tap ---------- */
 const B=(g,name,emoji,src,o)=>Object.assign({g,name,emoji,source:src},o);
-const BANK=[
+const BANK_F=[
  B("Transitions","2-minute warning","⏳","manual",{min:2,label:"2 more minutes",pic:"⏳",style:"traffic",opts:{warn:1}}),
  B("Transitions","Head to the barn","🛖","manual",{min:2,label:"Walk to the barn",pic:"🚶",style:"race",opts:{racer:"🚶",goal:"🛖"}}),
  B("Transitions","Tractor to the field","🚜","manual",{min:3,label:"Get ready to head out",pic:"🚜",style:"race",opts:{racer:"🚜",goal:"🌾",color:"#58a55c"}}),
@@ -195,6 +209,58 @@ const BANK=[
  B("Farm and work looks","Laundry time","🫧","manual",{min:30,label:"Washing clothes",pic:"🧺",style:"washer",opts:{color:"#5b8def"}}),
  B("Fun","Big countdown","🔢","manual",{min:1,label:"Countdown",pic:"🔢",style:"digital",opts:{color:"#1d1626"}})
 ];
+const BANK_C=[
+ B("Transitions","2-minute warning","⏳","manual",{min:2,label:"2 more minutes",pic:"⏳",style:"traffic",opts:{warn:1}}),
+ B("Transitions","Line up","🚶","manual",{min:1,label:"Line up",pic:"🚶",style:"race",opts:{racer:"🚶",goal:"🚪"}}),
+ B("Transitions","Clean up race","🧹","manual",{min:3,label:"Clean up",pic:"🧹",style:"race",opts:{racer:"🏎️",goal:"🏁",color:"#1e88e5"}}),
+ B("Transitions","Pack up","🎒","manual",{min:5,label:"Pack up",pic:"🎒",style:"hourglass",opts:{color:"#f2b33d"}}),
+ B("Transitions","Rocket to recess","🚀","manual",{min:5,label:"Get ready for recess",pic:"🚀",style:"race",opts:{racer:"🚀",goal:"🌙",color:"#5b3c88"},then:{what:"Recess",pic:"🛝"}}),
+ B("Transitions","Time left in this activity","🕒","day",{style:"traffic",opts:{warn:2}}),
+ B("Work and breaks","Work 10, break 5","✏️","routine",{style:"firstthen",steps:[{what:"Work",pic:"✏️",min:10},{what:"Break",pic:"🧸",min:5}],opts:{autoNext:true,chime:true}}),
+ B("Work and breaks","Work 5, break 2","✏️","routine",{style:"firstthen",steps:[{what:"Work",pic:"✏️",min:5},{what:"Break",pic:"🧸",min:2}],opts:{autoNext:true}}),
+ B("Work and breaks","Work for a treat","🍕","manual",{min:10,label:"Work time",pic:"✏️",style:"pizza",opts:{slices:8},then:{what:"Treat",pic:"🍪"}}),
+ B("Work and breaks","Picture reveal reward","🧩","manual",{min:10,label:"Work time",pic:"✏️",style:"reveal",opts:{revealPic:"🎉",tiles:12}}),
+ B("Work and breaks","Earn 3 stars","⭐","manual",{min:6,label:"Work time",pic:"✏️",style:"tokens",opts:{tokens:3,token:"⭐"}}),
+ B("Work and breaks","Brain break","🧠","manual",{min:3,label:"Brain break",pic:"🤸",style:"battery",opts:{cells:5,color:"#2bb673"}}),
+ B("Work and breaks","Independent work","📝","manual",{min:15,label:"Independent work",pic:"📝",style:"wedge",opts:{face:"60"}}),
+ B("Calm down","Calm corner","🧘","manual",{min:5,label:"Calm corner",pic:"🧘",style:"sunset",opts:{chime:true}}),
+ B("Calm down","Candle breathing","🕯️","manual",{min:2,label:"Smell the flower, blow the candle",pic:"🕯️",style:"candle",opts:{color:"#b9a6e0"}}),
+ B("Calm down","Grow calm","🌷","manual",{min:3,label:"Calm body",pic:"🌷",style:"flower",opts:{color:"#d81b60"}}),
+ B("Calm down","Calm-down steps","🌈","routine",{style:"steps",steps:[{what:"Stop",pic:"✋",min:.25},{what:"Belly breaths",pic:"🌬️",min:1},{what:"Squeeze and let go",pic:"✊",min:1},{what:"Pick a calm tool",pic:"🧸",min:2},{what:"Ready to learn",pic:"😊",min:.5}],opts:{autoNext:true,speak:true,names:true}}),
+ B("Calm down","Quiet time","🤫","manual",{min:10,label:"Quiet time",pic:"🤫",style:"tokens",opts:{tokens:10,token:"🌙",tokDir:"remove",tokEmpty:"outline"}}),
+ B("Routines","Bathroom","🚽","routine",{style:"steps",steps:[{what:"Pants down",pic:"👖",min:.5},{what:"Potty",pic:"🚽",min:2},{what:"Wipe",pic:"🧻",min:.5},{what:"Flush",pic:"💦",min:.25},{what:"Pants up",pic:"👖",min:.5},{what:"Wash hands",pic:"🧼",min:1}],opts:{autoNext:false,names:true}}),
+ B("Routines","Lunch","🍽️","routine",{style:"steps",steps:[{what:"Wash hands",pic:"🧼",min:2},{what:"Get lunch",pic:"🥪",min:3},{what:"Eat",pic:"🍽️",min:15},{what:"Throw away trash",pic:"🗑️",min:2},{what:"Line up",pic:"🚶",min:2}],opts:{autoNext:false,names:true}}),
+ B("Routines","Pack up and go home","🏠","routine",{style:"steps",steps:[{what:"Clean desk",pic:"🧹",min:2},{what:"Folder in backpack",pic:"📁",min:1},{what:"Coat on",pic:"🧥",min:2},{what:"Backpack on",pic:"🎒",min:1},{what:"Line up",pic:"🚶",min:1}],opts:{autoNext:false,names:true}}),
+ B("Routines","Snack","🍎","routine",{style:"steps",steps:[{what:"Wash hands",pic:"🧼",min:1},{what:"Eat snack",pic:"🍎",min:8},{what:"Clean up",pic:"🧹",min:1}],opts:{autoNext:true,names:true}}),
+ B("Routines","Brush teeth","🪥","routine",{style:"steps",steps:[{what:"Toothpaste",pic:"🪥",min:.25},{what:"Top teeth",pic:"😁",min:.75},{what:"Bottom teeth",pic:"😬",min:.75},{what:"Spit and rinse",pic:"🚰",min:.25}],opts:{autoNext:true,speak:true,names:true}}),
+ B("Routines","Get dressed for outside","🧥","routine",{style:"steps",steps:[{what:"Coat",pic:"🧥",min:1},{what:"Zip",pic:"🤐",min:.5},{what:"Hat",pic:"🧢",min:.5},{what:"Gloves",pic:"🧤",min:1},{what:"Boots",pic:"🥾",min:2}],opts:{autoNext:false,names:true}}),
+ B("Routines","Morning arrival","🎒","routine",{style:"steps",steps:[{what:"Hang up backpack",pic:"🎒",min:2},{what:"Wash hands",pic:"🧼",min:2},{what:"Breakfast",pic:"🥣",min:10},{what:"Morning work",pic:"✏️",min:10}],opts:{autoNext:false,names:true}}),
+ B("Centers and groups","3 centers","🧩","routine",{style:"timeline",steps:[{what:"Center 1",pic:"1️⃣",min:12},{what:"Center 2",pic:"2️⃣",min:12},{what:"Center 3",pic:"3️⃣",min:12}],opts:{autoNext:true,chime:true,names:true}}),
+ B("Centers and groups","4 centers with clean-up","🔄","routine",{style:"timeline",steps:[{what:"Reading",pic:"📖",min:10},{what:"Clean up",pic:"🧹",min:1},{what:"Math",pic:"🔢",min:10},{what:"Clean up",pic:"🧹",min:1},{what:"Writing",pic:"✏️",min:10},{what:"Clean up",pic:"🧹",min:1},{what:"Play",pic:"🧸",min:10}],opts:{autoNext:true,chime:true,names:true}}),
+ B("Centers and groups","Small group","👥","manual",{min:15,label:"Small group",pic:"👥",style:"ring"}),
+ B("Centers and groups","Turn taking (1 minute each)","🔁","routine",{style:"firstthen",steps:[{what:"My turn",pic:"🙋",min:1},{what:"Your turn",pic:"👉",min:1},{what:"My turn",pic:"🙋",min:1},{what:"Your turn",pic:"👉",min:1}],opts:{autoNext:true,chime:true}}),
+ B("Class games and fun","Freeze dance","💃","manual",{min:3,label:"Freeze dance",pic:"💃",style:"tokens",opts:{tokens:12,token:"🎵",tokDir:"remove",tokEmpty:"outline"}}),
+ B("Class games and fun","Read aloud","📖","manual",{min:15,label:"Read aloud",pic:"📖",style:"sunset"}),
+ B("Class games and fun","Mystery picture","🎁","manual",{min:5,label:"Mystery picture",pic:"🎁",style:"reveal",opts:{revealPic:"🦄",tiles:16}}),
+ B("Class games and fun","Big countdown","🔢","manual",{min:1,label:"Countdown",pic:"🔢",style:"digital",opts:{color:"#1d1626"}}),
+ B("More looks","Mow a word","🔤","manual",{min:10,label:"Work time",pic:"✏️",style:"mow",opts:{color:"#e2453c",mowArt:"word",mowWord:"BREAK"}}),
+ B("More looks","Mow a heart","💚","manual",{min:10,label:"Work time",pic:"✏️",style:"mow",opts:{color:"#e2453c",mowArt:"heart"}}),
+ B("More looks","Grow sunflowers","🌻","manual",{min:15,label:"Work time",pic:"✏️",style:"crops",opts:{growWhat:"sunflower"}}),
+ B("More looks","Magic beanstalk","🫛","manual",{min:15,label:"Work time",pic:"✏️",style:"crops",opts:{growWhat:"beanstalk"}}),
+ B("More looks","Grow a pumpkin","🎃","manual",{min:15,label:"Work time",pic:"✏️",style:"crops",opts:{growWhat:"pumpkin"}}),
+ B("More looks","Power up","💡","manual",{min:5,label:"Work time",pic:"✏️",style:"power",opts:{color:"#ffcf3f"}}),
+ B("More looks","Charge up","🔌","manual",{min:5,label:"Break",pic:"🧸",style:"charge",opts:{color:"#2bb673"}}),
+ B("More looks","Stack the hay","🌾","manual",{min:10,label:"Clean up",pic:"🧹",style:"hay"}),
+ B("More looks","Fill the bucket","🪣","manual",{min:5,label:"Work time",pic:"✏️",style:"bucket",opts:{color:"#3b9ae0"}}),
+ B("Pets","Feed the dog","🐶","manual",{min:10,label:"Work time",pic:"✏️",style:"pet",opts:{pet:"🐶",petDo:"feed",color:"#e2453c"}}),
+ B("Pets","Kitty nap","🐱","manual",{min:10,label:"Rest time",pic:"😴",style:"pet",opts:{pet:"🐱",petDo:"nap"}}),
+ B("Pets","Bunny bath","🐰","manual",{min:5,label:"Clean up",pic:"🧹",style:"pet",opts:{pet:"🐰",petDo:"bath"}}),
+ B("Pets","Walk the dog","🐕","manual",{min:3,label:"Line up",pic:"🚶",style:"race",opts:{racer:"🐕",goal:"🏠",color:"#58a55c"}})
+];
+/* which content this copy uses (⚙️ Settings → Content): classroom or adult & farm */
+const PACK=(window.VS&&VS.pack&&VS.pack())||"classroom";
+const STARTERS=PACK==="farm"?STARTERS_F:STARTERS_C;
+const BANK=PACK==="farm"?BANK_F:BANK_C;
 /* makes a timer from a bank item */
 function fromBank(b){const p=JSON.parse(JSON.stringify(b));delete p.g;p.id=uid();p.opts=p.opts||{};return p}
 function presets(){const l=jget("td:timerPresets",null);if(Array.isArray(l))return l;if(Array.isArray(window.TD_TIMERS))return JSON.parse(JSON.stringify(window.TD_TIMERS));return JSON.parse(JSON.stringify(STARTERS))}

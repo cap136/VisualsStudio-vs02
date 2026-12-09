@@ -10,9 +10,9 @@
    ===================================================================== */
 (function () {
   var EMOJI = {
+    "School day": "🌅 🏫 🚌 🎒 👋 📅 ☀️ 🌙 🏠 🚗 🚶 🧥 🔔 ⏰ 🗓️ 📣",
     "Farm": "🧑‍🌾 🚜 🛖 🐔 🥚 🐐 🐄 🐖 🐴 🐑 🐝 🐱 🌱 🌾 🌿 🥕 🍅 🥬 🌽 🪣 🧺 🪏 🧤 🥾 💧",
     "Life skills": "🍳 🔪 🍽️ 🧽 🫧 🧺 🛏️ 🧹 🗑️ 🛒 💵 💳 📞 🕘 📋 🧴 🚿 🪥 👕 🧥",
-    "The day": "🌅 🏠 🚐 🎒 👋 📅 ☀️ 🌙 🚗 🚶 🧥 🔔 ⏰ 🗓️ 📣 ☕",
     "Learning": "📖 📚 ✏️ 🖍️ ✂️ 🔢 ➕ 🔤 🧮 🔬 🌎 🎨 🎵 🎹 💻 📝 🧩 🗣️ 👂 👀",
     "Body and calm": "🧘 🫁 💧 🛝 ⚽ 🏃 🤸 🧸 🛋️ 🎧 🌈 😌 🤫 🙌 👐 🫧",
     "Food and care": "🍎 🥪 🍽️ 🥛 🍪 🧃 🚽 🧼 🪥 🧻 💊 🩹",
@@ -20,6 +20,10 @@
     "Places and people": "🧑‍🏫 👩‍⚕️ 🗣️ 🏥 📚 🍴 🏀 🎭 🌳 🚪 👫 👪",
     "Fun": "🎮 🧱 🚂 🦖 🐶 🐱 🦄 🚀 🎈 🎁 🫧 🪀 🎲 📺 🎤 🎉"
   };
+  if (window.VS && VS.pack && VS.pack() === "farm") {
+    var sd = EMOJI["School day"]; delete EMOJI["School day"];
+    EMOJI["The day"] = sd.replace("🏫", "🛖").replace("🚌", "🚐") + " ☕";
+  }
   var KEY = "td:recentPics";
   /* the Visuals Album (hubs/shared/album.js) is loaded next to this file */
   var ME = (document.currentScript && document.currentScript.src) || "";
