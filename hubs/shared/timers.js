@@ -58,7 +58,7 @@ const STYLES={
  candle:{n:"Candle",e:"🕯️",fam:"Fun to watch",d:"The candle melts down as time goes by."},
  flower:{n:"Growing flower",e:"🌷",fam:"Fun to watch",d:"A flower grows taller and blooms when time is up."},
  sunset:{n:"Sunset",e:"🌅",fam:"Fun to watch",d:"The sun sinks and the sky gets darker as time goes by."},
- mow:{n:"Mowing the lawn",e:"🌱",fam:"Farm and work",d:"A mower cuts the lawn row by row. The lawn is all cut when time is up."},
+ mow:{n:"Mowing the lawn",e:"🌱",fam:"Farm and work",d:"A mower cuts the lawn row by row. It can mow a word or a shape into the grass, which shows when time is up."},
  power:{n:"Power to the light",e:"💡",fam:"Farm and work",d:"Electricity travels down the wire from the outlet. The light bulb turns on when time is up."},
  charge:{n:"Charging",e:"🔌",fam:"Farm and work",d:"A plugged-in phone charges up to 100% as time goes by."},
  bucket:{n:"Fill the bucket",e:"🪣",fam:"Farm and work",d:"The pump fills a water bucket. It's full when time is up."},
@@ -86,7 +86,7 @@ const WALLS={space:["Space","🌌","radial-gradient(circle at 20% 30%,#fff 1px,t
 function wall(O){if(O.bg==="pic"&&O.bgPic&&/^(https?:|data:image)/.test(O.bgPic))return{css:`linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)),url("${String(O.bgPic).replace(/["\\\n]/g,encodeURIComponent)}") center/cover no-repeat`,dark:false};const w=WALLS[O.bg];return w?{css:w[2],dark:!!w[3]}:null}
 function applyBg(el,O){const w=wall(O);el.classList.toggle("tt-dk",!!(w&&w.dark));if(w){el.dataset.bg="wall";el.style.background=w.css;el.style.color=w.dark?"#f1f4ff":"#1d1626"}else{el.dataset.bg=O.bg||"none";el.style.background="";el.style.color=""}}
 const COLORS=["#e2453c","#ff8a00","#f2c200","#2bb673","#1e88e5","#5b3c88","#d81b60","#1d1626"];
-const OPT_DEF={color:"#e2453c",warn:1,warnColor:"#f2c200",label:true,digits:true,next:true,chime:true,speak:false,dir:"empty",
+const OPT_DEF={mowArt:"none",mowWord:"HI",color:"#e2453c",warn:1,warnColor:"#f2c200",label:true,digits:true,next:true,chime:true,speak:false,dir:"empty",
  face:"fit",ticks:"auto",nums:true,count:"all",pics:true,names:false,hand:true,fade:true,tokens:5,token:"⭐",perStep:false,cells:5,size:1,bg:"none",controls:true,autoNext:true,
  racer:"🚗",goal:"🏁",revealPic:"🎉",tiles:12,dots:10,dot:"🔵",slices:8,
  textFont:"round",textSize:1,picSize:1,textColor:"",textCase:"none",w1:"First",w2:"Then",
@@ -101,7 +101,7 @@ const USES={
  digital:["color"],words:[],bar:["dir","color"],timeline:["count","pics","names","fade"],jar:["dir","color"],battery:["cells","color"],
  firstthen:["color","ftTimer"],tokens:["tokens","token","perStep","tokMode","tokDir","tokKind"],steps:["count","pics","names"],
  hourglass:["color"],traffic:[],race:["racer","goal","color"],candle:["color"],flower:["color"],sunset:[],
- pizza:["slices"],mow:["color"],power:["color"],charge:["color"],bucket:["color"],hay:[],crops:[],washer:["color"],dots:["dots","dot"],reveal:["revealPic","tiles"]
+ pizza:["slices"],mow:["color","mowArt"],power:["color"],charge:["color"],bucket:["color"],hay:[],crops:[],washer:["color"],dots:["dots","dot"],reveal:["revealPic","tiles"]
 };
 
 /* ---------- starter presets (what a fresh copy of the template starts with) ---------- */
@@ -177,6 +177,8 @@ const BANK=[
  B("Fun","Lunch and chat","🥪","manual",{min:30,label:"Lunch",pic:"🥪",style:"sunset"}),
  B("Fun","Mystery farm animal","🎁","manual",{min:5,label:"Mystery picture",pic:"🎁",style:"reveal",opts:{revealPic:"🐖",tiles:16}}),
  B("Farm and work looks","Mow the lawn","🌱","manual",{min:20,label:"Mow the lawn",pic:"🌱",style:"mow",opts:{color:"#e2453c"}}),
+ B("Farm and work looks","Mow a heart","💚","manual",{min:15,label:"Mow the lawn",pic:"🌱",style:"mow",opts:{color:"#e2453c",mowArt:"heart"}}),
+ B("Farm and work looks","Mow a word","🔤","manual",{min:15,label:"Mow the lawn",pic:"🌱",style:"mow",opts:{color:"#e2453c",mowArt:"word",mowWord:"FARM"}}),
  B("Farm and work looks","Power up","💡","manual",{min:5,label:"Work time",pic:"🧑‍🌾",style:"power",opts:{color:"#ffcf3f"}}),
  B("Farm and work looks","Charge up","🔌","manual",{min:10,label:"Break",pic:"☕",style:"charge",opts:{color:"#2bb673"}}),
  B("Farm and work looks","Fill the water bucket","🪣","manual",{min:5,label:"Water the animals",pic:"💧",style:"bucket",opts:{color:"#3b9ae0"}}),
@@ -323,12 +325,15 @@ const DRAW={
    lanes+=`<rect x="${X0}" y="${y}" width="${W}" height="${LH}" fill="#3f8f4a"/>`;
    if(cut>0)lanes+=`<rect x="${cx.toFixed(1)}" y="${y}" width="${cut.toFixed(1)}" height="${LH}" fill="${i%2?"#9bd87a":"#8acb68"}"/>`;
    for(let x=X0+5;x<X0+W-2;x+=9){const mown=rtl?x>X0+W-cut:x<X0+cut;if(!mown)tufts+=`<path d="M${x} ${y+LH-3} l2 -12 l2 12 M${x+3} ${y+LH-3} l3 -9" stroke="#2b6e36" stroke-width="1.6" fill="none"/>`}}
+  const art=mowArt(O,X0,Y0,W,L*LH);let artG="";
+  if(art){const id="mw"+(++MOWN);let cl="";for(let i=0;i<L;i++){const y=Y0+i*LH,rtl=i%2===1,cut=i<k||pos>=L?W:i===k?t*W:0;if(cut>0)cl+=`<rect x="${(rtl?X0+W-cut:X0).toFixed(1)}" y="${y}" width="${cut.toFixed(1)}" height="${LH}"/>`}
+   artG=`<defs><clipPath id="${id}">${cl||'<rect width="0" height="0"/>'}</clipPath></defs><g clip-path="url(#${id})">${art}</g>`}
   const lane=pos>=L?L-1:k,rtl=lane%2===1,mx=pos>=L?(rtl?X0:X0+W):(rtl?X0+W-t*W:X0+t*W),my=Y0+lane*LH+LH/2,dir=rtl?-1:1;
   const mxs=Math.max(X0+18,Math.min(X0+W-18,mx));const bounce=run?(Math.floor(now/250)%2?1:-1):0;
   const clip=run?[0,1,2].map(j=>{const s=(now/120+j*5)%14;return `<circle cx="${(mxs-dir*(20+s)).toFixed(1)}" cy="${(my-6-((s*7)%9)).toFixed(1)}" r="1.8" fill="#6fbf4d"/>`}).join(""):"";
   const mower=`<g transform="translate(${mxs.toFixed(1)} ${(my+bounce*.6).toFixed(1)}) scale(${dir*1.35} 1.35)"><path d="M-26 -22 L-12 -6" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M-30 -24 h8" stroke="#333" stroke-width="4" stroke-linecap="round"/><rect x="-14" y="-10" width="28" height="14" rx="5" fill="${O.color}"/><rect x="-8" y="-15" width="12" height="7" rx="2" fill="#444"/><circle cx="-9" cy="6" r="5" fill="#222"/><circle cx="10" cy="6" r="5" fill="#222"/><circle cx="-9" cy="6" r="2" fill="#bbb"/><circle cx="10" cy="6" r="2" fill="#bbb"/></g>`;
   return svgBox(`<rect x="0" y="0" width="200" height="200" rx="22" fill="#cdeefe"/><circle cx="168" cy="26" r="14" fill="#ffcf3f"/><path d="M0 54 h200" stroke="#a4532c" stroke-width="3"/>${[12,40,68,96,124,152,180].map(x=>`<rect x="${x}" y="36" width="6" height="20" fill="#fff" stroke="#c9b79c"/>`).join("")}<path d="M0 42 h200" stroke="#fff" stroke-width="3"/>
-   <rect x="${X0-2}" y="${Y0-2}" width="${W+4}" height="${L*LH+4}" rx="6" fill="#2b6e36"/>${lanes}${tufts}${clip}${mower}`,2)},
+   <rect x="${X0-2}" y="${Y0-2}" width="${W+4}" height="${L*LH+4}" rx="6" fill="#2b6e36"/>${lanes}${artG}${tufts}${clip}${mower}`,2)},
  power(M,O){const g=1-frac(M),done=M.after||g>=.999,pts=[[30,150],[30,110],[80,110],[80,160],[130,160],[130,120],[100,120],[100,84]];
   const seg=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);tot+=d}
   let rem=g*tot,sx=pts[0][0],sy=pts[0][1];for(let i=0;i<seg.length;i++){if(rem<=seg[i]){const f=seg[i]?rem/seg[i]:0;sx=pts[i][0]+(pts[i+1][0]-pts[i][0])*f;sy=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;break}rem-=seg[i];sx=pts[i+1][0];sy=pts[i+1][1]}
@@ -387,6 +392,17 @@ const DRAW={
 /* a ring timer drawn around a picture */
 function ringAround(M,O,picHtml,time,size){const R=88,f=frac(M),c=colorNow(M,O),C=2*Math.PI*R,shown=O.dir==="fill"?1-f:f;
  return `<div class="tt-rp ${size||""}">${svgBox(`<circle cx="100" cy="100" r="${R}" fill="#fff" stroke="rgba(127,127,127,.22)" stroke-width="14"/><circle cx="100" cy="100" r="${R}" fill="none" stroke="${c}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-shown)).toFixed(2)}" transform="rotate(-90 100 100)"/>`,4)}<div class="tt-rpin">${picHtml}${time?`<b class="tt-rpt">${time}</b>`:""}</div></div>`}
+/* lawn art for the mower: a word or a shape mown into the grass */
+let MOWN=0;
+function mowArt(O,x,y,w,h){const a=O.mowArt||"none";if(a==="none")return "";const cx=x+w/2,cy=y+h/2,C="#e9fbc4",S=`fill="none" stroke="${C}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"`;
+ if(a==="word"){const s=String(O.mowWord||"HI").toUpperCase().slice(0,10),fs=Math.min(78,(w-14)/(Math.max(1,s.length)*.68));return `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${fs.toFixed(1)}" fill="${C}" stroke="#d2f09a" stroke-width="1.5">${esc(s)}</text>`}
+ if(a==="heart")return `<path d="M${cx} ${cy+44} C${cx-70} ${cy-6} ${cx-40} ${cy-62} ${cx} ${cy-26} C${cx+40} ${cy-62} ${cx+70} ${cy-6} ${cx} ${cy+44}Z" fill="${C}"/>`;
+ if(a==="star"){let d="";for(let i=0;i<10;i++){const r=i%2?22:54,an=i*Math.PI/5;d+=(i?"L":"M")+(cx+r*Math.sin(an)).toFixed(1)+" "+(cy+6-r*Math.cos(an)).toFixed(1)}return `<path d="${d}Z" fill="${C}"/>`}
+ if(a==="smile")return `<circle cx="${cx}" cy="${cy}" r="48" ${S}/><circle cx="${cx-17}" cy="${cy-14}" r="7" fill="${C}"/><circle cx="${cx+17}" cy="${cy-14}" r="7" fill="${C}"/><path d="M${cx-26} ${cy+10} Q${cx} ${cy+38} ${cx+26} ${cy+10}" ${S}/>`;
+ if(a==="sun")return `<circle cx="${cx}" cy="${cy}" r="24" fill="${C}"/>${[0,1,2,3,4,5,6,7].map(k=>{const an=k*Math.PI/4;return `<path d="M${(cx+Math.cos(an)*34).toFixed(1)} ${(cy+Math.sin(an)*34).toFixed(1)} L${(cx+Math.cos(an)*52).toFixed(1)} ${(cy+Math.sin(an)*52).toFixed(1)}" ${S}/>`}).join("")}`;
+ if(a==="check")return `<path d="M${cx-46} ${cy+2} L${cx-14} ${cy+34} L${cx+48} ${cy-34}" fill="none" stroke="${C}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>`;
+ if(a==="spiral"){let d="";for(let i=0;i<=120;i++){const an=i/120*Math.PI*6,r=4+i*.4;d+=(i?"L":"M")+(cx+r*Math.cos(an)).toFixed(1)+" "+(cy+r*Math.sin(an)).toFixed(1)}return `<path d="${d}" ${S}/>`}
+ return ""}
 function svgBox(inner,pad){return `<svg class="tt-svg" viewBox="${-pad} ${-pad} ${200+pad*2} ${200+pad*2}" aria-hidden="true">${inner}</svg>`}
 function empty(t){return `<div class="tt-empty">${esc(t)}</div>`}
 

@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en" data-share="1">
 <head>
-<meta charset="utf-8"><script src="../../scope.js?v=farm3"></script>
-<script src="../../swap.js?v=farm3"></script>
+<meta charset="utf-8"><script src="../../scope.js?v=farm4"></script>
+<script src="../../swap.js?v=farm4"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-<script src="../../config.js?v=farm3"></script>
-<script src="../../pics.js?v=farm3"></script>
-<script src="../shared/daywheel.js?v=farm3"></script>
-<script src="../shared/timers.js?v=farm3"></script>
+<script src="../../config.js?v=farm4"></script>
+<script src="../../pics.js?v=farm4"></script>
+<script src="../shared/daywheel.js?v=farm4"></script>
+<script src="../shared/timers.js?v=farm4"></script>
 <style>
 /* Visuals Studio (was Timer Studio): build visual timers and routines once, use them everywhere.
    ?run=ID opens one timer full screen (add &lock=1 to hide the Studio link). */
@@ -313,6 +313,7 @@ ${uses.includes("tokens")?`<div class="tokbox">
  ${uses.includes("racer")?`<div class="row"><label class="f">Traveler<button class="picb" data-pk="racer">${pic(O.racer)}</button></label><label class="f">Finish<button class="picb" data-pk="goal">${pic(O.goal)}</button></label><span class="note">Try 🚀 to 🌙, 🚌 to 🏫, 🐢 to 🥬.</span></div>`:""}
  ${uses.includes("revealPic")?`<div class="row"><label class="f">Hidden picture<button class="picb" data-pk="revealPic">${pic(O.revealPic)}</button></label><label class="f">Squares<input type="number" min="4" max="36" data-num="tiles" value="${O.tiles}" style="width:80px"></label><span class="note">Use a photo of the reward, a favorite character or the next activity.</span></div>`:""}
  ${uses.includes("dots")?`<div class="row"><label class="f">How many<input type="number" min="2" max="30" data-num="dots" value="${O.dots}" style="width:80px"></label><label class="f">Picture<button class="picb" data-pk="dot">${pic(O.dot)}</button></label></div>`:""}
+ ${uses.includes("mowArt")?`<div class="grp"><h4>Mow a design into the grass</h4><div class="seg" style="flex-wrap:wrap">${[["none","Stripes only"],["word","🔤 A word"],["heart","💚 Heart"],["star","⭐ Star"],["smile","🙂 Smiley"],["sun","☀️ Sun"],["check","✅ Check"],["spiral","🌀 Spiral"]].map(([v,n])=>`<button data-sel2="mowArt" data-v="${v}" aria-pressed="${(O.mowArt||"none")===v}">${n}</button>`).join("")}</div>${O.mowArt==="word"?`<label class="f" style="margin-top:8px">Word to mow (up to 10 letters)<input type="text" data-wtxt="mowWord" value="${esc(O.mowWord||"")}" placeholder="HI" maxlength="10"></label>`:""}<p class="note" style="margin:6px 0 0">The design shows up behind the mower as it cuts, and the whole design shows when time is up.</p></div>`:""}
  ${uses.includes("slices")?`<label class="f">Slices<input type="number" min="2" max="16" data-num="slices" value="${O.slices}" style="width:80px"></label>`:""}
  ${uses.includes("nums")?chk("nums","Numbers on the face"):""}${uses.includes("pics")?chk("pics","Pictures"):""}${uses.includes("names")?chk("names","Names"):""}${uses.includes("hand")?chk("hand","Now hand"):""}${uses.includes("fade")?chk("fade","Fade what's done"):""}
  ${uses.includes("color")?`<label class="f">Color</label>${sw("color")}`:""}`;
