@@ -296,6 +296,26 @@ function mowDraw(M,O,X0,Y0,W,H){const g=1-frac(M),run=M.cur&&M.run&&g<1,now=Date
  const clip=run?[0,1,2].map(j=>{const s=(now/120+j*5)%14;return `<circle cx="${(-18-s).toFixed(1)}" cy="${(-5-((s*7)%9)+bounce).toFixed(1)}" r="1.8" fill="#6fbf4d"/>`}).join(""):"";
  const mower=`<g transform="${tf}">${clip}<g transform="translate(0 ${bounce})"><path d="M-26 -22 L-12 -6" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M-30 -24 h8" stroke="#333" stroke-width="4" stroke-linecap="round"/><rect x="-14" y="-10" width="28" height="14" rx="5" fill="${O.color}"/><rect x="-8" y="-15" width="12" height="7" rx="2" fill="#444"/><circle cx="-9" cy="6" r="5" fill="#222"/><circle cx="10" cy="6" r="5" fill="#222"/><circle cx="-9" cy="6" r="2" fill="#bbb"/><circle cx="10" cy="6" r="2" fill="#bbb"/></g></g>`;
  return `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="#3f8f4a"/>${tufts}${guide}${cut}${mower}`}
+/* ---------- 🎨 fills: patterns and moving colors for the timer's colored part ---------- */
+const FILLS={solid:["Solid","🟥"],shine:["Shiny","💎"],rainbow:["Rainbow","🌈"],glitter:["Glitter","✨"],stripes:["Candy stripes","🍬"],dots:["Polka dots","⚪"],galaxy:["Galaxy","🌌"],waves:["Water","🌊"],plaid:["Plaid","🧣"]};
+function shade(h,t){const m=/^#?([0-9a-f]{6})$/i.exec(h||"");if(!m)return h;const n=parseInt(m[1],16),C=[n>>16,n>>8&255,n&255].map(v=>Math.round(t>0?v+(255-v)*t:v*(1+t)));return "#"+C.map(v=>v.toString(16).padStart(2,"0")).join("")}
+function fillFx(html,O){const f=O.fill||"solid",c=O.color;if(f==="solid"||!FILLS[f]||!/^#[0-9a-f]{6}$/i.test(c||""))return html;
+ const t=Date.now()/1000,id="ttf-"+f+"-"+c.slice(1),L=shade(c,.45),D=shade(c,-.3),ang=(t*24)%360,sh=((t*10)%20).toFixed(1);
+ let defs="",css="";
+ if(f==="shine"){defs=`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${L}"/><stop offset="${(.3+.25*Math.sin(t*1.5)).toFixed(2)}" stop-color="#fff"/><stop offset=".6" stop-color="${c}"/><stop offset="1" stop-color="${D}"/></linearGradient>`;css=`linear-gradient(135deg,${L},#fff ${Math.round(30+25*Math.sin(t*1.5))}%,${c} 60%,${D})`}
+ else if(f==="rainbow"){const R=["#ff5e5e","#ffb43d","#ffe14d","#58c96b","#4d96ff","#9b6fd1","#ff5e9b"];defs=`<linearGradient id="${id}" gradientTransform="rotate(${ang.toFixed(0)} .5 .5)">${R.map((x,i)=>`<stop offset="${(i/(R.length-1)).toFixed(2)}" stop-color="${x}"/>`).join("")}</linearGradient>`;css=`linear-gradient(${ang.toFixed(0)}deg,${R.join(",")})`}
+ else if(f==="glitter"){let s="";let seed=Math.floor(t*2);const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};for(let i=0;i<9;i++)s+=`<circle cx="${(rnd()*16).toFixed(1)}" cy="${(rnd()*16).toFixed(1)}" r="${(.5+rnd()*1.3).toFixed(1)}" fill="${i%3?"#fff":"#ffe680"}" opacity="${(.5+rnd()*.5).toFixed(2)}"/>`;
+  defs=`<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="${c}"/><rect width="16" height="16" fill="${L}" opacity=".25"/>${s}</pattern>`;css=`radial-gradient(circle,#fff 0 1.2px,transparent 2px) ${sh}px 3px/11px 13px,radial-gradient(circle,#ffe680 0 1px,transparent 1.8px) 5px ${sh}px/17px 9px,${c}`}
+ else if(f==="stripes"){defs=`<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45) translate(${sh} 0)"><rect width="14" height="14" fill="${c}"/><rect width="7" height="14" fill="${L}"/></pattern>`;css=`repeating-linear-gradient(45deg,${c} 0 8px,${L} 8px 16px) ${sh}px 0/auto`}
+ else if(f==="dots"){defs=`<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="translate(${(sh/2).toFixed(1)} ${(sh/2).toFixed(1)})"><rect width="14" height="14" fill="${c}"/><circle cx="7" cy="7" r="3" fill="#fff" opacity=".85"/></pattern>`;css=`radial-gradient(circle,rgba(255,255,255,.85) 0 4px,transparent 4.5px) ${sh}px ${sh}px/16px 16px,${c}`}
+ else if(f==="galaxy"){let s="";let seed=Math.floor(t*1.5);const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};for(let i=0;i<10;i++)s+=`<circle cx="${(rnd()*40).toFixed(1)}" cy="${(rnd()*40).toFixed(1)}" r="${(.3+rnd()*.9).toFixed(1)}" fill="#fff" opacity="${(.4+rnd()*.6).toFixed(2)}"/>`;
+  defs=`<pattern id="${id}" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#1b1442"/><circle cx="10" cy="12" r="14" fill="${c}" opacity=".45"/><circle cx="32" cy="30" r="12" fill="#4d96ff" opacity=".35"/>${s}</pattern>`;css=`radial-gradient(circle at 25% 30%,${c}99,transparent 45%),radial-gradient(circle at 75% 70%,#4d96ff88,transparent 45%),radial-gradient(circle,#fff 0 1px,transparent 1.6px) ${sh}px 0/13px 11px,#1b1442`}
+ else if(f==="waves"){const y=(4+2*Math.sin(t*2)).toFixed(1);defs=`<pattern id="${id}" width="24" height="12" patternUnits="userSpaceOnUse" patternTransform="translate(${sh} 0)"><rect width="24" height="12" fill="${c}"/><path d="M0 ${y} q6 -4 12 0 t12 0" stroke="${L}" stroke-width="2.5" fill="none"/></pattern>`;css=`radial-gradient(ellipse 10px 4px at 50% 100%,transparent 70%,${L} 72% 85%,transparent 87%) ${sh}px 0/20px 10px,${c}`}
+ else if(f==="plaid"){defs=`<pattern id="${id}" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="${c}"/><rect y="7" width="20" height="6" fill="${D}" opacity=".55"/><rect x="7" width="6" height="20" fill="${D}" opacity=".55"/><path d="M0 10 h20 M10 0 v20" stroke="${L}" stroke-width="1"/></pattern>`;css=`linear-gradient(90deg,transparent 7px,${D}88 7px 13px,transparent 13px) 0 0/20px 20px,linear-gradient(transparent 7px,${D}88 7px 13px,transparent 13px) 0 0/20px 20px,${c}`}
+ const re=new RegExp("(fill|stroke)=\"("+c+")\"","gi");
+ let out=html.replace(re,(m,a)=>`${a}="url(#${id})"`).replace(new RegExp("background:\\s*"+c,"gi"),"background:"+css);
+ if(out!==html&&defs)out=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${defs}</defs></svg>`+out;
+ return out}
 const DRAW={
  wedge(M,O){const R=90,sixty=O.face==="60";const span=sixty?3600:M.total;const f=M.cur?Math.max(0,Math.min(1,M.left/span)):0;const c=colorNow(M,O);
   let ticks="",nums="";const tk=O.ticks==="none"?0:(sixty?60:Math.min(60,Math.max(4,Math.round(M.total/60))));
@@ -333,7 +353,7 @@ const DRAW={
   /* the timer that goes with the First card: a bar, or a small version of another look */
   const k=O.ftTimer||"bar",under=O.ftWhere==="below";
   const tm=!M.cur||k==="none"||k==="ringpic"?"":k==="bar"?`<span class="tt-mini"><i style="width:${(f*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`
-   :`<div class="tt-ftt ${under?"big":""} tt-s-${k}">${(DRAW[k]||DRAW.wedge)(M,Object.assign({},O,{label:false}))}</div>`;
+   :`<div class="tt-ftt ${under?"big":""} tt-s-${k}">${fillFx((DRAW[k]||DRAW.wedge)(M,Object.assign({},O,{label:false})),O)}</div>`;
   const body=`<div class="tt-ft ${under?"under":""}"><div class="tt-c on" data-ed="${M.idx}"><small>${esc(O.w1||"First")}</small>${M.cur?(k==="ringpic"&&M.cur?ringAround(M,O,pic(M.cur.pic),"","card"):pic(M.cur.pic))+`<b>${esc(M.cur.what)}</b>${under&&k!=="bar"?"":tm}`:`<b>Not yet</b>`}</div><div class="tt-arr">➜</div><div class="tt-c" data-ed="${M.next?M.idx+1:""}"><small>${esc(O.w2||"Then")}</small>${M.next?pic(M.next.pic)+`<b>${esc(M.next.what)}</b>`:`${pic("🎉")}<b>All done!</b>`}</div></div>`;
   return under&&k!=="bar"&&tm?`<div class="tt-ftwrap">${body}${tm}</div>`:body},
  tokens(M,O){let n,lit,per=false;const word=O.tokKind==="word"?String(O.tokWord||"").replace(/\s+/g,"").slice(0,30):"";
@@ -515,7 +535,7 @@ function view(P,M,O){
  const dig=O.digits&&!["digital","ring","words"].includes(P.style)&&M.cur?`<div class="tt-dig">${mmss(M.left)} <small>left</small></div>`:"";
  const nx=O.next&&!["firstthen","steps","timeline"].includes(P.style)&&M.next&&M.cur?`<div class="tt-next">Next: ${pic(M.next.pic)} ${esc(M.next.what)}${M.kind==="day"?" at "+nice(M.next.a):""}</div>`:"";
  const held=M.held?`<div class="tt-held">✅ Done? Tap <b>Next step</b>.</div>`:"";
- return `${top}<div class="tt-main tt-s-${P.style}">${(DRAW[P.style]||DRAW.wedge)(M,O)}</div>${dig}${held}${nx}`}
+ return `${top}<div class="tt-main tt-s-${P.style}">${fillFx((DRAW[P.style]||DRAW.wedge)(M,O),O)}</div>${dig}${held}${nx}`}
 
 /* ---------- words: font, size, color, capitals ---------- */
 const FONTS={round:["Rounded","Fredoka,Nunito,sans-serif",""],easy:["Easy to read","Lexend,Nunito,sans-serif","Lexend:wght@500;700"],
@@ -703,5 +723,5 @@ const css=document.createElement("style");css.textContent=`
 .tt-c .tt-rp .tdpic{font-size:44cqi}
 `;document.head.appendChild(css);
 
-window.TDTimer={FX,WALLS,wall,FONTS,loadFont,mount,presets,savePresets,find,STYLES,USES,OPT_DEF,COLORS,STARTERS,BANK,fromBank,publish,download,gh,uid,model,steps,newRun};
+window.TDTimer={FILLS,FX,WALLS,wall,FONTS,loadFont,mount,presets,savePresets,find,STYLES,USES,OPT_DEF,COLORS,STARTERS,BANK,fromBank,publish,download,gh,uid,model,steps,newRun};
 })();

@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en" data-share="1">
 <head>
-<meta charset="utf-8"><script src="../../scope.js?v=farm6"></script>
-<script src="../../swap.js?v=farm6"></script>
+<meta charset="utf-8"><script src="../../scope.js?v=farm7"></script>
+<script src="../../swap.js?v=farm7"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-<script src="../../config.js?v=farm6"></script>
-<script src="../../pics.js?v=farm6"></script>
-<script src="../shared/daywheel.js?v=farm6"></script>
-<script src="../shared/timers.js?v=farm6"></script>
+<script src="../../config.js?v=farm7"></script>
+<script src="../../pics.js?v=farm7"></script>
+<script src="../shared/daywheel.js?v=farm7"></script>
+<script src="../shared/timers.js?v=farm7"></script>
 <style>
 /* Visuals Studio (was Timer Studio): build visual timers and routines once, use them everywhere.
    ?run=ID opens one timer full screen (add &lock=1 to hide the Studio link). */
@@ -319,7 +319,7 @@ ${uses.includes("tokens")?`<div class="tokbox">
   <h4 style="margin:10px 0 4px">What it's doing</h4><div class="seg">${[["feed","🥣 Food bowl fills"],["nap","😴 Nap time"],["bath","🛁 Bath time"]].map(([v,n])=>`<button data-sel2="petDo" data-v="${v}" aria-pressed="${(O.petDo||"feed")===v}">${n}</button>`).join("")}</div></div>`:""}
  ${uses.includes("slices")?`<label class="f">Slices<input type="number" min="2" max="16" data-num="slices" value="${O.slices}" style="width:80px"></label>`:""}
  ${uses.includes("nums")?chk("nums","Numbers on the face"):""}${uses.includes("pics")?chk("pics","Pictures"):""}${uses.includes("names")?chk("names","Names"):""}${uses.includes("hand")?chk("hand","Now hand"):""}${uses.includes("fade")?chk("fade","Fade what's done"):""}
- ${uses.includes("color")?`<label class="f">Color</label>${sw("color")}`:""}`;
+ ${uses.includes("color")?`<label class="f">Color</label>${sw("color")}<label class="f" style="margin-top:8px">Fill (pattern on the color)</label><div class="seg" style="flex-wrap:wrap">${Object.entries(T.FILLS||{}).map(([k,[n,e]])=>`<button data-sel2="fill" data-v="${k}" aria-pressed="${(O.fill||"solid")===k}">${e} ${n}</button>`).join("")}</div>`:""}`;
  let body="";
  if(edTab==="what")body=`<div class="grp"><h4>What it times</h4><div class="seg">${Object.entries(SRC).filter(([k])=>!(SHARE&&k==="day")).map(([k,[e,n]])=>`<button data-src="${k}" aria-pressed="${p.source===k}">${e} ${n}</button>`).join("")}</div><p class="note">${SRC[p.source][2]}</p></div>
   <div class="grp">${src}</div>
