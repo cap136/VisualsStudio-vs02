@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en" data-share="1">
 <head>
-<meta charset="utf-8"><script src="../../scope.js?v=farm1"></script>
-<script src="../../swap.js?v=farm1"></script>
+<meta charset="utf-8"><script src="../../scope.js?v=farm2"></script>
+<script src="../../swap.js?v=farm2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-<script src="../../config.js?v=farm1"></script>
-<script src="../../pics.js?v=farm1"></script>
-<script src="../shared/daywheel.js?v=farm1"></script>
-<script src="../shared/timers.js?v=farm1"></script>
+<script src="../../config.js?v=farm2"></script>
+<script src="../../pics.js?v=farm2"></script>
+<script src="../shared/daywheel.js?v=farm2"></script>
+<script src="../shared/timers.js?v=farm2"></script>
 <style>
 /* Visuals Studio (was Timer Studio): build visual timers and routines once, use them everywhere.
    ?run=ID opens one timer full screen (add &lock=1 to hide the Studio link). */
@@ -559,7 +559,7 @@ function printHtml(html,msg){const pa=$("#printArea");pa.innerHTML=html;
 $("#printBtn").onclick=()=>openPrint();
 
 /* ---------- 🃏 Choice Boards: quick boards to print in the moment. Nothing is saved. ---------- */
-const CBT={ft:["➡️","First / Then",2],ftn:["⏭️","First / Then / Next",3],c2:["✌️","2 choices",2],c3:["🤟","3 choices",3],c4:["🔲","4 choices",4],c6:["🔳","6 choices",6],cards:["🃏","Picture cards",6]};
+const CBT={ft:["➡️","First / Then",2],ftn:["⏭️","First / Then / Next",3],ch:["🔳","Choices",3],cards:["🃏","Picture cards",6]};
 const CBANK={"Farm jobs":"🐔 Chickens|🥚 Eggs|🐐 Goats|🐄 Cows|🐖 Pigs|🐴 Horses|🐝 Bees|🌱 Plant|💧 Water|🌿 Weed|🥕 Harvest|🍅 Garden|🌾 Hay|🪏 Shovel|🧺 Basket|🚜 Tractor",
  "Life skills":"🍳 Cook|🥪 Make lunch|🍽️ Set table|🧽 Dishes|🧺 Laundry|🛏️ Make bed|🧹 Sweep|🗑️ Trash|🛒 Shopping|💵 Money|📞 Phone|🕘 Clock in|📋 Checklist|🚿 Shower|🪥 Brush teeth|👕 Get dressed",
  "Breaks & fun":"☕ Coffee|🚶 Walk|🎧 Music|📺 Video|🎮 Game|🧩 Puzzle|🃏 Cards|📖 Read|🎨 Art|🧘 Stretch|🪑 Sit down|🌳 Outside|🐱 Barn cat|🐶 Dog|🏀 Ball|🎣 Fishing",
@@ -569,9 +569,10 @@ const CBANK={"Farm jobs":"🐔 Chickens|🥚 Eggs|🐐 Goats|🐄 Cows|🐖 Pigs
  "Places":"🏠 Home|🛖 Barn|🐔 Coop|🌱 Garden|🌾 Field|🍳 Kitchen|🍽️ Dining room|🏪 Farm stand|🚐 Van|🛒 Store|🚻 Restroom|🌳 Trail"};
 let CB=null,cbAct=0,cbGrp="Farm jobs",cbSym=false;
 const CBP={layout:"full",copies:1,bw:false,cut:false,nameLine:false,per:3};
-function cbNew(type){const n=CBT[type][2],old=CB&&CB.slots||[];CB={type,title:CB&&CB.title||"",heads:CB&&CB.heads||["First","Then","Next"],slots:Array.from({length:n},(_,i)=>old[i]||{pic:"",what:""})};if(cbAct>=n)cbAct=0}
+const CBMAX={ch:9,cards:12};
+function cbNew(type,cnt){const old=CB&&CB.slots||[];const n=CBMAX[type]?Math.max(2,Math.min(CBMAX[type],cnt||(CB&&CB.type===type?old.length:CBT[type][2]))):CBT[type][2];CB={type,title:CB&&CB.title||"",heads:CB&&CB.heads||["First","Then","Next"],slots:Array.from({length:n},(_,i)=>old[i]||{pic:"",what:""})};if(cbAct>=n)cbAct=0}
 cbNew("ft");
-function cbCols(n,lay){if(CB.type==="cards")return CBP.per;return n<=3?n:n===4?2:3}
+function cbCols(n,lay){if(CB.type==="cards")return CBP.per;return n<=3?n:n===4?2:n===8?4:3}
 function cbHTML(ed){const S=CB.slots,t=CB.type;
  const P=v=>v?`<div class="pc-p">${window.TDPics?TDPics.html(v,"tdpic"):esc(v)}</div>`:`<div class="pc-p pc-blank"></div>`;
  const at=i=>ed?` data-slot="${i}"`:"",on=i=>ed&&i===cbAct?" on":"";
@@ -584,7 +585,7 @@ function cbHTML(ed){const S=CB.slots,t=CB.type;
  return `<div class="pc">${head}<div class="pc-body">${body}</div></div>`}
 function cbPick(i){cbAct=i;const s=CB.slots[i];pick(s.what||"",s.pic,v=>{s.pic=v;cbNextEmpty(i);cbDraw()})}
 function cbNextEmpty(from){const S=CB.slots;for(let k=1;k<=S.length;k++){const j=(from+k)%S.length;if(!S[j].pic&&!S[j].what){cbAct=j;return}}cbAct=Math.min(from+1,S.length-1)}
-function cbPreview(){$("#cbStage").innerHTML=cbHTML(true);$("#cbName").textContent=CBT[CB.type][1]}
+function cbPreview(){$("#cbStage").innerHTML=cbHTML(true);$("#cbName").textContent=CB.type==="ch"?CB.slots.length+" choices":CBT[CB.type][1]}
 $("#cbStage").addEventListener("click",e=>{const t=e.target.closest("[data-slot]");if(t)cbPick(+t.dataset.slot)});
 function cbDraw(){
  $("#cbSide").innerHTML=`<h2 style="margin:0 0 6px">🃏 Choice Boards</h2><p class="note" style="margin:0 0 8px">Make one, print it, done. Nothing is saved.</p><div class="list">${Object.entries(CBT).map(([k,[e,n]])=>`<button class="li" data-cbt="${k}" aria-current="${CB.type===k}"><span class="e">${e}</span><span><b>${n}</b></span></button>`).join("")}</div>`;
@@ -592,7 +593,7 @@ function cbDraw(){
  const S=CB.slots,t=CB.type,ft=t.startsWith("ft");
  $("#cbEd").innerHTML=`${t==="cards"?"":`<label class="f">Title on the board<input type="text" id="cbTitle" value="${esc(CB.title)}" placeholder="${ft?"Optional, like Ava's board":"I choose"}" maxlength="40"></label>`}
   ${ft?`<div class="grp" style="margin-top:10px"><h4>Card titles</h4><div class="row">${S.map((_,i)=>`<input type="text" data-cbh="${i}" value="${esc(CB.heads[i]||"")}" style="flex:1;min-width:70px" aria-label="Card ${i+1} title">`).join("")}</div><div class="row" style="margin-top:6px">${(t==="ft"?[["First","Then"],["Now","Next"],["Work","Break"],["Primero","Después"]]:[["First","Then","Next"],["Now","Next","Later"],["1","2","3"]]).map(a=>`<button class="btn sm gh" data-cbhp="${a.join("|")}">${a.join(" / ")}</button>`).join("")}</div></div>`:""}
-  <div class="grp" style="margin-top:10px"><h4>Boxes</h4>${S.map((s,i)=>`<div class="stp"><button class="picb" data-cbpk="${i}" aria-label="Pick picture ${i+1}" style="${i===cbAct?"box-shadow:0 0 0 3px #ff6b4a":""}">${s.pic?pic(s.pic):"➕"}</button><input type="text" data-cbw="${i}" value="${esc(s.what)}" placeholder="Word"><button class="btn sm gh" data-cbx="${i}" aria-label="Empty box ${i+1}">✕</button></div>`).join("")}
+  <div class="grp" style="margin-top:10px"><h4>Boxes</h4>${CBMAX[t]?`<div class="row" style="align-items:center;margin-bottom:8px"><label class="f" style="flex-direction:row;align-items:center;gap:6px">How many boxes<select id="cbCount">${Array.from({length:CBMAX[t]-1},(_,k)=>k+2).map(v=>`<option value="${v}" ${v===S.length?"selected":""}>${v}</option>`).join("")}</select></label><button class="btn sm gh" id="cbLess" ${S.length<=2?"disabled":""} aria-label="Remove the last box">− Box</button><button class="btn sm" id="cbMore" ${S.length>=CBMAX[t]?"disabled":""} aria-label="Add a box">＋ Box</button></div>`:""}${S.map((s,i)=>`<div class="stp"><button class="picb" data-cbpk="${i}" aria-label="Pick picture ${i+1}" style="${i===cbAct?"box-shadow:0 0 0 3px #ff6b4a":""}">${s.pic?pic(s.pic):"➕"}</button><input type="text" data-cbw="${i}" value="${esc(s.what)}" placeholder="Word"><button class="btn sm gh" data-cbx="${i}" aria-label="Empty box ${i+1}">✕</button>${CBMAX[t]&&S.length>2?`<button class="btn sm gh" data-cbrm="${i}" aria-label="Remove box ${i+1}" title="Remove this box">🗑️</button>`:""}</div>`).join("")}
    ${t==="cards"?`<div class="row"><button class="btn sm" id="cbAdd">＋ Add a card</button>${S.length>1?`<button class="btn sm gh" id="cbLess">− Last card</button>`:""}<label class="f" style="flex-direction:row;align-items:center;gap:6px">Cards across<select id="cbPer">${[2,3,4].map(n=>`<option ${CBP.per===n?"selected":""}>${n}</option>`).join("")}</select></label></div>`:""}</div>
   <div class="grp"><h4>Picture bank <span class="note" style="font-weight:700">· tap one to fill the next box</span></h4>
    <div class="famchips">${Object.keys(CBANK).map(g=>`<button data-cbg="${esc(g)}" aria-pressed="${g===cbGrp}">${esc(g)}</button>`).join("")}</div>
@@ -610,6 +611,10 @@ function cbDraw(){
  E.querySelectorAll("[data-cbhp]").forEach(b=>b.onclick=()=>{b.dataset.cbhp.split("|").forEach((v,i)=>CB.heads[i]=v);cbDraw()});
  E.querySelectorAll("[data-cbpk]").forEach(b=>b.onclick=()=>cbPick(+b.dataset.cbpk));
  E.querySelectorAll("[data-cbw]").forEach(i=>{i.onfocus=()=>{cbAct=+i.dataset.cbw;cbPreview()};i.oninput=()=>{CB.slots[+i.dataset.cbw].what=i.value;cbPreview()}});
+ const cnt=E.querySelector("#cbCount");if(cnt)cnt.onchange=()=>{cbNew(CB.type,+cnt.value);cbDraw()};
+ const more=E.querySelector("#cbMore");if(more)more.onclick=()=>{cbNew(CB.type,CB.slots.length+1);cbAct=CB.slots.length-1;cbDraw()};
+ const less=E.querySelector("#cbLess");if(less)less.onclick=()=>{cbNew(CB.type,CB.slots.length-1);cbDraw()};
+ E.querySelectorAll("[data-cbrm]").forEach(b=>b.onclick=()=>{const i=+b.dataset.cbrm;if(CB.slots.length<=2)return;CB.slots.splice(i,1);if(cbAct>=CB.slots.length)cbAct=CB.slots.length-1;cbDraw()});
  E.querySelectorAll("[data-cbx]").forEach(b=>b.onclick=()=>{CB.slots[+b.dataset.cbx]={pic:"",what:""};cbAct=+b.dataset.cbx;cbDraw()});
  const ad=$("#cbAdd");if(ad)ad.onclick=()=>{if(S.length<30)S.push({pic:"",what:""});cbAct=S.length-1;cbDraw()};
  const ls=$("#cbLess");if(ls)ls.onclick=()=>{S.pop();cbAct=Math.min(cbAct,S.length-1);cbDraw()};
