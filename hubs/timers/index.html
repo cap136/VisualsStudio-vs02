@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" data-share="1">
 <head>
-<meta charset="utf-8"><script src="../../scope.js?v=farm9"></script>
-<script src="../../swap.js?v=farm9"></script>
+<meta charset="utf-8"><script src="../../scope.js?v=farm10"></script>
+<script src="../../swap.js?v=farm10"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-<script src="../../config.js?v=farm9"></script>
-<script src="../shared/vsset.js?v=farm9"></script>
-<script src="../../pics.js?v=farm9"></script>
-<script src="../shared/daywheel.js?v=farm9"></script>
-<script src="../shared/timers.js?v=farm9"></script>
+<script src="../../config.js?v=farm10"></script>
+<script src="../shared/vsset.js?v=farm10"></script>
+<script src="../../pics.js?v=farm10"></script>
+<script src="../shared/daywheel.js?v=farm10"></script>
+<script src="../shared/timers.js?v=farm10"></script>
 <style>
 /* Visuals Studio (was Timer Studio): build visual timers and routines once, use them everywhere.
    ?run=ID opens one timer full screen (add &lock=1 to hide the Studio link). */
@@ -726,7 +726,7 @@ function drawSettings(){const S=VSS,t=VS.terms();
  B.querySelector("#sReset").onclick=()=>{VS.reset();VSS=VS.get();pinOK=false;setMsg="Back to this site's settings.";applyLook();drawSettings()}}
 function confirmSwap(){return window.confirm("Replace the timers in your list with the starter set? Timers you made will be removed from this list.")}
 function setMode(m){if(m==="set"&&false)return;curMode=m;const B=document.body;B.classList.toggle("cbmode",m==="cb");B.classList.toggle("btmode",m==="bt");B.classList.toggle("pgmode",m.startsWith("pg:"));B.classList.toggle("setmode",m==="set");
- if(m==="bt"&&!$("#btBox iframe"))$("#btBox").innerHTML=`<iframe src="../bottle/?embed=1" title="Sensory bottle builder" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
+ if(m==="bt"&&!$("#btBox iframe"))$("#btBox").innerHTML=`<iframe src="../bottle/?embed=1&v=farm10" title="Sensory bottle builder" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
  if(m.startsWith("pg:"))drawPage(m.slice(3));if(m==="set")drawSettings();
  document.querySelectorAll("#modes [data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));$("#setBtn").setAttribute("aria-pressed",m==="set");if(m==="cb")cbDraw()}
 applyLook();$("#setBtn").onclick=()=>setMode(curMode==="set"?(modeOf(VSS.pages.find(p=>p.show&&modeOf(p))||{id:"vis"})):"set");
