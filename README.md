@@ -1,6 +1,6 @@
 # Visuals Studio
 
-Free visual timers and routines for your classroom: https://cap136.github.io/VisualsStudio/
+Free visual timers and routines for farm work, daily living and life skills: https://cap136.github.io/VisualsStudio/
 
 - `index.html` is the How it works page.
 - `hubs/timers/` is the studio itself.

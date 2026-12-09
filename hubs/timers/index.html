@@ -160,21 +160,21 @@ body.cbmode #vPv,body.cbmode #ed,body.cbmode #visSide{display:none}#cbSide,#cbPv
 <body>
 <header>
  <h1>🎨 Visuals Studio</h1>
- <span class="note nosh">Make timers and routines once. Use them on Today, Screens, My Home and student devices.</span><span class="note shonly">Make visual timers and routines. Show them full screen, or send a link to a student's device. Everything you make stays in this browser.</span>
+ <span class="note nosh">Make timers and routines once. Use them on Today, Screens, My Home and student devices.</span><span class="note shonly">Make visual timers and routines. Show them full screen, or send a link to a participant's phone or tablet. Everything you make stays in this browser.</span>
  <span class="sp"></span>
  <a class="btn sm" href="../../" target="_blank" rel="noopener">❓ How it works</a>
 </header>
 <main>
  <section class="box side"><div class="modes" role="tablist"><button data-mode="vis" aria-pressed="true">🎨 My visuals</button><button data-mode="cb" aria-pressed="false">🃏 Choice Boards</button></div>
   <div id="cbSide"></div><div id="visSide"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="listName" contenteditable="plaintext-only" spellcheck="false" title="Tap to name your list" aria-label="List name (tap to rename)">✏️ Rename</h2><span class="row" style="gap:6px"><button class="btn pri sm" id="new">＋ New</button><button class="btn yel sm" id="bankBtn">📚 Bank</button></span></div>
-  <p class="note" id="nameHint" style="margin:-4px 0 8px">Tap <b>✏️ Rename</b> to give your list a name (like your room or class).</p>
+  <p class="note" id="nameHint" style="margin:-4px 0 8px">Tap <b>✏️ Rename</b> to give your list a name (like your crew or program).</p>
   <input type="search" id="find" placeholder="Search" aria-label="Search my timers and routines">
-  <select id="tagF" aria-label="Show timers for a student, class or subject" hidden></select>
+  <select id="tagF" aria-label="Show timers for a participant, crew or skill area" hidden></select>
   <div class="kinds" id="kinds"></div>
   <div class="list" id="list"></div>
   <div class="pub" id="pub"></div></div>
  </section>
- <section class="box pv" id="vPv"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="pvName">Preview</h2><span class="row" style="gap:6px"><button class="btn sm" id="edMode" aria-pressed="true">✏️ Tap to edit: On</button><a class="btn yel sm" id="run" target="_blank" rel="noopener">⛶ Full screen</a><button class="btn sm" id="copy">🔗 Student link</button><button class="btn sm" id="printBtn">🖨️ Print</button></span></div>
+ <section class="box pv" id="vPv"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="pvName">Preview</h2><span class="row" style="gap:6px"><button class="btn sm" id="edMode" aria-pressed="true">✏️ Tap to edit: On</button><a class="btn yel sm" id="run" target="_blank" rel="noopener">⛶ Full screen</a><button class="btn sm" id="copy">🔗 Personal link</button><button class="btn sm" id="printBtn">🖨️ Print</button></span></div>
   <div class="stage" id="stage"></div><p class="note" id="copied" style="min-height:1.2em"><span class="edhint">✏️ Tap any picture or word in the preview to change it.</span> Drag the timer to set the time. Use the buttons under it to try it.</p>
  </section>
  <section class="box" id="ed"></section>
@@ -219,7 +219,7 @@ let live=null,bankGroup="All",edTab="what",famF="All",kindF="all",findQ="";
 const save=()=>{T.savePresets(L);pubNote()};
 /* ---------- sort timers by student, class and subject ----------
    classes and subjects are saved with the timer; student names stay in this browser only (never published) */
-const TAGK=[["who","👤","Students","student"],["cls","🏫","Classes","class"],["subj","📚","Subjects","subject"]];
+const TAGK=[["who","👤","Participants","participant"],["cls","🧑‍🌾","Crews","crew"],["subj","📚","Skill areas","skill area"]];
 function getWho(){try{return JSON.parse(localStorage.getItem("td_visuals_who"))||{}}catch(e){return{}}}
 function setWho(m){try{localStorage.setItem("td_visuals_who",JSON.stringify(m))}catch(e){}}
 function tagsOf(p){const t=p.tags||{};return{who:getWho()[p.id]||[],cls:t.cls||[],subj:t.subj||[]}}
@@ -319,7 +319,7 @@ ${uses.includes("tokens")?`<div class="tokbox">
  let body="";
  if(edTab==="what")body=`<div class="grp"><h4>What it times</h4><div class="seg">${Object.entries(SRC).filter(([k])=>!(SHARE&&k==="day")).map(([k,[e,n]])=>`<button data-src="${k}" aria-pressed="${p.source===k}">${e} ${n}</button>`).join("")}</div><p class="note">${SRC[p.source][2]}</p></div>
   <div class="grp">${src}</div>
-  <div class="grp"><h4>🏷️ Sort it</h4><p class="note">Put it under a student, a class or a subject. Then pick one from the 📂 menu above your list to see just those.</p>${TAGK.map(([k,e,n,one])=>{const mine=tagsOf(p)[k];return `<div class="tagrow"><b>${e} ${n}</b><div class="chips">${allTags(k).map(v=>`<button data-tg="${k}" data-tv="${esc(v)}" aria-pressed="${mine.includes(v)}">${esc(v)}</button>`).join("")}<input type="text" data-tnew="${k}" placeholder="＋ New ${one}" maxlength="30" aria-label="Add a new ${one}"></div>${k==="who"?`<small class="note">Student names stay in this browser only and are never published.</small>`:""}</div>`}).join("")}</div>`;
+  <div class="grp"><h4>🏷️ Sort it</h4><p class="note">Put it under a participant, a crew or a skill area (like Daily living or Farm jobs). Then pick one from the 📂 menu above your list to see just those.</p>${TAGK.map(([k,e,n,one])=>{const mine=tagsOf(p)[k];return `<div class="tagrow"><b>${e} ${n}</b><div class="chips">${allTags(k).map(v=>`<button data-tg="${k}" data-tv="${esc(v)}" aria-pressed="${mine.includes(v)}">${esc(v)}</button>`).join("")}<input type="text" data-tnew="${k}" placeholder="＋ New ${one}" maxlength="30" aria-label="Add a new ${one}"></div>${k==="who"?`<small class="note">Participant names stay in this browser only and are never published.</small>`:""}</div>`}).join("")}</div>`;
  if(edTab==="look")body=`<div class="cur"><span>${ST.e||"⏱️"}</span><div><b>${esc(ST.n||"")}</b><small>${esc(ST.d||"")}</small></div></div>
   ${OPTS.trim()?`<div class="grp optsfirst"><h4>Options for ${esc(ST.n||"this look")}</h4>${OPTS}</div>`:""}
   <div class="grp"><h4>Picture size</h4><div class="szr"><span class="szl"><b>Pictures</b><small>Every picture in this timer: cards, steps, tokens, travelers</small></span><span style="font-size:13px">🖼️</span><input type="range" min="0.4" max="2" step="0.1" data-sz="picSize" value="${O.picSize}" aria-label="Picture size"><span style="font-size:24px">🖼️</span><output data-szo="picSize">${Math.round(O.picSize*100)}%</output></div><button class="btn sm gh" data-psr>Reset picture size</button></div>
@@ -341,7 +341,7 @@ ${uses.includes("tokens")?`<div class="tokbox">
  if(edTab==="extra")body=`<div class="grp"><h4>Show around the timer</h4>${chk("label","What it's for (picture and words) on top")}${chk("digits","Minutes:seconds left")}${chk("next","What's next")}${p.source!=="day"?chk("controls","Start / Pause buttons"):""}</div>
   <div class="grp"><h4>Sounds</h4>${chk("chime","Chime when time is up")}${chk("speak","Say the next step out loud")}</div>
   <div class="grp"><h4>Background and wallpaper</h4><div class="wls">${[["none","None","transparent"],["white","White","#fff"],["soft","Soft purple","#f6f1fb"],["dark","Dark","#14182b"]].map(([k,n,c])=>`<button data-wall="${k}" aria-pressed="${(O.bg||"none")===k}"><i style="background:${c}"></i>${n}</button>`).join("")}${Object.entries(T.WALLS||{}).map(([k,[n,e,c]])=>`<button data-wall="${k}" aria-pressed="${O.bg===k}"><i style="background:${esc(c)}">${e}</i>${esc(n)}</button>`).join("")}<button data-wall="pic" aria-pressed="${O.bg==="pic"}"><i style="${O.bgPic?`background:url(&quot;${esc(String(O.bgPic).replace(/["\\]/g,encodeURIComponent))}&quot;) center/cover`:""}">${O.bgPic?"":"🖼️"}</i>${O.bgPic?"Your picture ✏️":"Your picture"}</button></div>
-   <p class="note">Wallpapers fill the whole screen in ⛶ Full screen and on student links. Your picture is saved with the timer, so use one without students in it.</p>
+   <p class="note">Wallpapers fill the whole screen in ⛶ Full screen and on personal links. Your picture is saved with the timer, so use one without people in it.</p>
    <div class="row" style="margin-top:6px"><label class="f">Size<input type="range" min="0.7" max="1.8" step="0.1" data-num="size" value="${O.size}"></label>${T.wall&&T.wall(O)?"":sel("runBg","Full-screen background",[["","Cream"],["white","White"],["sky","Sky"],["lavender","Lavender"],["chalk","Chalkboard"],["dark","Night"]])}</div></div>
   <details class="more"><summary>Warning color</summary><label class="f">Change color when this many minutes are left (0 = off)<input type="number" min="0" max="60" step="0.5" data-num="warn" value="${O.warn}" style="width:90px"></label>${sw("warnColor")}</details>
   <div class="grp"><h4>This ${p.source==="routine"?"routine":"timer"}</h4><div class="row"><button class="btn" id="dup">⧉ Duplicate</button><button class="btn" id="del">🗑 Delete</button></div></div>`;
@@ -406,7 +406,7 @@ function pick(q,curv,done,emojiOnly){if(window.TDPics&&TDPics.open)TDPics.open({
 function packT(p){try{const b=btoa(unescape(encodeURIComponent(JSON.stringify(p)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");return b.length<7000?"#t="+b:""}catch(e){return ""}}
 function updLinks(){const p=P();if(!p)return;const base=location.href.split(/[?#]/)[0],pk=packT(p);const u=new URL(base);u.searchParams.set("run",p.id);if(SHARE)u.searchParams.set("share","1");$("#run").href=u.toString()+pk;
  const s=new URL(base);s.searchParams.set("run",p.id);s.searchParams.set("lock","1");if(SHARE)s.searchParams.set("share","1");$("#copy").dataset.url=s.toString()+pk}
-$("#copy").onclick=()=>{const u=$("#copy").dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#copied").textContent="✓ Student link copied. Students only see the timer, not the Studio."}).catch(()=>prompt("Copy this link:",u))};
+$("#copy").onclick=()=>{const u=$("#copy").dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#copied").textContent="✓ Personal link copied. They only see the timer, not the Studio."}).catch(()=>prompt("Copy this link:",u))};
 $("#bankBtn").onclick=openBank;
 $("#new").onclick=()=>{edTab="what";const p={id:T.uid(),name:"New timer",emoji:"⏱️",source:"manual",min:5,label:"",pic:"⏱️",style:"wedge",opts:{}};L.push(p);autoTag(p);cur=p.id;save();drawAll();$("#nm").select()};
 function pubNote(s){const g=T.gh();const el=$("#pub");
@@ -560,13 +560,14 @@ $("#printBtn").onclick=()=>openPrint();
 
 /* ---------- 🃏 Choice Boards: quick boards to print in the moment. Nothing is saved. ---------- */
 const CBT={ft:["➡️","First / Then",2],ftn:["⏭️","First / Then / Next",3],c2:["✌️","2 choices",2],c3:["🤟","3 choices",3],c4:["🔲","4 choices",4],c6:["🔳","6 choices",6],cards:["🃏","Picture cards",6]};
-const CBANK={"Activities":"✏️ Work|📖 Read|🧮 Math|✍️ Write|🎨 Art|🎵 Music|🧩 Puzzle|🧱 Blocks|💻 Computer|📱 iPad|🏃 Gym|🌳 Outside|🔤 Letters|🔢 Numbers|✂️ Cut|🧪 Science",
- "Breaks & fun":"🧸 Break|🫧 Bubbles|🎮 Game|📺 Video|🎧 Headphones|🛋️ Calm corner|🚶 Walk|🤸 Move|⭐ Sticker|🎈 Balloon|🚗 Cars|🦖 Dinosaurs|🏀 Ball|🖍️ Color|🧘 Stretch|🎲 Dice",
- "Needs":"🚽 Bathroom|💧 Water|🙋 Help|✋ Stop|🤫 Quiet|🍽️ Lunch|😴 Rest|🤗 Hug|🧥 Coat|🎒 Backpack|🧼 Wash hands|🩹 Nurse|➕ More|✅ All done|🙅 No|👍 Yes",
- "Feelings":"😀 Happy|😢 Sad|😠 Mad|😨 Scared|😴 Tired|🤒 Sick|😌 Calm|😕 Confused|🤩 Excited|😟 Worried|😤 Frustrated|🥰 Loved",
- "Snacks":"🍎 Apple|🍌 Banana|🍇 Grapes|🥨 Pretzels|🍿 Popcorn|🧃 Juice|🥛 Milk|🍕 Pizza|🥪 Sandwich|🧀 Cheese|🍓 Strawberry|🥕 Carrots|🍪 Cookie|🥣 Cereal",
- "Places":"🏫 School|🏠 Home|🚌 Bus|🍽️ Cafeteria|📚 Library|🏥 Nurse|🛝 Playground|🚗 Car|🛒 Store|🌳 Park|🏊 Pool|🎒 Cubby"};
-let CB=null,cbAct=0,cbGrp="Activities",cbSym=false;
+const CBANK={"Farm jobs":"🐔 Chickens|🥚 Eggs|🐐 Goats|🐄 Cows|🐖 Pigs|🐴 Horses|🐝 Bees|🌱 Plant|💧 Water|🌿 Weed|🥕 Harvest|🍅 Garden|🌾 Hay|🪏 Shovel|🧺 Basket|🚜 Tractor",
+ "Life skills":"🍳 Cook|🥪 Make lunch|🍽️ Set table|🧽 Dishes|🧺 Laundry|🛏️ Make bed|🧹 Sweep|🗑️ Trash|🛒 Shopping|💵 Money|📞 Phone|🕘 Clock in|📋 Checklist|🚿 Shower|🪥 Brush teeth|👕 Get dressed",
+ "Breaks & fun":"☕ Coffee|🚶 Walk|🎧 Music|📺 Video|🎮 Game|🧩 Puzzle|🃏 Cards|📖 Read|🎨 Art|🧘 Stretch|🪑 Sit down|🌳 Outside|🐱 Barn cat|🐶 Dog|🏀 Ball|🎣 Fishing",
+ "Needs":"🚻 Restroom|💧 Water|🙋 Help|✋ Stop|🤫 Quiet|🍽️ Lunch|😴 Rest|🧥 Jacket|🧤 Gloves|🧴 Sunscreen|🧼 Wash hands|🩹 First aid|➕ More|✅ All done|🙅 No|👍 Yes",
+ "Feelings":"😀 Happy|😢 Sad|😠 Mad|😨 Scared|😴 Tired|🤒 Sick|😌 Calm|😕 Confused|🤩 Excited|😟 Worried|😤 Frustrated|💪 Proud",
+ "Food":"🍎 Apple|🍌 Banana|🍇 Grapes|🥨 Pretzels|🍿 Popcorn|☕ Coffee|🥛 Milk|🍕 Pizza|🥪 Sandwich|🧀 Cheese|🍓 Strawberry|🥕 Carrots|🍪 Cookie|🥣 Cereal|🥚 Eggs|🍲 Soup",
+ "Places":"🏠 Home|🛖 Barn|🐔 Coop|🌱 Garden|🌾 Field|🍳 Kitchen|🍽️ Dining room|🏪 Farm stand|🚐 Van|🛒 Store|🚻 Restroom|🌳 Trail"};
+let CB=null,cbAct=0,cbGrp="Farm jobs",cbSym=false;
 const CBP={layout:"full",copies:1,bw:false,cut:false,nameLine:false,per:3};
 function cbNew(type){const n=CBT[type][2],old=CB&&CB.slots||[];CB={type,title:CB&&CB.title||"",heads:CB&&CB.heads||["First","Then","Next"],slots:Array.from({length:n},(_,i)=>old[i]||{pic:"",what:""})};if(cbAct>=n)cbAct=0}
 cbNew("ft");
