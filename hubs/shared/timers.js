@@ -111,7 +111,7 @@ const STARTERS_F=[
  {id:"s-day",name:"Our day wheel",emoji:"🎡",source:"day",style:"pie",opts:{pics:true,digits:false}},
  {id:"s-next3",name:"Next 3 activities",emoji:"📏",source:"day",style:"timeline",opts:{count:"3",names:true}},
  {id:"s-ftday",name:"First, then (by the clock)",emoji:"1️⃣",source:"day",style:"firstthen",opts:{}},
- {id:"s-5",name:"5-minute timer",emoji:"🔴",source:"manual",min:5,label:"Timer",pic:"⏱️",style:"wedge",opts:{face:"60",warn:1}},
+ {id:"s-5",name:"Timer",emoji:"🔴",source:"manual",min:5,label:"Timer",pic:"⏱️",style:"wedge",opts:{face:"60",warn:1}},
  {id:"s-work",name:"Farm job, then break",emoji:"🧑‍🌾",source:"manual",min:15,label:"Farm job",pic:"🧑‍🌾",then:{what:"Break",pic:"☕"},style:"firstthen",opts:{}},
  {id:"s-clean",name:"Put tools away",emoji:"🧰",source:"manual",min:5,label:"Clean up and put tools away",pic:"🧰",style:"jar",opts:{color:"#1e88e5"}},
  {id:"s-stars",name:"Collect 5 eggs",emoji:"🥚",source:"manual",min:15,label:"Work shift",pic:"🧑‍🌾",style:"tokens",opts:{tokens:5,token:"🥚"}},
@@ -125,7 +125,7 @@ const STARTERS_C=[
  {id:"s-day",name:"Our day wheel",emoji:"🎡",source:"day",style:"pie",opts:{pics:true,digits:false}},
  {id:"s-next3",name:"Next 3 activities",emoji:"📏",source:"day",style:"timeline",opts:{count:"3",names:true}},
  {id:"s-ftday",name:"First, then (by the clock)",emoji:"1️⃣",source:"day",style:"firstthen",opts:{}},
- {id:"s-5",name:"5-minute timer",emoji:"🔴",source:"manual",min:5,label:"Timer",pic:"⏱️",style:"wedge",opts:{face:"60",warn:1}},
+ {id:"s-5",name:"Timer",emoji:"🔴",source:"manual",min:5,label:"Timer",pic:"⏱️",style:"wedge",opts:{face:"60",warn:1}},
  {id:"s-work",name:"Work, then break",emoji:"✏️",source:"manual",min:10,label:"Work",pic:"✏️",then:{what:"Break",pic:"🧸"},style:"firstthen",opts:{}},
  {id:"s-clean",name:"Clean up",emoji:"🧹",source:"manual",min:3,label:"Clean up",pic:"🧹",style:"jar",opts:{color:"#1e88e5"}},
  {id:"s-stars",name:"Earn 5 stars",emoji:"⭐",source:"manual",min:10,label:"Work time",pic:"✏️",style:"tokens",opts:{tokens:5,token:"⭐"}},
@@ -281,7 +281,7 @@ const BANK_H=[
 const BANK=(PACK==="farm"?BANK_F:BANK_C).concat(window.VS&&VS.holiday&&VS.holiday()?BANK_H:[]);
 /* makes a timer from a bank item */
 function fromBank(b){const p=JSON.parse(JSON.stringify(b));delete p.g;p.id=uid();p.opts=p.opts||{};return p}
-function presets(){const l=jget("td:timerPresets",null);if(Array.isArray(l))return l;if(Array.isArray(window.TD_TIMERS))return JSON.parse(JSON.stringify(window.TD_TIMERS));return JSON.parse(JSON.stringify(STARTERS))}
+function presets(){const l=jget("td:timerPresets",null);if(Array.isArray(l)){l.forEach(t=>{if(t&&/^\d+(\.\d+)?-minute timer$/i.test(t.name||""))t.name="Timer"});return l}if(Array.isArray(window.TD_TIMERS))return JSON.parse(JSON.stringify(window.TD_TIMERS));return JSON.parse(JSON.stringify(STARTERS))}
 function savePresets(l){const ok=jset("td:timerPresets",l);publishSoon();return ok}
 function find(id){return presets().find(p=>p.id===id)||null}
 const opts=P=>Object.assign({},OPT_DEF,(P&&P.opts)||{});
