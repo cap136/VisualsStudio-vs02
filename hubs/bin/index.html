@@ -117,7 +117,7 @@ function buildSDF(){const w=W/SG,h=H/SG,oc=document.createElement("canvas");oc.w
  const a=dt(1),b=dt(0),s=new Float32Array(w*h);for(let k=0;k<w*h;k++)s[k]=free[k]?a[k]*SG:-b[k]*SG;SDF={w,h,s}}
 function sdf(x,y){const{w,h,s}=SDF;if(y<0)return 99;const i=Math.max(0,Math.min(w-1,Math.round(x/SG))),j=Math.max(0,Math.min(h-1,Math.round(y/SG)));return s[j*w+i]}
 function wall(p){const d=sdf(p.x,p.y),need=p.r+.8;if(d>=need)return false;const e=2,gx=sdf(p.x+e,p.y)-sdf(p.x-e,p.y),gy=sdf(p.x,p.y+e)-sdf(p.x,p.y-e),L=Math.hypot(gx,gy)||1,nx=gx/L,ny=gy/L,push=Math.min(need-d,30);
- p.x+=nx*push;p.y+=ny*push;const vn=p.vx*nx+p.vy*ny;if(vn<0){p.vx-=1.3*vn*nx;p.vy-=1.3*vn*ny;p.vx*=.9;p.vy*=.92}return true}
+ p.wn=ny;p.x+=nx*push;p.y+=ny*push;const vn=p.vx*nx+p.vy*ny;if(vn<0){p.vx-=1.3*vn*nx;p.vy-=1.3*vn*ny;p.vx*=.9;p.vy*=.92}return true}
 
 /* ---------- pieces ---------- */
 let P=[],toys=[],found=[];
@@ -125,22 +125,29 @@ const HUES=["#ff5e5e","#ff9f43","#ffe14d","#58c96b","#4d96ff","#9b6fd1","#ff5e9b
 function colFor(F){const c=S.fcol||F.col;if(c==="rainbow")return HUES[Math.random()*HUES.length|0];if(c==="mix")return["#9b5a3c","#5a3020","#e9e0cf","#b33a2f"][Math.random()*4|0];if(c==="grey")return["#9aa0a6","#7d8590","#b9bec4","#c9b8a3"][Math.random()*4|0];return c}
 function build(){buildSDF();P=[];toys=[];found=[];const F=FILL[S.fill]||FILL.rice,R=binRange(),set=SETS[S.set]||SETS.farm;
  /* toys first, near the bottom, so the filler buries them */
- for(let i=0;i<S.count;i++){const e=set.l[i%set.l.length];const t={toy:1,e,txt:!!set.txt,r:13,x:R.x0+50+Math.random()*(R.x1-R.x0-100),y:R.bot-22-Math.random()*8,pin:true,vx:0,vy:0,a:(Math.random()-.5)*.6,dens:S.water?(/[🐠🐳🦆🐧🦭]/.test(e)?-.3:.9):1.6};toys.push(t);P.push(t)}
+ const B=binPoly(),inBin=(x,y)=>{let c=false;for(let i=0,j=B.length-1;i<B.length;j=i++){const[xi,yi]=B[i],[xj,yj]=B[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c&&sdf(x,y)>16};
+ for(let i=0;i<S.count;i++){const e=set.l[i%set.l.length];let x=(R.x0+R.x1)/2,y=R.bot-26;for(let k=0;k<40;k++){const tx=R.x0+30+Math.random()*(R.x1-R.x0-60),ty=R.bot-22-Math.random()*(k<20?8:40);if(inBin(tx,ty)){x=tx;y=ty;break}}
+ const t={toy:1,e,txt:!!set.txt,r:13,x,y,pin:true,vx:0,vy:0,a:(Math.random()-.5)*.6,dens:S.water?(/[🐠🐳🦆🐧🦭]/.test(e)?-.3:.9):1.6};toys.push(t);P.push(t)}
  const n=Math.round(F.max*(S.amount??.6));for(let i=0;i<n;i++){const r=F.r[0]+Math.random()*(F.r[1]-F.r[0]);P.push({F,r,x:R.x0+20+Math.random()*(R.x1-R.x0-40),y:R.top-20-Math.random()*240,vx:0,vy:0,col:colFor(F),a:Math.random()*6.28,dens:1})}
  settle(260);for(const t of toys)t.pin=false;save();msg()}
-function settle(n){for(let i=0;i<n;i++)step(1/60,true)}
+function settle(n){for(let i=0;i<n;i++){step(1/120,true);step(1/120,true)}}
 /* ---------- motion ---------- */
 const CELL=14;let grid=new Map();
 function step(dt,fast){const R=binRange(),wl=S.water?R.bot-(R.bot-R.top)*S.wlevel:1e9;
- for(const p of P){if(p.held||p.pin)continue;const inW=p.y>wl;let g=500*(p.toy&&!inW?p.dens:1);if(inW){const dw=p.toy?p.dens:(p.F&&p.F.dw!==undefined?p.F.dw:.6);g=500*dw;p.vx*=Math.exp(-3*dt);p.vy*=Math.exp(-3*dt);if(!fast&&Math.random()<.02)p.vx+=(Math.random()-.5)*20}else{p.vx*=Math.exp(-.3*dt)}
-  p.vy+=g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=(p.vx*.02)*dt*10}
+ for(const p of P){if(p.held||p.pin)continue;p.px=p.x;p.py=p.y;p.c=0;const inW=p.y>wl;let g=500*(p.toy&&!inW?Math.max(.9,p.dens):1);if(inW){const dw=p.toy?p.dens:(p.F&&p.F.dw!==undefined?p.F.dw:.6);g=500*dw;p.vx*=Math.exp(-3*dt);p.vy*=Math.exp(-3*dt);if(!fast&&Math.random()<.02)p.vx+=(Math.random()-.5)*20}else{p.vx*=Math.exp(-.3*dt)}
+  p.vy+=g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.qx=p.vx;p.qy=p.vy}
  grid=new Map();for(let i=0;i<P.length;i++){const p=P[i];if(p.held)continue;const k=((p.x/CELL)|0)+","+((p.y/CELL)|0);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(i)}
  for(let i=0;i<P.length;i++){const a=P[i];if(a.held)continue;const gx=(a.x/CELL)|0,gy=(a.y/CELL)|0;
   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const L=grid.get((gx+dx)+","+(gy+dy));if(!L)continue;for(const j of L){if(j<=i)continue;const b=P[j];const ddx=b.x-a.x,ddy=b.y-a.y,m=a.r+b.r,d2=ddx*ddx+ddy*ddy;if(d2>=m*m||d2===0)continue;
    const fa=a.pin?0:(a.toy?.25:.5),fb=b.pin?0:(b.toy?.25:.5);if(fa+fb===0)continue;const d=Math.sqrt(d2),o=(m-d),nx=ddx/d,ny=ddy/d;a.x-=nx*o*fa/(fa+fb);a.y-=ny*o*fa/(fa+fb);b.x+=nx*o*fb/(fa+fb);b.y+=ny*o*fb/(fa+fb);
-   const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){a.vx+=rv*nx*.5;a.vy+=rv*ny*.5;b.vx-=rv*nx*.5;b.vy-=rv*ny*.5}
-   const tx=-ny,ty=nx,tv=(b.vx-a.vx)*tx+(b.vy-a.vy)*ty;a.vx+=tv*tx*.08;a.vy+=tv*ty*.08;b.vx-=tv*tx*.08;b.vy-=tv*ty*.08}}}
- for(const p of P){if(!p.held&&!p.pin){wall(p);if(p.y>330){p.y=300;p.vy=0}}}
+   if(ny>.5)a.c=1;else if(ny<-.5)b.c=1}}}
+ for(const p of P){if(!p.held&&!p.pin){if(p.px!==undefined){const mx=p.x-p.px,my=p.y-p.py,ml=Math.hypot(mx,my),lim=Math.hypot(p.qx,p.qy)*dt+p.r*.5;if(ml>lim){p.x=p.px+mx*lim/ml;p.y=p.py+my*lim/ml}}
+  if(p.px!==undefined&&sdf(p.x,p.y)<0&&sdf(p.px,p.py)>0){p.x=p.px;p.y=p.py}
+  if(wall(p)&&p.wn<-.5)p.c=1;if(p.x<6)p.x=6;if(p.x>W-6)p.x=W-6;if(p.y>330){p.y=300}}}
+ /* speed comes from how far each piece really moved this step (bumps can slow a piece but never fling it),
+    and a piece resting on something that is barely creeping stops, so a settled pile sits still instead of buzzing */
+ for(const p of P){if(p.held||p.pin||p.px===undefined)continue;let vx=(p.x-p.px)/dt,vy=(p.y-p.py)/dt;const sp=Math.hypot(vx,vy);
+  vx=vx*p.qx>0?(Math.abs(vx)<Math.abs(p.qx)?vx:p.qx):0;vy=vy*p.qy>0?(Math.abs(vy)<Math.abs(p.qy)?vy:p.qy):0;if(p.c&&sp<30){vx=0;vy=0}p.vx=vx;p.vy=vy;if(Math.abs(vx)>20)p.a+=vx*.04*dt}
  if(!fast)checkBasket()}
 function checkBasket(){for(const t of toys){if(t.found||t.held)continue;if(t.x>BASK.x0&&t.x<BASK.x1&&t.y>BASK.y0-6&&t.y<BASK.y1){t.found=true;found.push(t.e);P.splice(P.indexOf(t),1);plink();msg()}}}
 function msg(){const n=toys.length;$("#st").textContent=!n?"Scoop, pour and stir.":found.length>=n?`🎉 You found all ${n}! Tap 🎲 or ↺ to play again.`:found.length?`Found ${found.length} of ${n}. Keep looking!`:`${n} things are hiding. Scoop them out and put them in the basket.`}
@@ -260,9 +267,23 @@ fit();tools();build();side();requestAnimationFrame(loop);
 /* 🎒 Pick · 🛠️ Build · ▶ Play */
 const pickR=a=>a[Math.floor(Math.random()*a.length)];
 function randomBin(){const tl=Object.keys(TOOLS).filter(()=>Math.random()<.45).slice(0,3);return{name:"Surprise bin",bin:pickR(Object.keys(BINS)),fill:pickR(Object.keys(FILL)),fcol:Math.random()<.4?pickR(COLS):"",amount:.45+Math.random()*.35,water:Math.random()<.3,wcol:pickR(LCOLS),wlevel:.5+Math.random()*.3,set:pickR(Object.keys(SETS)),count:3+Math.floor(Math.random()*5),tools:tl.length?tl:["cup"],bg:pickR(Object.keys(BGS))}}
-const SHELL=VSShell({title:"Sensory bin",icon:"🧺",savedKey:"vs:bins",presets:PRESETS,
+/* ⚡ Quick change on the Play screen: a few options that work on any premade */
+const QCOLS=["","rainbow","#ff5e7e","#ffe14d","#58c96b","#4d96ff","#9b6fd1"];
+function quickHTML(){const F=FILL[S.fill]||FILL.rice;
+ return `<span class="qg"><span class="ql">Fill</span>${Object.entries(FILL).map(([k,f])=>`<button data-qfill="${k}" title="${f.n}" aria-pressed="${S.fill===k}">${f.e}</button>`).join("")}</span>
+ <span class="qg"><span class="ql">Color</span>${QCOLS.map(c=>`<button class="dot" data-qcol="${c}" title="${c?(c==="rainbow"?"Rainbow":"Color"):"Normal"}" aria-pressed="${(S.fcol||"")===c}" style="background:${c==="rainbow"?"conic-gradient(#ff5e5e,#ffe14d,#58c96b,#4d96ff,#9b6fd1,#ff5e5e)":c||(F.col.startsWith("#")?F.col:"#ddd")}"></button>`).join("")}</span>
+ <span class="qg"><span class="ql">Hide</span>${Object.entries(SETS).map(([k,t])=>`<button data-qset="${k}" title="${t.n}" aria-pressed="${S.set===k}">${t.e}</button>`).join("")}</span>
+ <span class="qg"><span class="ql">How many</span><button data-qcn="-1" aria-label="Fewer">−</button><span class="qn">${S.count}</span><button data-qcn="1" aria-label="More">＋</button></span>
+ <span class="qg"><button data-qwat="1" aria-pressed="${!!S.water}">💧 Water</button></span>`}
+function quickBind(el,redraw){const re=()=>{save();build();side();redraw()};
+ el.querySelectorAll("[data-qfill]").forEach(b=>b.onclick=()=>{S.fill=b.dataset.qfill;S.fcol="";re()});
+ el.querySelectorAll("[data-qcol]").forEach(b=>b.onclick=()=>{S.fcol=b.dataset.qcol;const F2=FILL[S.fill];for(const p of P)if(p.F)p.col=colFor(F2);save();side();redraw()});
+ el.querySelectorAll("[data-qset]").forEach(b=>b.onclick=()=>{S.set=b.dataset.qset;re()});
+ el.querySelectorAll("[data-qcn]").forEach(b=>b.onclick=()=>{S.count=Math.max(0,Math.min(9,S.count+(+b.dataset.qcn)));re()});
+ el.querySelector("[data-qwat]").onclick=()=>{S.water=!S.water;re()}}
+const SHELL=VSShell({title:"Sensory bin",icon:"🧺",savedKey:"vs:bins",presets:PRESETS,quick:quickHTML,quickBind,
  emoji:p=>(FILL[p.fill]||{e:"🧺"}).e,chips:p=>[p.fcol&&p.fcol!=="rainbow"?p.fcol:(FILL[p.fill]||{}).col,p.water?p.wcol:null].filter(c=>c&&c.startsWith("#")),
- load:o=>{S=Object.assign({},DEF,o);$("#bnName").textContent="🧺 "+(S.name||"Sensory bin");build();side()},current:()=>S,random:randomBin,named:n=>{S.name=n;save();$("#bnName").textContent="🧺 "+n}});
+ load:o=>{S=Object.assign({},DEF,o);$("#bnName").textContent="🧺 "+(S.name||"Sensory bin");build();side();try{SHELL.quick()}catch(e){}},current:()=>S,random:randomBin,named:n=>{S.name=n;save();$("#bnName").textContent="🧺 "+n}});
 </script>
 </body>
 </html>

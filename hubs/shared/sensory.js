@@ -24,7 +24,15 @@
     "#pickScreen .card .chips{display:flex;gap:3px;margin-top:auto}#pickScreen .card .chips i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}" +
     "#pickScreen .card.big{background:linear-gradient(135deg,#fff3c4,#ffe0ef);border-color:var(--ink)}" +
     "#pickScreen .card .x{position:absolute;top:6px;right:6px;border:none;background:none;color:var(--mute);font-weight:900;cursor:pointer}" +
-    "#pickScreen .empty{color:var(--mute);font-size:13px}";
+    "#pickScreen .empty{color:var(--mute);font-size:13px}" +
+    "#quickBar{display:none;gap:6px 14px;align-items:center;flex-wrap:wrap;padding:8px 14px 0;font-size:13px}.embed #quickBar{padding:0 0 10px}" +
+    "body.scr-play #quickBar.on{display:flex}.view #quickBar{display:none!important}" +
+    "#quickBar .qg{display:flex;gap:4px;align-items:center;flex-wrap:wrap}#quickBar .ql{font-weight:900;color:var(--mute);margin-right:2px}" +
+    "#quickBar .qg button{border:2px solid var(--line);background:#fff;border-radius:10px;min-width:32px;height:32px;padding:0 6px;font:900 15px Nunito,sans-serif;cursor:pointer}" +
+    "#quickBar .qg button[aria-pressed=true]{border-color:var(--ink);background:var(--acc)}" +
+    "#quickBar .qg button.dot{min-width:24px;width:24px;height:24px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--line)}" +
+    "#quickBar .qg button.dot[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}" +
+    "#quickBar .qg .qn{min-width:18px;text-align:center;font-weight:900}";
   document.head.appendChild(css);
 
   window.VSShell = function (o) {
@@ -32,7 +40,14 @@
     var bar = document.createElement("div"); bar.id = "scrBar";
     var pick = document.createElement("section"); pick.id = "pickScreen";
     var app = document.querySelector(".app");
-    app.parentNode.insertBefore(bar, app); app.parentNode.insertBefore(pick, app);
+    var quick = document.createElement("div"); quick.id = "quickBar";
+    app.parentNode.insertBefore(bar, app); app.parentNode.insertBefore(pick, app); app.parentNode.insertBefore(quick, app);
+    /* ⚡ Quick change: a few options right on the Play screen, so a premade can be tweaked without going to Build */
+    function drawQuick() {
+      if (!o.quick || screen !== "play") { quick.classList.remove("on"); return; }
+      quick.innerHTML = '<span class="ql">⚡ Quick change</span>' + o.quick(); quick.classList.add("on");
+      if (o.quickBind) o.quickBind(quick, drawQuick);
+    }
     var screen = "";
     var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
     function saved() { try { return JSON.parse(localStorage.getItem(o.savedKey) || "[]"); } catch (e) { return []; } }
@@ -72,13 +87,13 @@
       screen = view ? "play" : s;
       document.body.classList.remove("scr-pick", "scr-build", "scr-play"); document.body.classList.add("scr-" + screen);
       if (screen === "pick") drawPick();
-      drawBar(); try { sessionStorage.setItem("vs:scr:" + o.savedKey, screen); } catch (e) {}
+      drawBar(); drawQuick(); try { sessionStorage.setItem("vs:scr:" + o.savedKey, screen); } catch (e) {}
       setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 30);
       if (o.onScreen) o.onScreen(screen, bar);
     }
     var start = view ? "play" : (q.get("screen") || (function () { try { return sessionStorage.getItem("vs:scr:" + o.savedKey); } catch (e) { return null; } })() || "pick");
     if (q.get("rnd") && o.random) { o.load(o.random()); start = "play"; }
     go(start);
-    return { go: go, saved: saved, setSaved: setSaved };
+    return { go: go, saved: saved, setSaved: setSaved, quick: drawQuick };
   };
 })();
