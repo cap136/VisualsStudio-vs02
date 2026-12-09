@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../../scope.js?v=farm11"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sensory Tray · Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -48,6 +49,7 @@ input[type=text]{font:inherit;border:2px solid var(--line);border-radius:10px;pa
  </section>
  <aside class="side" id="side"></aside>
 </div>
+<script src="../shared/sensory.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);
@@ -73,7 +75,19 @@ const TOOLS={finger:["✋","Finger"],rake:["🪮","Rake"],stamp:["⭐","Stamp"],
 const STAMPS={hand:"✋",paw:"🐾",hoof:"🐴",chick:"🐔",star:"⭐",heart:"❤️",tire:"🛞",shell:"🐚",leaf:"🍃",flower:"🌸"};
 const TOYS=["🚜","🚚","🐄","🐖","🐓","🐕","🦖","🐢","🦆","🚗"];
 const COLS=["rainbow","#ff5e7e","#ff9f43","#ffe14d","#58c96b","#4d96ff","#9b6fd1","#c9a7ff","#2bb3a3"];
-let S={mat:"sand",col:"rainbow",treas:"gems",count:6,tool:"finger",stamp:"paw",toy:"🚜",trace:"",grow:"🥕",tray:"#4d96ff"};
+const DEF={name:"My tray",mat:"sand",col:"rainbow",treas:"gems",count:6,tool:"finger",stamp:"paw",toy:"🚜",trace:"",grow:"🥕",tray:"#4d96ff"};
+const PRESETS={
+ farmdig:{name:"Farm dig",desc:"Dig up the farm animals",mat:"dirt",treas:"farm",count:6,tool:"dig",tray:"#a4532c"},
+ corn:{name:"Corn and tractors",desc:"Drive tractors through corn",mat:"corn",treas:"farm",count:4,tool:"toy",toy:"🚜",tray:"#e2453c"},
+ garden:{name:"Garden planting",desc:"Plant seeds and watch them grow",mat:"dirt",treas:"veg",count:3,tool:"plant",grow:"🥕",tray:"#58c96b"},
+ beach:{name:"Beach day",desc:"Sand, shells and sea things",mat:"sand",treas:"sea",count:6,tool:"stamp",stamp:"shell",tray:"#4d96ff"},
+ dino:{name:"Dino dig",desc:"Find the dinosaur bones",mat:"sand",treas:"dinos",count:6,tool:"dig",tray:"#58c96b"},
+ rainbow:{name:"Rainbow rice letters",desc:"Find letters in rainbow rice",mat:"rice",col:"rainbow",treas:"letters",count:6,tool:"dig",tray:"#9b6fd1"},
+ snow:{name:"Snow day",desc:"Cold snow and hidden gems",mat:"snow",treas:"gems",count:5,tool:"finger",tray:"#4d96ff"},
+ water:{name:"Water play",desc:"Scoop the sea things out",mat:"water",treas:"sea",count:6,tool:"finger",tray:"#2bb3a3"},
+ cream:{name:"Shaving cream writing",desc:"Trace letters in the foam",mat:"cream",treas:"gems",count:0,tool:"finger",trace:"ABC",tray:"#ff5e9b"},
+ kinetic:{name:"Purple kinetic sand",desc:"Rake rows and stamp paws",mat:"kinetic",col:"#c9a7ff",treas:"bugs",count:4,tool:"rake",tray:"#1d1626"}};
+let S=Object.assign({},DEF);
 try{const h=location.hash.match(/c=([^&]+)/);if(h)S=Object.assign(S,JSON.parse(decodeURIComponent(escape(atob(h[1].replace(/-/g,"+").replace(/_/g,"/"))))))}catch(e){}
 try{if(!location.hash&&localStorage.getItem("vs:trayNow"))S=Object.assign(S,JSON.parse(localStorage.getItem("vs:trayNow")))}catch(e){}
 const save=()=>{try{localStorage.setItem("vs:trayNow",JSON.stringify(S))}catch(e){}};
@@ -225,6 +239,13 @@ function side(){const M=MATS[S.mat];
  const tr=E.querySelector("#trace");tr.oninput=()=>{S.trace=tr.value;save()};E.querySelector("#trClr").onclick=()=>{S.trace="";save();side()};
  E.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{S.trace=b.dataset.tr;save();side()})}
 fit();tools();side();requestAnimationFrame(loop);
+/* 🎒 Pick · 🛠️ Build · ▶ Play */
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+function randomTray(){const mat=pickR(Object.keys(MATS));let tool=pickR(Object.keys(TOOLS));if(mat==="water"&&(tool==="dig"||tool==="plant"))tool="finger";
+ return{name:"Surprise tray",mat,col:pickR(COLS),treas:pickR(Object.keys(TREAS)),count:3+Math.floor(Math.random()*7),tool,stamp:pickR(Object.keys(STAMPS)),toy:pickR(TOYS),trace:"",grow:pickR(["🥕","🌻","🌷","🍅","🌽"]),tray:pickR(["#4d96ff","#e2453c","#58c96b","#ffd23f","#9b6fd1","#ff5e9b","#8a5a3c"])}}
+const SHELL=VSShell({title:"Sensory tray",icon:"🏖️",savedKey:"vs:trays",presets:PRESETS,
+ emoji:p=>(MATS[p.mat]||{e:"🏖️"}).e,chips:p=>[p.tray,MATS[p.mat]&&MATS[p.mat].base].filter(Boolean),
+ load:o=>{S=Object.assign({},DEF,o);$("#tName").textContent="🏖️ "+(S.name||"Sensory tray");fresh();tools();side()},current:()=>S,random:randomTray,named:n=>{S.name=n;save();$("#tName").textContent="🏖️ "+n}});
 </script>
 </body>
 </html>

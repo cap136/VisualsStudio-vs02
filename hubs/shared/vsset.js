@@ -11,9 +11,8 @@
   var BUILTIN = [
     { id: "vis", name: "My visuals", emoji: "🎨", builtin: true },
     { id: "cb", name: "Choice Boards", emoji: "🃏", builtin: true },
-    { id: "bt", name: "Sensory bottle", emoji: "🧪", builtin: true },
-    { id: "sl", name: "Slime", emoji: "🫠", builtin: true, url: "../slime/?embed=1&v=farm10", open: "inside", desc: "Stretch, poke, swirl and squish digital slime. Pick colors, textures and mix-ins." },
-    { id: "tr", name: "Sensory tray", emoji: "🏖️", builtin: true, url: "../tray/?embed=1&v=farm10", open: "inside", desc: "Draw and dig in sand, rice, water, snow and more, with hidden things to find." },
+    { id: "sb", name: "Visual Sensory Break", emoji: "🌈", builtin: true, url: "../sensory/?embed=1&v=farm11", open: "inside", desc: "Sensory bottle, slime, tray and bin. Each one has Pick (ready-made, saved or a surprise), Build and Play." },
+    { id: "aac", name: "Talk (AAC)", emoji: "💬", builtin: true, url: "../aac/?embed=1&v=farm11", open: "inside", desc: "Talk with a core-word board. Words stay in the same spots, levels add more, and folders hold more words. Build and print your own boards." },
     { id: "pdf", name: "PDF Tools", emoji: "📄", builtin: true, url: "../pdf/", open: "here" }
   ];
   var TERMS = {

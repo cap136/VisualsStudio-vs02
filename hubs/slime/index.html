@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../../scope.js?v=farm11"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Slime · Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -58,6 +59,7 @@ input[type=text]{font:inherit;border:2px solid var(--line);border-radius:10px;pa
  </section>
  <aside class="side" id="side"></aside>
 </div>
+<script src="../shared/sensory.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);
@@ -78,14 +80,14 @@ const MIX={glitter:{n:"Glitter",e:"✨"},sequins:{n:"Sequins",e:"🪙"},foam:{n:
 const CHARMS=["🍓","🌸","⭐","🐣","🦄","🍩","🐷","🌻","🦆","🐝","💎","🍒","🐸","🌈"];
 const MATS={table:["Table","🟫"],wood:["Wood","🪵"],mat:["Craft mat","🟩"],paper:["White","⬜"],dark:["Dark","⬛"]};
 const PRESETS={
- unicorn:{name:"Unicorn swirl",type:"glossy",c1:"#ff8fb8",c2:"#c9a7ff",c3:"#5cc4f0",mix:{glitter:6,stars:4},charm:"🦄"},
- galaxy:{name:"Galaxy",type:"glossy",c1:"#1b1442",c2:"#9b6fd1",c3:"#4d96ff",mix:{glitter:8,stars:6}},
- fluffy:{name:"Fluffy pink",type:"fluffy",c1:"#ff8fb8",c2:"none",c3:"none",mix:{}},
- ocean:{name:"Clear ocean",type:"clear",c1:"#5cc4f0",c2:"none",c3:"none",mix:{bubbles:8,charms:3},charm:"🐠"},
- butter:{name:"Butter",type:"butter",c1:"#ffe14d",c2:"none",c3:"none",mix:{}},
- mud:{name:"Farm mud",type:"cloud",c1:"#8a5a3c",c2:"#6e452c",c3:"none",mix:{charms:3},charm:"🐷"},
- cereal:{name:"Crunchy cereal",type:"crunchy",c1:"#fff3d6",c2:"none",c3:"none",mix:{foam:8,sprinkles:6}},
- jelly:{name:"Jelly",type:"jelly",c1:"#e2453c",c2:"none",c3:"none",mix:{bubbles:3}}};
+ unicorn:{desc:"Pink, purple and blue swirl",name:"Unicorn swirl",type:"glossy",c1:"#ff8fb8",c2:"#c9a7ff",c3:"#5cc4f0",mix:{glitter:6,stars:4},charm:"🦄"},
+ galaxy:{desc:"Dark and sparkly",name:"Galaxy",type:"glossy",c1:"#1b1442",c2:"#9b6fd1",c3:"#4d96ff",mix:{glitter:8,stars:6}},
+ fluffy:{desc:"Puffy and bouncy",name:"Fluffy pink",type:"fluffy",c1:"#ff8fb8",c2:"none",c3:"none",mix:{}},
+ ocean:{desc:"Clear with fish",name:"Clear ocean",type:"clear",c1:"#5cc4f0",c2:"none",c3:"none",mix:{bubbles:8,charms:3},charm:"🐠"},
+ butter:{desc:"Thick and smooth",name:"Butter",type:"butter",c1:"#ffe14d",c2:"none",c3:"none",mix:{}},
+ mud:{desc:"Brown, drizzly, with piggies",name:"Farm mud",type:"cloud",c1:"#8a5a3c",c2:"#6e452c",c3:"none",mix:{charms:3},charm:"🐷"},
+ cereal:{desc:"Crunchy foam beads",name:"Crunchy cereal",type:"crunchy",c1:"#fff3d6",c2:"none",c3:"none",mix:{foam:8,sprinkles:6}},
+ jelly:{desc:"Wobbly and red",name:"Jelly",type:"jelly",c1:"#e2453c",c2:"none",c3:"none",mix:{bubbles:3}}};
 let S=JSON.parse(JSON.stringify(PRESETS.unicorn)),tool="stretch",sound=true,mat="table";
 try{const h=location.hash.match(/c=([^&]+)/);if(h)S=Object.assign(S,JSON.parse(decodeURIComponent(escape(atob(h[1].replace(/-/g,"+").replace(/_/g,"/"))))))}catch(e){}
 try{if(!location.hash&&localStorage.getItem("vs:slimeNow"))S=Object.assign(S,JSON.parse(localStorage.getItem("vs:slimeNow")))}catch(e){}
@@ -214,20 +216,17 @@ function mine(){try{return JSON.parse(localStorage.getItem("vs:slimes")||"[]")}c
 function setMine(l){try{localStorage.setItem("vs:slimes",JSON.stringify(l))}catch(e){}}
 function side(){const T=TYPES[S.type]||TYPES.glossy,mx=S.mix||{};
  const recipe=`<div class="recipe"><b>🧾 Make it for real</b><ul><li>½ cup ${T.alpha<1?"clear":"white"} school glue</li><li>½ teaspoon baking soda</li><li>1 tablespoon contact lens solution (one with boric acid), added a little at a time</li>${S.type==="fluffy"?"<li>1 to 2 cups shaving cream</li>":""}${S.type==="cloud"?"<li>A handful of instant snow powder</li>":""}${S.type==="butter"?"<li>A small ball of soft air-dry clay, kneaded in</li>":""}${S.type==="crunchy"||mx.foam?"<li>Foam beads</li>":""}<li>Food coloring or paint${[S.c2,S.c3].some(c=>c&&c!=="none")?" in 2 or 3 colors, kept separate and swirled at the end":""}</li>${mx.glitter?"<li>Glitter</li>":""}${mx.sequins?"<li>Sequins</li>":""}${mx.sprinkles?"<li>Plastic confetti sprinkles</li>":""}${mx.charms?"<li>Small charms (big enough not to swallow)</li>":""}</ul><div class="note" style="margin:0">Grown-up helps. Not for mouths. Wash hands after. Keep in a closed container.</div><button class="btn sm" id="prRec" style="margin-top:6px">🖨️ Print recipe</button></div>`;
- $("#side").innerHTML=`<h3>Start from</h3><div class="saved">${Object.entries(PRESETS).map(([k,p])=>`<button data-pre="${k}">${esc(p.name)}</button>`).join("")}</div>
- <h3>Kind of slime</h3><div class="opts">${Object.entries(TYPES).map(([k,t])=>`<button data-type="${k}" aria-pressed="${S.type===k}">${t.e} ${t.n}<small>${t.d}</small></button>`).join("")}</div>
+ $("#side").innerHTML=`<h3>Kind of slime</h3><div class="opts">${Object.entries(TYPES).map(([k,t])=>`<button data-type="${k}" aria-pressed="${S.type===k}">${t.e} ${t.n}<small>${t.d}</small></button>`).join("")}</div>
  <h3>Colors</h3><div class="note">Main color</div>${sw(COLS,S.c1,"c1")}<div class="note">Swirl color</div>${sw(COLS,S.c2,"c2",1)}<div class="note">Second swirl</div>${sw(COLS,S.c3,"c3",1)}
  <div class="row"><button class="btn sm" id="unmix">↺ Un-mix the swirl</button></div>
  <h3>Mix-ins</h3>${Object.entries(MIX).map(([k,m])=>`<div class="add ${mx[k]?"on":""}"><span class="e">${k==="charms"?esc(S.charm||m.e):m.e}</span><b>${m.n}</b><div class="step"><button data-dn="${k}" aria-label="Less ${m.n}">−</button><span>${mx[k]||0}</span><button data-up="${k}" aria-label="More ${m.n}">＋</button></div></div>`).join("")}
  ${mx.charms?`<div class="note">Charm</div><div class="row" style="gap:3px">${CHARMS.map(e=>`<button class="btn sm" data-charm="${e}" aria-pressed="${S.charm===e}" style="font-size:18px;padding:1px 5px">${e}</button>`).join("")}</div>`:""}
  <h3>Play surface</h3><div class="row">${Object.entries(MATS).map(([k,[n,e]])=>`<button class="btn sm" data-mat="${k}" aria-pressed="${mat===k}">${e} ${n}</button>`).join("")}</div>
- <h3>Name and save</h3><div class="row"><input type="text" id="sname" value="${esc(S.name||"")}" maxlength="40" placeholder="My slime"><button class="btn sm y" id="ssave">💾 Save</button></div>
- <div class="saved" style="margin-top:6px">${mine().map((b,i)=>`<span><button data-mine="${i}">${esc(b.name||"Slime")}</button><button class="x" data-del="${i}" aria-label="Delete">✕</button></span>`).join("")}</div><p class="note">Saved in this browser only.</p>
+
  <h3>Make it for real</h3>${recipe}`;
  $("#sName").textContent="🫠 "+(S.name||"Slime");wire()}
 function changed(re){save();if(re)mesh();skin();side()}
 function wire(){const E=$("#side");
- E.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{S=JSON.parse(JSON.stringify(PRESETS[b.dataset.pre]));mixT=0;meltF=0;changed(true)});
  E.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>{S.type=b.dataset.type;changed(false)});
  ["c1","c2","c3"].forEach(k=>E.querySelectorAll(`[data-${k}]`).forEach(b=>b.onclick=()=>{S[k]=b.dataset[k];changed(false)}));
  E.querySelector("#unmix").onclick=()=>{mixT=0;skin()};
@@ -235,12 +234,15 @@ function wire(){const E=$("#side");
  E.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>bump(b.dataset.up,1));E.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>bump(b.dataset.dn,-1));
  E.querySelectorAll("[data-charm]").forEach(b=>b.onclick=()=>{S.charm=b.dataset.charm;changed(true)});
  E.querySelectorAll("[data-mat]").forEach(b=>b.onclick=()=>{mat=b.dataset.mat;$("#stagebox").dataset.mat=mat;side()});
- const n=E.querySelector("#sname");n.oninput=()=>{S.name=n.value;$("#sName").textContent="🫠 "+(S.name||"Slime");save()};
- E.querySelector("#ssave").onclick=()=>{const l=mine(),i=l.findIndex(b=>b.name===S.name),c=JSON.parse(JSON.stringify(S));if(i>=0)l[i]=c;else l.push(c);setMine(l);side()};
- E.querySelectorAll("[data-mine]").forEach(b=>b.onclick=()=>{S=JSON.parse(JSON.stringify(mine()[+b.dataset.mine]));mixT=0;changed(true)});
- E.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const l=mine();l.splice(+b.dataset.del,1);setMine(l);side()});
  E.querySelector("#prRec").onclick=()=>{try{window.print()}catch(e){}}}
 fit();side();requestAnimationFrame(loop);
+/* 🎒 Pick · 🛠️ Build · ▶ Play */
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+function randomSlime(){const mix={},keys=Object.keys(MIX);for(let i=0;i<1+Math.floor(Math.random()*3);i++)mix[pickR(keys)]=2+Math.floor(Math.random()*6);
+ return{name:"Surprise slime",type:pickR(Object.keys(TYPES)),c1:pickR(COLS),c2:Math.random()<.65?pickR(COLS):"none",c3:Math.random()<.35?pickR(COLS):"none",mix,charm:pickR(CHARMS)}}
+const SHELL=VSShell({title:"Slime",icon:"🫠",savedKey:"vs:slimes",presets:PRESETS,
+ emoji:p=>(TYPES[p.type]||{e:"🫠"}).e,chips:p=>[p.c1,p.c2,p.c3].filter(c=>c&&c!=="none"),
+ load:o=>{S=o;mixT=0;meltF=0;changed(true)},current:()=>S,random:randomSlime,named:n=>{S.name=n;save();$("#sName").textContent="🫠 "+n}});
 </script>
 </body>
 </html>
