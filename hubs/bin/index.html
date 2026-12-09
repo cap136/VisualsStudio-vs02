@@ -148,11 +148,11 @@ function step(dt,fast){const R=binRange(),wl=S.water?R.bot-(R.bot-R.top)*S.wleve
    if(ny>.5)a.c=1;else if(ny<-.5)b.c=1}}}
  for(const p of P){if(!p.held&&!p.pin){if(p.px!==undefined){const mx=p.x-p.px,my=p.y-p.py,ml=Math.hypot(mx,my),lim=Math.hypot(p.qx,p.qy)*dt+p.r*.5;if(ml>lim){p.x=p.px+mx*lim/ml;p.y=p.py+my*lim/ml}}
   if(p.px!==undefined&&sdf(p.x,p.y)<0&&sdf(p.px,p.py)>0){p.x=p.px;p.y=p.py}
-  if(wall(p)&&p.wn<-.5)p.c=1;if(p.x<6)p.x=6;if(p.x>W-6)p.x=W-6;if(p.y>330){p.y=300}}}
+  if(wall(p)&&p.wn<-.5)p.c=1;if(p.x<14)p.x=14;if(p.x>W-14)p.x=W-14;if(p.y<-60){p.y=-60;if(p.vy<0)p.vy=0}if(p.y>330){p.y=300}}}
  /* speed comes from how far each piece really moved this step (bumps can slow a piece but never fling it),
     and a piece resting on something that is barely creeping stops, so a settled pile sits still instead of buzzing */
  for(const p of P){if(p.held||p.pin||p.px===undefined)continue;let vx=(p.x-p.px)/dt,vy=(p.y-p.py)/dt;const sp=Math.hypot(vx,vy);
-  vx=vx*p.qx>0?(Math.abs(vx)<Math.abs(p.qx)?vx:p.qx):0;vy=vy*p.qy>0?(Math.abs(vy)<Math.abs(p.qy)?vy:p.qy):0;if(p.c&&sp<30){vx=0;vy=0}p.vx=vx;p.vy=vy;if(Math.abs(vx)>20)p.a+=vx*.04*dt}
+  if(sp>900){vx*=900/sp;vy*=900/sp}vx=vx*p.qx>0?(Math.abs(vx)<Math.abs(p.qx)?vx:p.qx):0;vy=vy*p.qy>0?(Math.abs(vy)<Math.abs(p.qy)?vy:p.qy):0;if(p.c&&sp<30){vx=0;vy=0}p.vx=vx;p.vy=vy;if(Math.abs(vx)>20)p.a+=vx*.04*dt}
  if(!fast)checkBasket()}
 function checkBasket(){for(const t of toys){if(t.found||t.held)continue;if(t.x>BASK.x0&&t.x<BASK.x1&&t.y>BASK.y0-6&&t.y<BASK.y1){t.found=true;found.push(t.e);P.splice(P.indexOf(t),1);plink();msg()}}}
 function msg(){const n=toys.length;$("#st").textContent=!n?"Scoop, pour and stir.":found.length>=n?`🎉 You found all ${n}! Tap 🎲 or ↺ to play again.`:found.length?`Found ${found.length} of ${n}. Keep looking!`:`${n} things are hiding. Scoop them out and put them in the basket.`}
@@ -229,11 +229,13 @@ cv.addEventListener("pointerdown",e=>{ac();cv.setPointerCapture(e.pointerId);con
 cv.addEventListener("pointermove",e=>{const p=toW(e),now=performance.now(),dt=Math.max(8,now-(ptr.t||now))/1000;ptr.vx=(p.x-ptr.x)/dt;ptr.vy=(p.y-ptr.y)/dt;Object.assign(ptr,p,{in:true,t:now});
  if(tool==="hand"&&e.buttons){let moved=0;for(const q of P){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<34){const f=(1-d/34);q.vx+=ptr.vx*f*.25;q.vy+=ptr.vy*f*.25-20*f;moved++}}if(moved)rustle(Math.hypot(ptr.vx,ptr.vy)/10)}});
 cv.addEventListener("pointerleave",()=>{ptr.in=false});
-const drop=()=>{if(!hold)return;for(const q of hold.list){q.held=false;q.vx=ptr.vx*.4+(Math.random()-.5)*20;q.vy=ptr.vy*.4}if(hold.list.length)rustle(80);hold=null};
+/* letting go pours: things fall straight out with just a little sideways carry, never thrown up */
+const cap=(v,m)=>Math.max(-m,Math.min(m,v));
+const drop=()=>{if(!hold)return;for(const q of hold.list){q.held=false;q.px=q.x;q.py=q.y;q.vx=cap(ptr.vx*.15,120)+(Math.random()-.5)*30;q.vy=40+Math.random()*40}if(hold.list.length)rustle(80);hold=null};
 cv.addEventListener("pointerup",drop);cv.addEventListener("pointercancel",drop);
 function moveHeld(dt){if(!hold)return;let i=0;for(const q of hold.list){q.x=ptr.x+q.ox;q.y=ptr.y+q.oy;
  /* tip the scoop: moving fast spills a little */
- if(hold.kind==="scoop"&&Math.hypot(ptr.vx,ptr.vy)>900&&Math.random()<.04){q.held=false;q.vx=ptr.vx*.3;q.vy=ptr.vy*.3}i++}hold.list=hold.list.filter(q=>q.held)}
+ if(hold.kind==="scoop"&&Math.hypot(ptr.vx,ptr.vy)>900&&Math.random()<.04){q.held=false;q.px=q.x;q.py=q.y;q.vx=cap(ptr.vx*.2,200);q.vy=Math.max(0,cap(ptr.vy*.2,200))}i++}hold.list=hold.list.filter(q=>q.held)}
 $("#shake").onclick=()=>{ac();for(const q of P){q.vx+=(Math.random()-.5)*260;q.vy-=120+Math.random()*200}rustle(200);setTimeout(()=>rustle(150),140)};
 $("#reset").onclick=()=>{build()};
 $("#snd").onclick=()=>{sound=!sound;$("#snd").setAttribute("aria-pressed",sound);$("#snd").textContent=sound?"🔊":"🔇"};
