@@ -11,8 +11,8 @@
   var BUILTIN = [
     { id: "vis", name: "My visuals", emoji: "🎨", builtin: true },
     { id: "cb", name: "Choice Boards", emoji: "🃏", builtin: true },
-    { id: "sb", name: "Visual Sensory Break", emoji: "🌈", builtin: true, url: "../sensory/?embed=1&v=farm11", open: "inside", desc: "Sensory bottle, slime, tray and bin. Each one has Pick (ready-made, saved or a surprise), Build and Play." },
-    { id: "aac", name: "Talk (AAC)", emoji: "💬", builtin: true, url: "../aac/?embed=1&v=farm11", open: "inside", desc: "Talk with a core-word board. Words stay in the same spots, levels add more, and folders hold more words. Build and print your own boards." },
+    { id: "sb", name: "Visual Sensory Break", emoji: "🌈", builtin: true, url: "../sensory/?embed=1&v=farm12", open: "inside", desc: "Sensory bottle, slime, tray, bin and breathing (bubbles, candles and more with the microphone). Each one has Pick (ready-made, saved or a surprise), Build and Play." },
+    { id: "aac", name: "Talk (AAC)", emoji: "💬", builtin: true, url: "../aac/?embed=1&v=farm12", open: "inside", desc: "Talk with a core-word board. Words stay in the same spots, levels add more, and folders hold more words. Build and print your own boards." },
     { id: "pdf", name: "PDF Tools", emoji: "📄", builtin: true, url: "../pdf/", open: "here" }
   ];
   var TERMS = {

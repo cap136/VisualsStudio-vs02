@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Talk (AAC) · Visuals Studio</title>
-<script src="../../scope.js?v=farm11"></script>
+<script src="../../scope.js?v=farm12"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-<script src="../../config.js?v=farm11"></script>
-<script src="../shared/vsset.js?v=farm11"></script>
-<script src="../../pics.js?v=farm11"></script>
+<script src="../../config.js?v=farm12"></script>
+<script src="../shared/vsset.js?v=farm12"></script>
+<script src="../../pics.js?v=farm12"></script>
 <style>
 :root{--ink:#1d1626;--mute:#6b6478;--line:#e4dcef;--soft:#f6f1fb;--acc:#ffcf3f}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -129,7 +129,10 @@ const saveOpt=()=>{try{localStorage.setItem("vs:aacOpt",JSON.stringify(OPT))}cat
 
 /* ---------- speech ---------- */
 let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){}};loadV();try{speechSynthesis.onvoiceschanged=()=>{loadV();if(build)side()}}catch(e){}
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=OPT.rate||1;const v=VOICES.find(v=>v.name===OPT.voice);if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+/* voices read a lone capital letter as a letter ("capital I"), so speak those as words */
+const SPOKEN={"i":"eye","a":"uh"};
+function speakable(t){t=String(t||"").trim();if(/^[A-Za-z]$/.test(t))return SPOKEN[t.toLowerCase()]||t.toLowerCase();return t.replace(/^I\b/,"I").replace(/\bI\b(?=\s*$)/,"eye")}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(speakable(t));u.rate=OPT.rate||1;const v=VOICES.find(v=>v.name===OPT.voice);if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- drawing the board ---------- */
 const keyStyle=c=>{const k=CAT[c]||CAT.misc;return `--kc:${k[1]};--kb:${k[2]}`};

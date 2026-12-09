@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../../scope.js?v=farm11"></script>
+<script src="../../scope.js?v=farm12"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Visual Sensory Break · Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -24,12 +24,12 @@ iframe{flex:1;width:100%;border:0;min-height:0}
 </head>
 <body>
 <div class="top"><h1>🌈 Visual Sensory Break</h1><span id="acts"></span><span class="note">Pick, build or play. Everything stays in this browser.</span></div>
-<iframe id="fr" title="Sensory activity" allow="fullscreen; clipboard-write; accelerometer; gyroscope" allowfullscreen></iframe>
+<iframe id="fr" title="Sensory activity" allow="fullscreen; clipboard-write; accelerometer; gyroscope; microphone" allowfullscreen></iframe>
 <script>
 const q=new URLSearchParams(location.search);if(q.get("embed"))document.body.classList.add("embed");if(q.get("view"))document.body.classList.add("view");
-const ACTS={bottle:["🧪","Bottle"],slime:["🫠","Slime"],tray:["🏖️","Tray"],bin:["🧺","Bin"]};
+const ACTS={bottle:["🧪","Bottle"],slime:["🫠","Slime"],tray:["🏖️","Tray"],bin:["🧺","Bin"],breathe:["🌬️","Breathe"]};
 let cur=q.get("a")||(()=>{try{return localStorage.getItem("vs:sensoryAct")}catch(e){return null}})()||"bottle";if(!ACTS[cur])cur="bottle";
-function open(a,extra){cur=a;try{localStorage.setItem("vs:sensoryAct",a)}catch(e){}const p=new URLSearchParams({embed:"1",v:"farm11"});if(q.get("view"))p.set("view","1");if(extra)for(const k in extra)p.set(k,extra[k]);
+function open(a,extra){cur=a;try{localStorage.setItem("vs:sensoryAct",a)}catch(e){}const p=new URLSearchParams({embed:"1",v:"farm12"});if(q.get("view"))p.set("view","1");if(extra)for(const k in extra)p.set(k,extra[k]);
  document.getElementById("fr").src=`../${a}/?${p}`;draw()}
 function draw(){const el=document.getElementById("acts");el.style.display="contents";
  el.innerHTML=Object.entries(ACTS).map(([k,[e,n]])=>`<button class="act" data-a="${k}" aria-pressed="${cur===k}"><span>${e}</span>${n}</button>`).join("")+`<button class="act rnd" data-r="1"><span>🎲</span>Surprise me</button>`;

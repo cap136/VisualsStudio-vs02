@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" data-share="1">
 <head>
-<meta charset="utf-8"><script src="../../scope.js?v=farm11"></script>
-<script src="../../swap.js?v=farm11"></script>
+<meta charset="utf-8"><script src="../../scope.js?v=farm12"></script>
+<script src="../../swap.js?v=farm12"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-<script src="../../config.js?v=farm11"></script>
-<script src="../shared/vsset.js?v=farm11"></script>
-<script src="../../pics.js?v=farm11"></script>
-<script src="../shared/daywheel.js?v=farm11"></script>
-<script src="../shared/timers.js?v=farm11"></script>
+<script src="../../config.js?v=farm12"></script>
+<script src="../shared/vsset.js?v=farm12"></script>
+<script src="../../pics.js?v=farm12"></script>
+<script src="../shared/daywheel.js?v=farm12"></script>
+<script src="../shared/timers.js?v=farm12"></script>
 <style>
 /* Visuals Studio (was Timer Studio): build visual timers and routines once, use them everywhere.
    ?run=ID opens one timer full screen (add &lock=1 to hide the Studio link). */
@@ -679,7 +679,7 @@ function drawPage(id){const p=pageById(id);if(!p)return;
  $("#pgSide").innerHTML=`<h2 style="margin:0 0 6px">${esc(p.emoji||"📄")} ${esc(p.name||"Page")}</h2><p class="note">${p.builtin?esc(p.desc||""):"Added in ⚙️ Settings."}</p><a class="btn sm" href="${esc(p.builtin?p.url.replace("?embed=1",""):p.url)}" target="_blank" rel="noopener">Open in its own tab ↗</a>
   ${p.builtin?"":`<p class="note" style="margin-top:8px">If the page stays blank, that site doesn't allow being shown inside another page. Set it to open in a new tab in ⚙️ Settings.</p>`}`;
  const box=$("#pgBox");box.querySelectorAll("iframe").forEach(f=>f.hidden=f.dataset.pid!==id);
- if(!box.querySelector(`iframe[data-pid="${CSS.escape(id)}"]`))box.insertAdjacentHTML("beforeend",`<iframe data-pid="${esc(id)}" src="${esc(p.url)}" title="${esc(p.name||"Page")}" allow="fullscreen; clipboard-write; accelerometer; gyroscope" allowfullscreen></iframe>`)}
+ if(!box.querySelector(`iframe[data-pid="${CSS.escape(id)}"]`))box.insertAdjacentHTML("beforeend",`<iframe data-pid="${esc(id)}" src="${esc(p.url)}" title="${esc(p.name||"Page")}" allow="fullscreen; clipboard-write; accelerometer; gyroscope; microphone" allowfullscreen></iframe>`)}
 async function sha(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("vs-pin:"+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return "p:"+s}}
 function drawSettings(){const S=VSS,t=VS.terms();
  if(S.pin&&!pinOK){$("#setBox").innerHTML=`<h2>⚙️ Settings</h2><p class="note">Settings are locked. Enter the staff PIN.</p><div class="row"><input type="password" id="pinIn" inputmode="numeric" maxlength="12" style="width:160px" aria-label="Staff PIN"><button class="btn sm" id="pinGo">Unlock</button></div><p class="note" id="pinMsg"></p>`;
@@ -727,7 +727,7 @@ function drawSettings(){const S=VSS,t=VS.terms();
  B.querySelector("#sReset").onclick=()=>{VS.reset();VSS=VS.get();pinOK=false;setMsg="Back to this site's settings.";applyLook();drawSettings()}}
 function confirmSwap(){return window.confirm("Replace the timers in your list with the starter set? Timers you made will be removed from this list.")}
 function setMode(m){if(m==="set"&&false)return;curMode=m;const B=document.body;B.classList.toggle("cbmode",m==="cb");B.classList.toggle("btmode",m==="bt");B.classList.toggle("pgmode",m.startsWith("pg:"));B.classList.toggle("setmode",m==="set");
- if(m==="bt"&&!$("#btBox iframe"))$("#btBox").innerHTML=`<iframe src="../bottle/?embed=1&v=farm11" title="Sensory bottle builder" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
+ if(m==="bt"&&!$("#btBox iframe"))$("#btBox").innerHTML=`<iframe src="../bottle/?embed=1&v=farm12" title="Sensory bottle builder" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
  if(m.startsWith("pg:"))drawPage(m.slice(3));if(m==="set")drawSettings();
  document.querySelectorAll("#modes [data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));$("#setBtn").setAttribute("aria-pressed",m==="set");if(m==="cb")cbDraw()}
 applyLook();$("#setBtn").onclick=()=>setMode(curMode==="set"?(modeOf(VSS.pages.find(p=>p.show&&modeOf(p))||{id:"vis"})):"set");
