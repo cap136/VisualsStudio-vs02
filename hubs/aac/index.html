@@ -81,7 +81,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-weight:900;font-size:13p
  <aside class="side" id="side"></aside>
 </div>
 <div id="printArea"></div>
-<script src="../shared/sensory.js"></script>
+<script src="../shared/sensory.js?v=shelf1"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);
@@ -272,7 +272,7 @@ function printBoards(ids){const lv=$("#prLvl")&&$("#prLvl").checked;
 addEventListener("resize",()=>{});
 drawGrid();drawStrip();preloadRecs();
 /* 🎒 Pick · 🛠️ Build · 💬 Talk */
-const SHELL=VSShell({title:"Talk (AAC)",icon:"💬",savedKey:"vs:aacBoards",presets:PRESETS,playLabel:"💬 Talk",
+const SHELL=VSShell({remember:true,title:"Talk (AAC)",icon:"💬",savedKey:"vs:aacBoards",presets:PRESETS,playLabel:"💬 Talk",
  emoji:p=>{const k=(p.pages&&p.pages.core||[]).find(Boolean);return k?k.p:"💬"},chips:p=>[...new Set((p.pages&&p.pages.core||[]).filter(Boolean).map(k=>(CAT[k.c]||CAT.misc)[1]))].slice(0,6),
  load:o=>{B=o;page="core";selI=-1;msg=[];save();drawGrid();drawStrip();if(build)side();preloadRecs().then(()=>{if(build)side()})},current:()=>B,named:n=>{B.name=n;save()},
  onScreen:s=>{build=s==="build";document.body.classList.toggle("build",build);selI=-1;page="core";drawGrid();if(build)side()}});
