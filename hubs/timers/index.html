@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en" data-share="1">
 <head>
-<meta charset="utf-8"><script src="../../scope.js?v=farm7"></script>
-<script src="../../swap.js?v=farm7"></script>
+<meta charset="utf-8"><script src="../../scope.js?v=farm8"></script>
+<script src="../../swap.js?v=farm8"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-<script src="../../config.js?v=farm7"></script>
-<script src="../../pics.js?v=farm7"></script>
-<script src="../shared/daywheel.js?v=farm7"></script>
-<script src="../shared/timers.js?v=farm7"></script>
+<script src="../../config.js?v=farm8"></script>
+<script src="../../pics.js?v=farm8"></script>
+<script src="../shared/daywheel.js?v=farm8"></script>
+<script src="../shared/timers.js?v=farm8"></script>
 <style>
 /* Visuals Studio (was Timer Studio): build visual timers and routines once, use them everywhere.
    ?run=ID opens one timer full screen (add &lock=1 to hide the Studio link). */
@@ -148,7 +148,8 @@ body.run #runT .tt[data-bg=wall]{background:none!important}
 .pz-grid{display:grid;grid-template-columns:repeat(auto-fill,1.3in);justify-content:center}
 .pz{width:1.3in;height:1.3in;border:1.5px dashed #8a7f99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.03in;--pw:.85in;break-inside:avoid;page-break-inside:avoid}.pz .pc-p{margin:0}.pz b{font-size:10pt;text-align:center;line-height:1.1}.pz.tk .pc-p{border:2px solid #1d1626;border-radius:50%;padding:.06in}.pz .lt{font:900 44pt Nunito,sans-serif}
 .modes{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:3px;margin-bottom:10px}.modes button{flex:1;border:none;background:none;border-radius:9px;padding:6px 4px;font-weight:900;min-height:40px;font-size:14px}.modes button[aria-pressed=true]{background:#fff;box-shadow:0 1px 0 2px var(--ink)}
-body.cbmode #vPv,body.cbmode #ed,body.cbmode #visSide{display:none}#cbSide,#cbPv,#cbEd{display:none}body.cbmode #cbSide,body.cbmode #cbPv,body.cbmode #cbEd{display:block}
+body.cbmode #vPv,body.cbmode #ed,body.cbmode #visSide{display:none}
+body.btmode #vPv,body.btmode #ed,body.btmode #visSide,body.btmode #cbSide,body.btmode #cbPv,body.btmode #cbEd{display:none!important}#btBox,#btSide{display:none}body.btmode #btBox,body.btmode #btSide{display:block}#btBox{grid-column:2 / -1;padding:8px}#btBox iframe{width:100%;height:min(820px,calc(100vh - 120px));border:0;border-radius:14px}@media(max-width:760px){#btBox{grid-column:auto}}#cbSide,#cbPv,#cbEd{display:none}body.cbmode #cbSide,body.cbmode #cbPv,body.cbmode #cbEd{display:block}
 .cbprev{--pic:120px;--fs:22px;--hs:17px;overflow:auto}.cbprev>.pc{flex:1;border-radius:16px;padding:12px;gap:8px}.cbprev>.cbcards{flex:1;align-content:start}
 .cbprev [data-slot]{cursor:pointer;outline:3px dashed transparent;outline-offset:2px}.cbprev [data-slot]:hover{outline-color:var(--accent)}.cbprev [data-slot].on{outline:4px solid #ff6b4a}
 .cbbank{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px;max-height:230px;overflow:auto}.cbt{border:2px solid var(--line);border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900;padding:4px 2px;min-height:58px}.cbt span{font-size:26px;line-height:1.1}
@@ -165,8 +166,8 @@ body.cbmode #vPv,body.cbmode #ed,body.cbmode #visSide{display:none}#cbSide,#cbPv
  <a class="btn sm" href="../../" target="_blank" rel="noopener">❓ How it works</a>
 </header>
 <main>
- <section class="box side"><div class="modes" role="tablist"><button data-mode="vis" aria-pressed="true">🎨 My visuals</button><button data-mode="cb" aria-pressed="false">🃏 Choice Boards</button></div>
-  <div id="cbSide"></div><div id="visSide"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="listName" contenteditable="plaintext-only" spellcheck="false" title="Tap to name your list" aria-label="List name (tap to rename)">✏️ Rename</h2><span class="row" style="gap:6px"><button class="btn pri sm" id="new">＋ New</button><button class="btn yel sm" id="bankBtn">📚 Bank</button></span></div>
+ <section class="box side"><div class="modes" role="tablist"><button data-mode="vis" aria-pressed="true">🎨 My visuals</button><button data-mode="cb" aria-pressed="false">🃏 Choice Boards</button><button data-mode="bt" aria-pressed="false">🧪 Bottle</button></div>
+  <div id="btSide"><h2 style="margin:0 0 6px">🧪 Sensory bottle</h2><p class="note">Build a calm-down bottle: pick the bottle, the liquid (how slow things fall) and the color, then drop in glitter, pom poms, beads, toys and more.</p><p class="note">Shake it, flip it, or drag it to move everything. It shows how long it takes to settle, so it works as a calm-down timer.</p><p class="note"><b>🔗 Personal link</b> opens just the bottle on a phone or tablet, and <b>📱 Tilt</b> lets them tip the device to move it.</p><a class="btn sm" href="../bottle/" target="_blank" rel="noopener">Open in its own tab ↗</a></div><div id="cbSide"></div><div id="visSide"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="listName" contenteditable="plaintext-only" spellcheck="false" title="Tap to name your list" aria-label="List name (tap to rename)">✏️ Rename</h2><span class="row" style="gap:6px"><button class="btn pri sm" id="new">＋ New</button><button class="btn yel sm" id="bankBtn">📚 Bank</button></span></div>
   <p class="note" id="nameHint" style="margin:-4px 0 8px">Tap <b>✏️ Rename</b> to give your list a name (like your crew or program).</p>
   <input type="search" id="find" placeholder="Search" aria-label="Search my timers and routines">
   <select id="tagF" aria-label="Show timers for a participant, crew or skill area" hidden></select>
@@ -181,6 +182,7 @@ body.cbmode #vPv,body.cbmode #ed,body.cbmode #visSide{display:none}#cbSide,#cbPv
  <section class="box pv" id="cbPv"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="cbName">Choice board</h2><span class="row" style="gap:6px"><button class="btn sm" id="cbClear">🧹 Start over</button><button class="btn pri sm" id="cbPrint">🖨️ Print</button></span></div>
   <div class="stage cbprev" id="cbStage"></div><p class="note"><span class="edhint">Tap a box to pick its picture,</span> or tap one in the bank and it fills the next empty box. Nothing here is saved: print it, then Start over.</p></section>
  <section class="box" id="cbEd"></section>
+<section class="box" id="btBox"></section>
 </main>
 <div class="modal" id="bankM" hidden><section class="box" id="bankBox" role="dialog" aria-modal="true" aria-label="Bank"></section></div>
 <div class="modal" id="printM" hidden><section class="box" id="printBox" role="dialog" aria-modal="true" aria-label="Print"></section></div>
@@ -644,9 +646,9 @@ $("#cbPrint").onclick=()=>{if(!CB.slots.some(s=>s.pic||s.what)){$("#cbMsg").text
   let pz="";if(CBP.cut){const pcs=[];for(let c=0;c<n;c++)CB.slots.forEach(s=>{if(s.pic)pcs.push(`<div class="pz"><div class="pc-p">${window.TDPics?TDPics.html(s.pic,"tdpic"):esc(s.pic)}</div>${s.what?`<b>${esc(s.what)}</b>`:""}</div>`)});if(pcs.length)pz=`<div class="pp-pieces"><h2>✂️ Cut out and Velcro</h2><div class="pz-grid">${pcs.join("")}</div></div>`}
   html=`<div class="pp L-${CBP.layout}${CBP.bw?" bw":""}">${pages}${pz}</div>`}
  printHtml(html,"#cbMsg")};
-function setMode(m){document.body.classList.toggle("cbmode",m==="cb");document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));if(m==="cb")cbDraw()}
+function setMode(m){document.body.classList.toggle("cbmode",m==="cb");document.body.classList.toggle("btmode",m==="bt");if(m==="bt"&&!$("#btBox iframe"))$("#btBox").innerHTML=`<iframe src="../bottle/?embed=1" title="Sensory bottle builder" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));if(m==="cb")cbDraw()}
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-if(q.get("tab")==="choice")setMode("cb");
+if(q.get("tab")==="choice")setMode("cb");if(q.get("tab")==="bottle")setMode("bt");
 
 function drawAll(){drawList();drawEd();$("#pvName").textContent=P()?P().name||"Preview":"Preview";if(P()){if(!live)live=T.mount($("#stage"),P());else live.set(P())}else $("#stage").innerHTML="";updLinks()}
 drawAll();pubNote();
