@@ -44,6 +44,7 @@ const STYLES={
  pie:{n:"Activity wheel",e:"🎡",fam:"Clock-style",d:"Every activity or step as a slice, with a hand pointing to now."},
  clock:{n:"Real clock",e:"🕒",fam:"Numbers and clocks",d:"An analog clock with the time left shaded on its face."},
  digital:{n:"Big numbers",e:"🔢",fam:"Numbers and clocks",d:"A giant countdown, like 4:59."},
+ stopwatch:{n:"Stopwatch",e:"⏱️",fam:"Numbers and clocks",d:"Counts up from 0:00 to show how long something takes. No end time: press Pause to stop."},
  words:{n:"Words",e:"💬",fam:"Numbers and clocks",d:"\"5 minutes left\" in big, friendly words."},
  bar:{n:"Shrinking bar",e:"▬",fam:"Bars and strips",d:"A bar that empties (or fills) as time goes by."},
  timeline:{n:"Timeline strip",e:"📏",fam:"Bars and strips",d:"Activities in a row, sized by time, with a Now line."},
@@ -99,7 +100,7 @@ const OPT_DEF={growWhat:"corn",pet:"🐶",petDo:"feed",mowArt:"none",mowWord:"HI
 /* which options each style uses (the Studio shows only these) */
 const USES={
  wedge:["face","ticks","nums","color"],ring:["color","dir","ringMid"],pie:["count","pics","names","hand","fade"],clock:["color","nums"],
- digital:["color"],words:[],bar:["dir","color"],timeline:["count","pics","names","fade"],jar:["dir","color"],battery:["cells","color"],
+ digital:["color"],stopwatch:["color"],words:[],bar:["dir","color"],timeline:["count","pics","names","fade"],jar:["dir","color"],battery:["cells","color"],
  firstthen:["color","ftTimer"],tokens:["tokens","token","perStep","tokMode","tokDir","tokKind"],steps:["count","pics","names"],
  hourglass:["color"],traffic:[],race:["racer","goal","color"],candle:["color"],flower:["color"],sunset:[],
  pizza:["slices"],mow:["color","mowArt"],power:["color"],charge:["color"],bucket:["color"],hay:[],crops:["growWhat"],pet:["pet","petDo","color"],washer:["color"],dots:["dots","dot"],reveal:["revealPic","tiles"]
@@ -116,7 +117,7 @@ const STARTERS_F=[
  {id:"s-clean",name:"Put tools away",emoji:"🧰",source:"manual",min:5,label:"Clean up and put tools away",pic:"🧰",style:"jar",opts:{color:"#1e88e5"}},
  {id:"s-stars",name:"Collect 5 eggs",emoji:"🥚",source:"manual",min:15,label:"Work shift",pic:"🧑‍🌾",style:"tokens",opts:{tokens:5,token:"🥚"}},
  {id:"s-big",name:"Head out to the field",emoji:"🚜",source:"manual",min:2,label:"Get ready to head out",pic:"🚜",style:"digital",opts:{color:"#1d1626"}},
- {id:"s-batt",name:"Battery break",emoji:"🔋",source:"manual",min:10,label:"Break",pic:"☕",style:"battery",opts:{cells:5,color:"#2bb673"}},
+ {id:"s-body",name:"Body scan break",emoji:"🧘",source:"manual",min:5,label:"Body scan",pic:"🧘",style:"ring",video:"",opts:{color:"#9b6fd1"}},
  {id:"s-hands",name:"Wash hands",emoji:"🧼",source:"routine",style:"steps",steps:[{what:"Wet hands",pic:"💧",min:0.25},{what:"Soap",pic:"🧼",min:0.25},{what:"Scrub for 20 seconds",pic:"🙌",min:0.5},{what:"Rinse",pic:"🚰",min:0.25},{what:"Dry",pic:"🧻",min:0.25}],opts:{autoNext:true,speak:true,names:true}},
  {id:"s-arrive",name:"Morning check-in",emoji:"🕘",source:"routine",style:"steps",steps:[{what:"Sign in",pic:"📋",min:2},{what:"Hang up coat and bag",pic:"🧥",min:2},{what:"Wash hands",pic:"🧼",min:2},{what:"Work boots and gloves on",pic:"🥾",min:4},{what:"Check today's jobs",pic:"🗒️",min:5}],opts:{autoNext:false,names:true}}
 ];
@@ -129,8 +130,8 @@ const STARTERS_C=[
  {id:"s-work",name:"Work, then break",emoji:"✏️",source:"manual",min:10,label:"Work",pic:"✏️",then:{what:"Break",pic:"🧸"},style:"firstthen",opts:{}},
  {id:"s-clean",name:"Clean up",emoji:"🧹",source:"manual",min:3,label:"Clean up",pic:"🧹",style:"jar",opts:{color:"#1e88e5"}},
  {id:"s-stars",name:"Earn 5 stars",emoji:"⭐",source:"manual",min:10,label:"Work time",pic:"✏️",style:"tokens",opts:{tokens:5,token:"⭐"}},
- {id:"s-big",name:"Big countdown",emoji:"🔢",source:"manual",min:2,label:"Line up",pic:"🚶",style:"digital",opts:{color:"#1d1626"}},
- {id:"s-batt",name:"Battery break",emoji:"🔋",source:"manual",min:5,label:"Break",pic:"🧸",style:"battery",opts:{cells:5,color:"#2bb673"}},
+ {id:"s-big",name:"Stopwatch",emoji:"⏱️",source:"manual",min:5,label:"How long?",pic:"⏱️",style:"stopwatch",opts:{color:"#1d1626"}},
+ {id:"s-body",name:"Body scan break",emoji:"🧘",source:"manual",min:5,label:"Body scan",pic:"🧘",style:"ring",video:"",opts:{color:"#9b6fd1"}},
  {id:"s-hands",name:"Wash hands",emoji:"🧼",source:"routine",style:"steps",steps:[{what:"Wet hands",pic:"💧",min:0.5},{what:"Soap",pic:"🧼",min:0.5},{what:"Scrub",pic:"🙌",min:0.5},{what:"Rinse",pic:"🚰",min:0.5},{what:"Dry",pic:"🧻",min:0.5}],opts:{autoNext:true,speak:true,names:true}},
  {id:"s-arrive",name:"Morning arrival",emoji:"🎒",source:"routine",style:"steps",steps:[{what:"Hang up backpack",pic:"🎒",min:2},{what:"Wash hands",pic:"🧼",min:2},{what:"Breakfast",pic:"🥣",min:10},{what:"Morning work",pic:"✏️",min:10}],opts:{autoNext:false,names:true}}
 ];
@@ -208,7 +209,8 @@ const BANK_F=[
  B("Pets","Walk the dog","🐕","manual",{min:5,label:"Take a walk",pic:"🚶",style:"race",opts:{racer:"🐕",goal:"🏠",color:"#58a55c"}}),
  B("Farm and work looks","Grow the corn","🌽","manual",{min:20,label:"Garden work",pic:"🌱",style:"crops"}),
  B("Farm and work looks","Laundry time","🫧","manual",{min:30,label:"Washing clothes",pic:"🧺",style:"washer",opts:{color:"#5b8def"}}),
- B("Fun","Big countdown","🔢","manual",{min:1,label:"Countdown",pic:"🔢",style:"digital",opts:{color:"#1d1626"}})
+ B("Fun","Stopwatch","⏱️","manual",{min:5,label:"How long?",pic:"⏱️",style:"stopwatch",opts:{color:"#1d1626"}}),
+ B("Fun","Body scan break","🧘","manual",{min:5,label:"Body scan",pic:"🧘",style:"ring",video:"",opts:{color:"#9b6fd1"}})
 ];
 const BANK_C=[
  B("Transitions","2-minute warning","⏳","manual",{min:2,label:"2 more minutes",pic:"⏳",style:"traffic",opts:{warn:1}}),
@@ -243,7 +245,8 @@ const BANK_C=[
  B("Class games and fun","Freeze dance","💃","manual",{min:3,label:"Freeze dance",pic:"💃",style:"tokens",opts:{tokens:12,token:"🎵",tokDir:"remove",tokEmpty:"outline"}}),
  B("Class games and fun","Read aloud","📖","manual",{min:15,label:"Read aloud",pic:"📖",style:"sunset"}),
  B("Class games and fun","Mystery picture","🎁","manual",{min:5,label:"Mystery picture",pic:"🎁",style:"reveal",opts:{revealPic:"🦄",tiles:16}}),
- B("Class games and fun","Big countdown","🔢","manual",{min:1,label:"Countdown",pic:"🔢",style:"digital",opts:{color:"#1d1626"}}),
+ B("Class games and fun","Stopwatch","⏱️","manual",{min:5,label:"How long?",pic:"⏱️",style:"stopwatch",opts:{color:"#1d1626"}}),
+ B("Class games and fun","Body scan break","🧘","manual",{min:5,label:"Body scan",pic:"🧘",style:"ring",video:"",opts:{color:"#9b6fd1"}}),
  B("More looks","Mow a word","🔤","manual",{min:10,label:"Work time",pic:"✏️",style:"mow",opts:{color:"#e2453c",mowArt:"word",mowWord:"BREAK"}}),
  B("More looks","Mow a heart","💚","manual",{min:10,label:"Work time",pic:"✏️",style:"mow",opts:{color:"#e2453c",mowArt:"heart"}}),
  B("More looks","Grow sunflowers","🌻","manual",{min:15,label:"Work time",pic:"✏️",style:"crops",opts:{growWhat:"sunflower"}}),
@@ -295,7 +298,7 @@ const nowSec=()=>{const d=new Date();return d.getHours()*3600+d.getMinutes()*60+
 
 /* ---------- a running timer: works the same for manual and routine ---------- */
 function steps(P){if(P.source==="routine")return (P.steps||[]).filter(s=>+s.min>0).map(s=>({what:s.what||"",pic:s.pic||"",sec:Math.round(+s.min*60)}));
- return[{what:P.label||P.name||"Timer",pic:P.pic||"⏱️",sec:Math.round((+P.min||5)*60)}]}
+ return[{what:P.label||P.name||"Timer",pic:P.pic||"⏱️",sec:P.style==="stopwatch"?86400:Math.round((+P.min||5)*60)}]}
 function newRun(){return{idx:0,acc:0,at:0}}
 const running=r=>!!r.at;
 function stepElapsed(r){return r.acc+(r.at?(Date.now()-r.at)/1000:0)}
@@ -425,6 +428,7 @@ const DRAW={
   const[hx,hy]=polar(100,100,R*.5,hA),[mx,my]=polar(100,100,R*.78,mA);
   return svgBox(`<circle cx="100" cy="100" r="${R+3}" fill="#fff" stroke="#333" stroke-width="3"/>${shade}${t}<line x1="100" y1="100" x2="${hx.toFixed(2)}" y2="${hy.toFixed(2)}" stroke="#1d1626" stroke-width="6" stroke-linecap="round"/><line x1="100" y1="100" x2="${mx.toFixed(2)}" y2="${my.toFixed(2)}" stroke="#1d1626" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#1d1626"/>`,6)},
  digital(M,O){return `<div class="tt-digital" style="color:${colorNow(M,O)}">${M.cur?mmss(M.left):"0:00"}</div>`},
+ stopwatch(M,O){const up=M.cur?M.total-M.left:0;return `<div class="tt-digital" style="color:${O.color}">${mmss(up)}</div>`},
  words(M,O){const l=M.cur?M.left:0;return `<div class="tt-words" style="color:${colorNow(M,O)}">${l>0&&l<=30?"Almost done!":esc(wordsLeft(l))}</div>`},
  bar(M,O){const f=frac(M),w=O.dir==="fill"?1-f:f;return `<div class="tt-bar"><i style="width:${(w*100).toFixed(2)}%;background:${colorNow(M,O)}"></i></div>`},
  timeline(M,O){const W=windowSegs(M,O);if(!W.length)return empty("No activities yet.");const S=W[0].a,E=W[W.length-1].b,span=E-S||1;
@@ -631,10 +635,43 @@ function empty(t){return `<div class="tt-empty">${esc(t)}</div>`}
 function view(P,M,O){
  if(M.empty)return empty(P.source==="day"?"No school day yet. Add it with ✏️ Edit day on the Day wheel.":"No steps yet.");
  const top=O.label&&!["firstthen","steps"].includes(P.style)?(M.cur?`<div class="tt-lbl" data-ed="${M.idx}">${pic(M.cur.pic)}<b>${esc(M.cur.what)}</b></div>`:M.after?`<div class="tt-lbl">${pic("🎉")}<b>All done!</b></div>`:M.kind==="day"&&M.before&&M.next?`<div class="tt-lbl">${pic(M.next.pic)}<b>School starts at ${nice(M.next.a)}</b></div>`:""):"";
- const dig=O.digits&&!["digital","ring","words"].includes(P.style)&&M.cur?`<div class="tt-dig">${mmss(M.left)} <small>left</small></div>`:"";
+ const dig=O.digits&&!["digital","stopwatch","ring","words"].includes(P.style)&&M.cur?`<div class="tt-dig">${mmss(M.left)} <small>left</small></div>`:"";
  const nx=O.next&&!["firstthen","steps","timeline"].includes(P.style)&&M.next&&M.cur?`<div class="tt-next">Next: ${pic(M.next.pic)} ${esc(M.next.what)}${M.kind==="day"?" at "+nice(M.next.a):""}</div>`:"";
  const held=M.held?`<div class="tt-held">✅ Done? Tap <b>Next step</b>.</div>`:"";
- return `${top}<div class="tt-main tt-s-${P.style}">${fillFx((DRAW[P.style]||DRAW.wedge)(M,O),O)}</div>${dig}${held}${nx}`}
+ return `${top}<div class="tt-main tt-s-${P.style}">${fillFx((DRAW[P.style]||DRAW.wedge)(M,O),O)}</div>${dig}${held}${nx}${choices(P)}`}
+
+/* ---------- 🧘 calm choices under a timer: video links (like body scans), breathing tools,
+   and a 🌈 More sensory tools button. Each shows as a card to pick. ---------- */
+const BREATHE={bubbles:["Bubble wand","🫧",{act:"bubbles",col:"#9b6fd1",goal:5}],candles:["Birthday candles","🎂",{act:"candles",candles:5,col:"#ff5e7e",goal:5}],
+ flower:["Smell the flower, blow the candle","🌷",{act:"candles",candles:1,gentle:true,inS:4,outS:6,col:"#58c96b",goal:3}],dance:["Make the flames dance","🕯️",{act:"candles",candles:3,gentle:true,col:"#9b6fd1",goal:5}],
+ pinwheel:["Pinwheel","🌀",{act:"pinwheel",col:"#ff9f43",goal:5}],dandelion:["Dandelion wish","🌼",{act:"dandelion",col:"#ffe14d",goal:5}],
+ boat:["Sail to the island","⛵",{act:"boat",col:"#e2453c",goal:5}],cocoa:["Cool the cocoa","☕",{act:"cocoa",col:"#8a5a3c",goal:5}],feather:["Floating feather","🪶",{act:"feather",col:"#2bb3a3",goal:5}]};
+const HUB=(()=>{try{return new URL("../",document.currentScript.src).href}catch(e){return "../"}})();
+function vids(P){const a=(Array.isArray(P.videos)?P.videos:[]).filter(v=>v&&String(v.url||"").trim());
+ if(P.video&&String(P.video).trim()&&!a.some(v=>v.url===P.video))a.unshift({name:"",url:P.video});return a}
+/* 📚 video library: saved in this browser, picked from in the timer editor */
+const VLK="vs:videoLib";
+function vlib(){try{const a=JSON.parse(localStorage.getItem(VLK)||"[]");return Array.isArray(a)?a.filter(v=>v&&v.url):[]}catch(e){return []}}
+function vlibSave(a){try{localStorage.setItem(VLK,JSON.stringify(a))}catch(e){}}
+function vlibAdd(v){const a=vlib();if(v&&v.url&&!a.some(x=>x.url===v.url)){a.push({name:v.name||"",url:v.url});vlibSave(a)}return a}
+function vthumb(u){const id=ytId(u);return id?`https://i.ytimg.com/vi/${id}/mqdefault.jpg`:""}
+function choices(P){const v=vids(P),b=(Array.isArray(P.breathe)?P.breathe:[]).filter(k=>BREATHE[k]),n=v.length+b.length+(P.moreSens?1:0);if(!n)return "";
+ const vc=v.map((x,i)=>{const id=ytId(x.url),nm=x.name||(v.length>1?"Video "+(i+1):"Watch the video");
+  return `<button type="button" class="tt-chc tt-chv" data-vid="${i}">${id?`<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy"><i>▶</i>`:`<span class="tt-che">🎬</span>`}<b>${esc(nm)}</b></button>`}).join("");
+ const bc=b.map(k=>`<button type="button" class="tt-chc" data-br="${k}"><span class="tt-che">${BREATHE[k][1]}</span><b>${esc(BREATHE[k][0])}</b></button>`).join("");
+ const mc=P.moreSens?`<button type="button" class="tt-chc tt-chm" data-more="1"><span class="tt-che">🌈</span><b>More sensory tools</b></button>`:"";
+ return `<div class="tt-ch">${n>1?`<div class="tt-chh">Pick one:</div>`:""}<div class="tt-chr">${vc}${bc}${mc}</div></div>`}
+function popFrame(src,tall){const d=document.createElement("div");d.className="tt-vpop";d.innerHTML=`<div class="tt-vbox ${tall?"tall":""}"><button type="button" class="tt-vx" aria-label="Close">✕ Close</button><iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; microphone; accelerometer; gyroscope" allowfullscreen title="Calm tool"></iframe></div>`;
+ d.onclick=e=>{if(e.target===d||e.target.closest(".tt-vx"))d.remove()};document.body.appendChild(d)}
+function playBreathe(k){const b=BREATHE[k];if(!b)return;let h="";try{h="#c="+btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({name:b[0]},b[2]))))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}catch(e){}
+ popFrame(HUB+"breathe/?embed=1&view=1"+h,true)}
+function playMore(){popFrame(HUB+"sensory/?embed=1",true)}
+
+/* ---------- video link: YouTube plays in a pop-up, other links open in a new tab ---------- */
+function ytId(u){u=String(u||"").trim();const m=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/i.exec(u);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:"")}
+function playVideo(u){const id=ytId(u);if(!id){try{window.open(u,"_blank","noopener")}catch(e){}return}
+ const d=document.createElement("div");d.className="tt-vpop";d.innerHTML=`<div class="tt-vbox"><button type="button" class="tt-vx" aria-label="Close video">✕ Close</button><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video"></iframe></div>`;
+ const close=()=>d.remove();d.onclick=e=>{if(e.target===d||e.target.closest(".tt-vx"))close()};document.body.appendChild(d)}
 
 /* ---------- words: font, size, color, capitals ---------- */
 const FONTS={round:["Rounded","Fredoka,Nunito,sans-serif",""],easy:["Easy to read","Lexend,Nunito,sans-serif","Lexend:wght@500;700"],
@@ -701,10 +738,12 @@ function mount(el,P0,mo){mo=mo||{};let P=typeof P0==="string"?find(P0):P0;let r=
  const draw=()=>{if(!P){el.innerHTML=empty("This timer was deleted. Pick another one.");return}
   const O=opts(P);el.style.setProperty("--tt-size",O.size||1);applyBg(el,O);wordStyle(el,O);
   const ctl=P.source!=="day"&&mo.controls!==false&&O.controls!==false;
-  el.innerHTML=`<div class="tt-view"></div>${ctl?`<div class="tt-ctl"><button type="button" data-t="go"></button><button type="button" data-t="plus">+1 min</button>${P.source==="routine"?`<button type="button" data-t="next">Next step ▶</button>`:""}<button type="button" data-t="reset">↺ Reset</button></div>`:""}`;
+  el.innerHTML=`<div class="tt-view"></div>${ctl?`<div class="tt-ctl"><button type="button" data-t="go"></button>${P.style==="stopwatch"?"":`<button type="button" data-t="plus">+1 min</button>`}${P.source==="routine"?`<button type="button" data-t="next">Next step ▶</button>`:""}<button type="button" data-t="reset">↺ Reset</button></div>`:""}`;
   el.insertAdjacentHTML("afterbegin",fxHTML(O));el.classList.toggle("fx-breathe-on",O.fx==="breathe");
   el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>act(b.dataset.t));
-  el.querySelector(".tt-view").onclick=()=>{if(ctl)act("go")};
+  el.querySelector(".tt-view").onclick=e=>{const vb=e.target.closest("[data-vid]");if(vb){e.stopPropagation();const v=vids(P)[+vb.dataset.vid||0];if(v)playVideo(v.url);return}
+   const bb=e.target.closest("[data-br]");if(bb){e.stopPropagation();playBreathe(bb.dataset.br);return}
+   if(e.target.closest("[data-more]")){e.stopPropagation();playMore();return}if(ctl)act("go")};
   tick(true)};
  const onEnd=(was,nx)=>{const O=opts(P);if(O.chime)chime();if(O.speak)say(nx?"Next, "+nx.what:"All done!")};
  const act=a=>{const S=steps(P);
@@ -727,7 +766,7 @@ function mount(el,P0,mo){mo=mo||{};let P=typeof P0==="string"?find(P0):P0;let r=
  const setMin=m=>{m=m<5?Math.round(m*2)/2:Math.round(m);m=Math.max(.5,Math.min(P.source==="manual"?180:120,m));
   if(P.source==="manual")P.min=m;else{const L=(P.steps||[]).filter(s=>+s.min>0),s=L[Math.min(r.idx,L.length-1)];if(!s)return;s.min=m}
   r.at=0;r.acc=0;r.held=false;if(r.idx>=steps(P).length)r=newRun();tick(true)};
- el.addEventListener("pointerdown",e=>{if(mo.drag===false||!P||P.source==="day"||e.button>0)return;const v=e.target.closest(".tt-view");if(!v||e.target.closest("button,input,select,a"))return;
+ el.addEventListener("pointerdown",e=>{if(mo.drag===false||!P||P.source==="day"||P.style==="stopwatch"||e.button>0)return;const v=e.target.closest(".tt-view");if(!v||e.target.closest("button,input,select,a"))return;
   const O=opts(P),dial=DIAL.includes(P.style)||(P.style==="firstthen"&&FTDIAL.includes(O.ftTimer||"bar"));const svg=dial?(e.target.closest("svg")||v.querySelector("svg")):null;
   dg={x:e.clientX,y:e.clientY,m0:curMin(),on:false,svg,ccw:P.style==="wedge"||(P.style==="firstthen"&&O.ftTimer==="wedge"),id:e.pointerId,v}});
  el.addEventListener("pointermove",e=>{if(!dg||e.pointerId!==dg.id)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;
@@ -774,6 +813,17 @@ const css=document.createElement("style");css.textContent=`
 .tt-ringmid{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(18px,13cqmin,110px) Fredoka,Nunito,sans-serif}
 .tt-pielbl{position:absolute;inset:0;pointer-events:none}.tt-pl{position:absolute;transform:translate(-50%,-50%);font-size:calc(var(--s) * .45cqmin);line-height:1;display:flex;flex-direction:column;align-items:center}
 .tt-pl em{font-style:normal;font-weight:900;font-size:.42em;background:rgba(255,255,255,.85);color:#1d1626;border-radius:4px;padding:0 .2em;white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.tt-vid{margin-top:.3em;border:none;border-radius:999px;padding:.5em 1.1em;font:800 1em Nunito,sans-serif;background:#ff4b4b;color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.tt-ch{margin-top:.4em;display:flex;flex-direction:column;align-items:center;gap:.3em;max-width:100%}.tt-chh{font-weight:900;font-size:clamp(13px,3.4cqmin,22px)}
+.tt-chr{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;max-width:100%}
+.tt-chc{position:relative;display:flex;flex-direction:column;align-items:center;gap:.25em;width:clamp(96px,22cqmin,170px);border:3px solid #1d1626;border-radius:16px;background:#fff;color:#1d1626;padding:.4em;font:800 clamp(11px,2.6cqmin,16px) Nunito,sans-serif;line-height:1.15;cursor:pointer;box-shadow:0 3px 0 #1d1626}
+.tt-chc:active{transform:translateY(3px);box-shadow:none}.tt-chc img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#eee}
+.tt-chc i{position:absolute;top:calc(.4em + 4%);left:50%;transform:translateX(-50%);margin-top:clamp(12px,4cqmin,30px);width:2em;height:2em;border-radius:50%;background:rgba(255,75,75,.92);color:#fff;font-style:normal;display:grid;place-items:center;font-size:clamp(12px,2.8cqmin,18px)}
+.tt-che{font-size:clamp(28px,8cqmin,56px);line-height:1.1}.tt-chm{background:linear-gradient(135deg,#e3f6ff,#f3e6ff)}
+.tt-vbox.tall iframe{aspect-ratio:auto;height:min(82vh,760px);background:#fff8ec}
+.tt-vpop{position:fixed;inset:0;z-index:99999;background:rgba(10,10,20,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+.tt-vbox{width:min(960px,100%);display:flex;flex-direction:column;gap:8px}.tt-vbox iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
+.tt-vx{align-self:flex-end;border:none;border-radius:999px;padding:8px 16px;font:800 16px Nunito,sans-serif;background:#fff;color:#1d1626;cursor:pointer}
 .tt-digital{font:700 clamp(40px,min(34cqw,60cqh),420px)/1 Fredoka,Nunito,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .tt-words{font:700 clamp(28px,min(13cqw,26cqh),160px)/1.05 Fredoka,Nunito,sans-serif;max-width:95%}
 .tt-bar{width:92%;height:clamp(40px,22cqh,160px);border:4px solid currentColor;border-radius:999px;overflow:hidden;background:rgba(127,127,127,.15)}.tt-bar i{display:block;height:100%;border-radius:999px;transition:width .5s linear}
@@ -826,5 +876,5 @@ const css=document.createElement("style");css.textContent=`
 .tt-c .tt-rp .tdpic{font-size:44cqi}
 `;document.head.appendChild(css);
 
-window.TDTimer={FILLS,FX,WALLS,wall,FONTS,loadFont,mount,presets,savePresets,find,STYLES,USES,OPT_DEF,COLORS,STARTERS,BANK,fromBank,publish,download,gh,uid,model,steps,newRun};
+window.TDTimer={playVideo,ytId,BREATHE,vids,vlib,vlibSave,vlibAdd,vthumb,FILLS,FX,WALLS,wall,FONTS,loadFont,mount,presets,savePresets,find,STYLES,USES,OPT_DEF,COLORS,STARTERS,BANK,fromBank,publish,download,gh,uid,model,steps,newRun};
 })();

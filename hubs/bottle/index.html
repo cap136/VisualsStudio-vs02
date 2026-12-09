@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../../scope.js?v=farm14"></script>
+<script src="../../scope.js?v=sync16"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sensory Bottle · Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -77,10 +77,10 @@ input[type=text]{font:inherit;border:2px solid var(--line);border-radius:10px;pa
  </section>
  <aside class="side" id="side"></aside>
 </div>
-<script src="../../config.js?v=farm14"></script>
-<script src="../shared/vsset.js?v=farm14"></script>
-<script src="../shared/album.js?v=farm14" data-tdalbum="1"></script>
-<script src="../shared/themes.js?v=farm14"></script>
+<script src="../../config.js?v=sync16"></script>
+<script src="../shared/vsset.js?v=sync16"></script>
+<script src="../shared/album.js?v=sync16" data-tdalbum="1"></script>
+<script src="../shared/themes.js?v=sync16"></script>
 <script src="../shared/sensory.js?v=shelf2"></script>
 <script>
 "use strict";
@@ -183,11 +183,21 @@ let thrW=1e9,thrO=1e9,bands=[],YS=[];
 function levels(){const s=Math.sin(ang),c=Math.cos(ang);YS=SAMP.map(([x,y])=>s*(x-100)+c*(y-205)).sort((a,b)=>b-a);const N=YS.length,at=f=>f<=0?1e9:YS[Math.min(N-1,Math.floor(f*N))];
  const v=vols();thrW=at(v.w);thrO=at(v.w+v.o);bands=[];let cum=0;for(const p of C.pours||[])if(MISC(p.l)&&p.a>0){const lo=at(cum);cum+=p.a;bands.push({p,lo,hi:at(cum)})}}
 const yw=p=>Math.sin(ang)*(p.x-100)+Math.cos(ang)*(p.y-205);
-let pouring=null,capOffUntil=0,dumping=0,dumpAll=false,cup={l:"water",c:"#5cc4f0"},picked=false,pk=0;
+let pouring=null,capOffUntil=0,dumping=0,dumpAll=false,cup={l:"water",c:"#5cc4f0"},picked=false;
+/* the picked bottle: you drag it, and turn its ↻ knob to tip it. Tip more = faster pour */
+let PB={x:W+58,y:H-92,a:0},pbGrab=null,pourHit=false,bFull=false;const pbRest=()=>{PB={x:W+58,y:H-92,a:0};pbGrab=null};
+/* the ↻ handle sits on the cup's side, like a pitcher handle */
+const KX=44,KY=-8,KA=Math.atan2(KX,-KY);
+const pbFlow=()=>Math.max(0,Math.min(1,(Math.abs(PB.a)-.85)/1.25));
+function pbOverNeck(Q){const nx=(G.neck[0]+G.neck[1])/2,hw=Math.max(16,(G.neck[1]-G.neck[0])/2+8);return Math.abs(Q.mx-nx)<hw&&Q.my<G.neck[2]+10}
 function capacityLeft(){const v=vols();return Math.max(0,1-(v.w+v.o))}
-function pourStep(dt){pk+=((pouring&&picked?1:0)-pk)*Math.min(1,dt*7);if(!pouring)return;capOffUntil=performance.now()+1200;if(pk<.75)return;
- if(cup.l==="dye"){pouring.acc=(pouring.acc||0)+dt;if(pouring.acc>.33){pouring.acc=0;C.pours.push({l:"dye",c:cup.c,a:0,w:.05,m:0,born:performance.now()})}return}
- const add=Math.min(capacityLeft(),.16*dt);if(add<=0){pouring=null;$("#st").textContent="The bottle is full!";return}
+function pourStep(dt){const f=picked&&showPB()?pbFlow():0;if(!f){if(pouring){pouring=null;pourHit=false;bFull=false;save();side()}return}
+ if(!pouring){pouring={acc:0};angT=Math.round(angT/(2*Math.PI))*2*Math.PI}
+ capOffUntil=performance.now()+1200;pourHit=pbOverNeck(pbPose());
+ /* let go while missing the bottle: the cup stands itself back up so it stops spilling */
+ if(!pourHit){if(!pbGrab)PB.a*=Math.exp(-5*dt);return}
+ if(cup.l==="dye"){pouring.acc+=dt*(.4+f);if(pouring.acc>.5){pouring.acc=0;C.pours.push({l:"dye",c:cup.c,a:0,w:.05,m:0,born:performance.now()})}return}
+ const add=Math.min(capacityLeft(),.24*f*dt);bFull=add<=0;if(bFull)return;
  const last=C.pours[C.pours.length-1];if(last&&last.l===cup.l&&last.c===cup.c&&last.m<.5)last.a+=add;else C.pours.push({l:cup.l,c:cup.c,a:add,m:0});
  for(const p of P){if(yw(p)>thrW-30){p.vx+=(Math.random()-.5)*120*dt*6;p.vy+=(Math.random()-.5)*120*dt*6}}}
 
@@ -218,7 +228,7 @@ function step(dt){const MP=mixParams(),Lo=LIQ.oil;
  status()}
 function jolt(sx,sy){for(const p of P){p.vx+=sx*(.6+Math.random()*.8)*(1/(1+p.A.dens*.4));p.vy+=sy*(.6+Math.random()*.8)}}
 function shake(){lastShake=performance.now();for(const p of P){p.vx+=(Math.random()-.5)*900;p.vy+=(Math.random()-.5)*900}vOffX+=300;}
-let stT=0;function status(){const now=performance.now();if(now-stT<300)return;stT=now;const V=vols(),full=Math.round((V.w+V.o)*100);$('#fillPct')&&($('#fillPct').textContent=full+'% full',$('#fillBar').style.width=full+'%');if(pouring){$('#st').textContent=cup.l==='dye'?'Adding drops of color…':`Pouring… ${full}% full`;return}if(dumping){$('#st').textContent='Dumping it out…';return}if(!V.w&&!V.o){$('#st').textContent=P.length?'No liquid yet. Pour some in →':'Empty bottle. Pour in a liquid and drop in add-ins →';return}if(!P.length){$('#st').textContent='Now drop in some add-ins →';return}
+let stT=0;function status(){const now=performance.now();if(now-stT<300)return;stT=now;const V=vols(),full=Math.round((V.w+V.o)*100);$('#fillPct')&&($('#fillPct').textContent=full+'% full',$('#fillBar').style.width=full+'%');if(pouring){$('#st').textContent=!pourHit?'Oops, missing the bottle! Move the cup over the top.':bFull?'The bottle is full! Tip the cup back up.':cup.l==='dye'?'Adding drops of color…':`Pouring… ${full}% full (tip more to pour faster)`;return}if(dumping){$('#st').textContent='Dumping it out…';return}if(!V.w&&!V.o){$('#st').textContent=P.length?'No liquid yet. Pour some in →':'Empty bottle. Pour in a liquid and drop in add-ins →';return}if(!P.length){$('#st').textContent='Now drop in some add-ins →';return}
  const mov=P.filter(p=>p.k!=="air");const sp=mov.length?mov.reduce((s,p)=>s+Math.hypot(p.vx,p.vy),0)/mov.length:0;
  const L={g:mixParams().g},secs=lastShake?((now-lastShake)/1000):0;
  $("#st").textContent=!P.length?"Add something to the bottle →":L.g<.2&&sp<4?"Floating in place. Shake it to stir it up.":sp>6?`Settling… ${lastShake?Math.round(secs)+"s":""}`:lastShake?`Settled ✓ (took about ${Math.round(secs)} seconds)`:"All settled. Shake, flip or drag it."}
@@ -274,23 +284,27 @@ function draw(t){const c=cx,d=window.devicePixelRatio||1;c.setTransform(1,0,0,1,
  if(!G.capStyle)for(let x=cp[0]+6;x<cp[1]-3;x+=7){c.beginPath();c.moveTo(x,cp[2]+4);c.lineTo(x,cp[3]-4);c.strokeStyle="rgba(0,0,0,.18)";c.stroke()}if(!capOn)c.restore();
  /* the picked bottle: stands beside the big bottle, hold it to tip it in */
  if(picked&&showPB()){c.setTransform(SC,0,0,SC,OX+offX*SC,OY+offY*SC);const Q=pbPose(),col=cup.c==="clear"?"#bfe6ff":cup.c,dye=cup.l==="dye";
-  if(pouring&&pk>.75){const nx=(G.neck[0]+G.neck[1])/2,ny=G.neck[2];c.strokeStyle=col;c.lineWidth=dye?3:7;c.lineCap="round";c.globalAlpha=.85;c.setLineDash(dye?[3,12]:[]);c.lineDashOffset=-t*80;c.beginPath();c.moveTo(Q.mx,Q.my);c.quadraticCurveTo(nx,Q.my,nx,Math.max(ny+6,205+Math.min(thrW,thrO,1e3)));c.stroke();c.setLineDash([]);c.globalAlpha=1}
+  if(pouring){const f=pbFlow(),nx=(G.neck[0]+G.neck[1])/2,ny=G.neck[2],y2=pourHit?Math.max(ny+6,205+Math.min(thrW,thrO,1e3)):H+40;c.strokeStyle=col;c.lineWidth=dye?3:2+6*f;c.lineCap="round";c.globalAlpha=.85;c.setLineDash(dye?[3,12]:[]);c.lineDashOffset=-t*80;c.beginPath();c.moveTo(Q.mx,Q.my);c.quadraticCurveTo(Q.mx,Q.my+25,pourHit?nx:Q.mx+6,y2);c.stroke();c.setLineDash([]);c.globalAlpha=1;if(!pourHit&&!dye){c.fillStyle=col;c.globalAlpha=.5;c.beginPath();c.ellipse(Q.mx+6,H+40,18+10*f,5,0,0,7);c.fill();c.globalAlpha=1}}
   c.save();c.translate(Q.x,Q.y);c.rotate(Q.a);const rr=(x,y,w,h,r)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)};
   const body=()=>{if(dye){rr(-15,-22,30,62,9)}else{c.beginPath();c.moveTo(-9,-55);c.lineTo(-9,-42);c.quadraticCurveTo(-24,-38,-24,-24);c.lineTo(-24,32);c.quadraticCurveTo(-24,40,-16,40);c.lineTo(16,40);c.quadraticCurveTo(24,40,24,32);c.lineTo(24,-24);c.quadraticCurveTo(24,-38,9,-42);c.lineTo(9,-55);c.closePath()}};
   if(dye){c.fillStyle="#fff";c.strokeStyle="#666";c.lineWidth=2.5;c.beginPath();c.moveTo(-7,-22);c.lineTo(0,-52);c.lineTo(7,-22);c.closePath();c.fill();c.stroke()}
   body();c.fillStyle="rgba(255,255,255,.92)";c.fill();c.save();body();c.clip();c.rotate(-Q.a);c.fillStyle=col;c.globalAlpha=.8;c.fillRect(-120,dye?-30:-6+10*Q.k,240,240);c.restore();
   c.save();body();c.clip();c.fillStyle="rgba(255,255,255,.45)";c.fillRect(-18,-40,6,78);c.restore();
   body();c.strokeStyle="#7d8b99";c.lineWidth=3;c.stroke();
+  /* tip knob: turn it to pour */
+  c.strokeStyle="#7d8b99";c.lineWidth=4;c.beginPath();c.moveTo(dye?15:24,-8);c.lineTo(KX-10,KY);c.stroke();c.beginPath();c.arc(KX,KY,14,0,7);c.fillStyle=pbGrab&&pbGrab.knob?"#ffb703":"#ffd23f";c.fill();c.strokeStyle="#1d1626";c.lineWidth=2;c.stroke();c.save();c.translate(KX,KY);c.rotate(-Q.a);c.fillStyle="#1d1626";c.font="900 15px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("↻",0,1);c.textBaseline="alphabetic";c.restore();
   if(!dye){c.fillStyle="#fff";rr(-17,-2,34,22,6);c.fill();c.strokeStyle="rgba(0,0,0,.2)";c.lineWidth=1.5;c.stroke();c.font="15px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillStyle="#1d1626";c.fillText((LIQ[cup.l]||{}).e||"",0,10);c.textBaseline="alphabetic"}
   c.restore();
-  if(!pouring){c.font="900 13px Nunito,sans-serif";c.textAlign="center";c.fillStyle="#1d1626";c.globalAlpha=.55+.45*Math.abs(Math.sin(t*2.4));c.fillText("Hold me",Q.x,Q.y+60);c.fillText("to pour",Q.x,Q.y+76);c.globalAlpha=1}
-  if(Q.k<.05){c.fillStyle="#1d1626";c.font="800 11px Nunito,sans-serif";c.textAlign="center";c.fillText(SNAME[cup.l]||"",Q.x,Q.y-64)}}}
+  if(!pouring){c.font="900 13px Nunito,sans-serif";c.textAlign="center";c.fillStyle="#1d1626";c.globalAlpha=.55+.45*Math.abs(Math.sin(t*2.4));c.fillText(pbGrab?"Turn ↻":"Drag me over,",Q.x,Q.y+60);c.fillText(pbGrab?"to tip":"turn ↻ to pour",Q.x,Q.y+76);c.globalAlpha=1}
+  if(Q.k<.05&&!pbGrab){c.fillStyle="#1d1626";c.font="800 11px Nunito,sans-serif";c.textAlign="center";c.fillText(SNAME[cup.l]||"",Q.x,Q.y-64)}}}
 const SNAME={water:"Water",gluewater:"Glue mix",oil:"Baby oil",glue:"Glue",syrup:"Syrup",gel:"Hair gel",dye:"Color"};
 function showPB(){const b=document.body.classList;return !b.contains("scr-pick")&&!b.contains("scr-play")&&!b.contains("view")}
 /* where the picked bottle is: resting beside the big one, or lifted and tipped over its neck */
-function pbPose(){const nx=(G.neck[0]+G.neck[1])/2,ny=G.neck[2],k=pk*pk*(3-2*pk),A=-2.0,rx=W+58,ry=H-92,mxT=nx+14,myT=ny-22,tx=mxT-55*Math.sin(A),ty=myT+55*Math.cos(A),
- x=rx+(tx-rx)*k,y=ry+(ty-ry)*k-Math.sin(Math.PI*k)*40,a=A*k;return{x,y,a,k,mx:x+55*Math.sin(a),my:y-55*Math.cos(a)}}
-function hitPB(e){if(!picked||!showPB())return false;const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,bx=((e.clientX-r.left)*d-OX-offX*SC)/SC,by=((e.clientY-r.top)*d-OY-offY*SC)/SC,Q=pbPose(),dx=bx-Q.x,dy=by-Q.y,ca=Math.cos(-Q.a),sa=Math.sin(-Q.a),lx=dx*ca-dy*sa,ly=dx*sa+dy*ca;return lx>-36&&lx<36&&ly>-66&&ly<82}
+function pbPose(){const a=PB.a;return{x:PB.x,y:PB.y,a,k:Math.min(1,Math.abs(a)/1.6),mx:PB.x+55*Math.sin(a),my:PB.y-55*Math.cos(a)}}
+function pbLocal(e){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX-offX*SC)/SC,y:((e.clientY-r.top)*d-OY-offY*SC)/SC}}
+/* "knob" = the ↻ on top (turn to tip), "body" = the cup (drag to move), or false */
+function hitPB(e){if(!picked||!showPB())return false;const p=pbLocal(e),Q=pbPose(),dx=p.x-Q.x,dy=p.y-Q.y,ca=Math.cos(-Q.a),sa=Math.sin(-Q.a),lx=dx*ca-dy*sa,ly=dx*sa+dy*ca;if(Math.hypot(lx-KX,ly-KY)<26)return "knob";return lx>-36&&lx<36&&ly>-66&&ly<82?"body":false}
+function pbMove(e){const p=pbLocal(e);if(pbGrab.knob){let a=Math.atan2(p.x-PB.x,-(p.y-PB.y))-KA;a=Math.atan2(Math.sin(a),Math.cos(a));PB.a=Math.max(-2.5,Math.min(2.5,a))}else{PB.x=Math.max(-70,Math.min(W+140,p.x-pbGrab.dx));PB.y=Math.max(-40,Math.min(H-40,p.y-pbGrab.dy))}}
 let last=performance.now();function loop(now){requestAnimationFrame(loop);try{const dt=Math.min(.033,(now-last)/1000);last=now;step(dt/2);step(dt/2);draw(now/1000);drawShelf(now/1000);}catch(err){console.warn(err)}}
 
 /* ---------- the cup shelf: hold a cup to pour it in ---------- */
@@ -313,14 +327,16 @@ function drawShelf(t){if(document.body.classList.contains("scr-pick"))return;con
 /* ---------- drag / fling the bottle ---------- */
 let drag=null;
 cv.addEventListener("pointerdown",e=>{const s=hitShelf(e);cv.setPointerCapture(e.pointerId);
- if(!s&&hitPB(e)){angT=Math.round(angT/(2*Math.PI))*2*Math.PI;pouring={};shelfPour=true;lastShake=performance.now();return}
+ const hz=!s&&hitPB(e);if(hz){const p=pbLocal(e);pbGrab=hz==="knob"?{knob:1}:{dx:p.x-PB.x,dy:p.y-PB.y};lastShake=performance.now();return}
  if(s){if(s.dot){const L=(s.l==="dye"?LCOL.filter(x=>x[0]!=="clear"):LCOL).map(x=>x[0]);CUPC[s.l]=L[(L.indexOf(CUPC[s.l])+1)%L.length];cup.l=s.l;cup.c=CUPC[s.l];picked=true;side();return}
-  if(picked&&cup.l===s.l){picked=false;pouring=null}else{cup.l=s.l;cup.c=CUPC[s.l];picked=true;pk=0}side();return}
+  if(picked&&cup.l===s.l){picked=false;pouring=null;pbRest()}else{cup.l=s.l;cup.c=CUPC[s.l];picked=true;pbRest()}side();return}
  drag={x:e.clientX,y:e.clientY,t:performance.now()}});
 let shelfPour=false;const endShelf=()=>{if(shelfPour){shelfPour=false;if(pouring){pouring=null;save();side()}}};
-cv.addEventListener("pointermove",e=>{if(!drag)return;const d=window.devicePixelRatio||1,dx=(e.clientX-drag.x)*d/SC,dy=(e.clientY-drag.y)*d/SC,now=performance.now(),dt=Math.max(8,now-drag.t)/1000;
+cv.addEventListener("pointermove",e=>{if(pbGrab){pbMove(e);return}if(!drag)return;const d=window.devicePixelRatio||1,dx=(e.clientX-drag.x)*d/SC,dy=(e.clientY-drag.y)*d/SC,now=performance.now(),dt=Math.max(8,now-drag.t)/1000;
  offX+=dx;offY+=dy;offX=Math.max(-90,Math.min(90,offX));offY=Math.max(-60,Math.min(60,offY));jolt(-dx/dt*.35,-dy/dt*.35);if(Math.abs(dx)+Math.abs(dy)>3)lastShake=now;drag={x:e.clientX,y:e.clientY,t:now}});
-cv.addEventListener("pointerup",()=>{drag=null;endShelf()});cv.addEventListener("pointercancel",()=>{drag=null;endShelf()});
+cv.addEventListener("pointerup",()=>{drag=null;pbGrab=null;endShelf()});cv.addEventListener("pointercancel",()=>{drag=null;pbGrab=null;endShelf()});
+/* mouse wheel over the cup tips it too */
+cv.addEventListener("wheel",e=>{if(!hitPB(e))return;e.preventDefault();PB.a=Math.max(-2.5,Math.min(2.5,PB.a-e.deltaY*.004))},{passive:false});
 $("#shake").onclick=shake;
 $("#flip").onclick=()=>{angT+=Math.PI;lastShake=performance.now()};
 $("#tilt").onclick=async()=>{if(useTilt){useTilt=false;tiltA=0;$("#tilt").textContent="📱 Tilt";return}
@@ -351,11 +367,11 @@ function side(){const items=C.items||{},V=vols();
  <h3>Cap color</h3>${sw(["#4d96ff","#e2453c","#ffd23f","#58c96b","#9b6fd1","#ff5e9b","#a4532c","#1d1626","#ffffff"],C.cap,"cap")}
  <div class="row" style="margin-top:12px"><button class="btn sm" data-pre="empty">🧼 Start over with an empty bottle</button></div>`
  :edTab==="liquid"?`<div class="meter"><i id="fillBar" style="width:${Math.round((V.w+V.o)*100)}%"></i></div><div class="row" style="justify-content:space-between"><b id="fillPct">${Math.round((V.w+V.o)*100)}% full</b><span class="note" style="margin:0">Holds about 2 cups</span></div>
- <p class="note"><b>1.</b> Pick a liquid. <b>2.</b> Hold its bottle (next to yours) to pour.</p>
+ <p class="note"><b>1.</b> Pick a liquid. <b>2.</b> Drag its bottle over yours. <b>3.</b> Turn its ↻ handle to tip it. Tip more to pour faster, tip back to stop.</p>
  <div class="tiles">${Object.entries(LIQ).map(([k,l])=>`<button data-cup="${k}" aria-pressed="${picked&&cup.l===k}"><span class="te">${l.e}</span>${l.n}</button>`).join("")}<button data-cup="dye" aria-pressed="${picked&&cup.l==="dye"}"><span class="te">🎨</span>Food coloring</button></div>
  ${picked?`<div class="pickd"><b>${cup.l==="dye"?"🎨 Food coloring":esc((LIQ[cup.l]||{}).e+" "+(LIQ[cup.l]||{}).n)}</b> <span class="note" style="margin:0">${esc(cupD)}</span>
  <div class="note" style="margin-top:6px">${cup.l==="dye"?"Color of the drops":"Color in the cup"}</div>${sw(cup.l==="dye"?LCOL.filter(x=>x[0]!=="clear"):LCOL,cup.c,"cupc")}
- <div class="row" style="margin-top:6px">${picked?`<span class="note" style="flex:1;margin:0">👉 Hold the ${esc((SNAME[cup.l]||"").toLowerCase())} bottle next to yours to pour.</span><button class="btn" id="pourQ">${cup.l==="dye"?"＋1 drop":"＋¼ cup"}</button><button class="btn sm" id="putAway">↩️ Put away</button>`:`<span class="note" style="margin:0">Pick a liquid above to bring out its bottle.</span>`}</div></div>`:""}
+ <div class="row" style="margin-top:6px">${picked?`<span class="note" style="flex:1;margin:0">👉 Drag the ${esc((SNAME[cup.l]||"").toLowerCase())} bottle over yours, then turn its ↻ handle to pour.</span><button class="btn" id="pourQ">${cup.l==="dye"?"＋1 drop":"＋¼ cup"}</button><button class="btn sm" id="putAway">↩️ Put away</button>`:`<span class="note" style="margin:0">Pick a liquid above to bring out its bottle.</span>`}</div></div>`:""}
  <h3>Mix and empty</h3>
  <div class="row" style="margin-top:8px"><button class="btn sm" id="stir">🥄 Stir</button><button class="btn sm" id="dumpL">💧 Pour out the liquid</button><button class="btn sm" id="dumpA">🗑️ Dump everything</button></div>
  <div class="note" style="margin-top:8px"><b>In the bottle:</b> ${inList.length?esc(inList.join(", ")):"nothing yet"}</div>
@@ -374,9 +390,9 @@ function wire(){const S=$("#side");
  S.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{edTab=b.dataset.tab;try{sessionStorage.setItem("vs:bottleTab",edTab)}catch(e){}side();S.scrollTop=0});
  S.querySelectorAll("[data-shape]").forEach(b=>b.onclick=()=>{C.shape=b.dataset.shape;changed(true)});
  S.querySelectorAll("[data-cap]").forEach(b=>b.onclick=()=>{C.cap=b.dataset.cap;changed(false)});
- S.querySelectorAll("[data-cup]").forEach(b=>b.onclick=()=>{if(picked&&cup.l===b.dataset.cup){picked=false;pouring=null}else{cup.l=b.dataset.cup;cup.c=CUPC[cup.l];picked=true;pk=0}side()});
+ S.querySelectorAll("[data-cup]").forEach(b=>b.onclick=()=>{if(picked&&cup.l===b.dataset.cup){picked=false;pouring=null;pbRest()}else{cup.l=b.dataset.cup;cup.c=CUPC[cup.l];picked=true;pbRest()}side()});
  S.querySelectorAll("[data-cupc]").forEach(b=>b.onclick=()=>{cup.c=b.dataset.cupc;CUPC[cup.l]=cup.c;picked=true;side()});
- const pa=S.querySelector("#putAway");if(pa)pa.onclick=()=>{picked=false;pouring=null;side()};
+ const pa=S.querySelector("#putAway");if(pa)pa.onclick=()=>{picked=false;pouring=null;pbRest();side()};
  const pq=S.querySelector("#pourQ");if(pq)pq.onclick=()=>{angT=Math.round(angT/(2*Math.PI))*2*Math.PI;capOffUntil=performance.now()+1200;if(cup.l==="dye")C.pours.push({l:"dye",c:cup.c,a:0,w:.05,m:0,born:performance.now()});else{const add=Math.min(capacityLeft(),.125);if(add>0)C.pours.push({l:cup.l,c:cup.c,a:add,m:0})}save();side()};
  if(S.querySelector("#stir"))S.querySelector("#stir").onclick=()=>{for(const p of C.pours)p.m=Math.min(1,(p.m||0)+.5);for(const q of P){q.vx+=(Math.random()-.5)*300;q.vy+=(Math.random()-.5)*300}lastShake=performance.now();save()};
  if(S.querySelector("#dumpL"))S.querySelector("#dumpL").onclick=()=>{dumping=1.6;dumpAll=false};
