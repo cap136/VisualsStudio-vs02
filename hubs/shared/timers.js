@@ -58,6 +58,13 @@ const STYLES={
  candle:{n:"Candle",e:"🕯️",fam:"Fun to watch",d:"The candle melts down as time goes by."},
  flower:{n:"Growing flower",e:"🌷",fam:"Fun to watch",d:"A flower grows taller and blooms when time is up."},
  sunset:{n:"Sunset",e:"🌅",fam:"Fun to watch",d:"The sun sinks and the sky gets darker as time goes by."},
+ mow:{n:"Mowing the lawn",e:"🌱",fam:"Farm and work",d:"A mower cuts the lawn row by row. The lawn is all cut when time is up."},
+ power:{n:"Power to the light",e:"💡",fam:"Farm and work",d:"Electricity travels down the wire from the outlet. The light bulb turns on when time is up."},
+ charge:{n:"Charging",e:"🔌",fam:"Farm and work",d:"A plugged-in phone charges up to 100% as time goes by."},
+ bucket:{n:"Fill the bucket",e:"🪣",fam:"Farm and work",d:"The pump fills a water bucket. It's full when time is up."},
+ hay:{n:"Stack the hay",e:"🌾",fam:"Farm and work",d:"Hay bales drop in and stack up one at a time."},
+ crops:{n:"Grow the corn",e:"🌽",fam:"Farm and work",d:"A row of corn grows taller and is ready to pick when time is up."},
+ washer:{n:"Washing machine",e:"🫧",fam:"Farm and work",d:"Clothes spin in the washer while the ring around the door fills up."},
  pizza:{n:"Pizza slices",e:"🍕",fam:"Count-down pictures",d:"A slice gets eaten as each part of the time passes."},
  dots:{n:"Disappearing dots",e:"🔵",fam:"Count-down pictures",d:"Now part of Token board (Disappear).",hidden:true},
  reveal:{n:"Picture reveal",e:"🧩",fam:"Count-down pictures",d:"Squares come off a picture as time passes. The whole picture shows when time is up."}
@@ -94,7 +101,7 @@ const USES={
  digital:["color"],words:[],bar:["dir","color"],timeline:["count","pics","names","fade"],jar:["dir","color"],battery:["cells","color"],
  firstthen:["color","ftTimer"],tokens:["tokens","token","perStep","tokMode","tokDir","tokKind"],steps:["count","pics","names"],
  hourglass:["color"],traffic:[],race:["racer","goal","color"],candle:["color"],flower:["color"],sunset:[],
- pizza:["slices"],dots:["dots","dot"],reveal:["revealPic","tiles"]
+ pizza:["slices"],mow:["color"],power:["color"],charge:["color"],bucket:["color"],hay:[],crops:[],washer:["color"],dots:["dots","dot"],reveal:["revealPic","tiles"]
 };
 
 /* ---------- starter presets (what a fresh copy of the template starts with) ---------- */
@@ -169,6 +176,13 @@ const BANK=[
  B("Fun","Music break","🎵","manual",{min:3,label:"Music break",pic:"🎵",style:"tokens",opts:{tokens:12,token:"🎵",tokDir:"remove",tokEmpty:"outline"}}),
  B("Fun","Lunch and chat","🥪","manual",{min:30,label:"Lunch",pic:"🥪",style:"sunset"}),
  B("Fun","Mystery farm animal","🎁","manual",{min:5,label:"Mystery picture",pic:"🎁",style:"reveal",opts:{revealPic:"🐖",tiles:16}}),
+ B("Farm and work looks","Mow the lawn","🌱","manual",{min:20,label:"Mow the lawn",pic:"🌱",style:"mow",opts:{color:"#e2453c"}}),
+ B("Farm and work looks","Power up","💡","manual",{min:5,label:"Work time",pic:"🧑‍🌾",style:"power",opts:{color:"#ffcf3f"}}),
+ B("Farm and work looks","Charge up","🔌","manual",{min:10,label:"Break",pic:"☕",style:"charge",opts:{color:"#2bb673"}}),
+ B("Farm and work looks","Fill the water bucket","🪣","manual",{min:5,label:"Water the animals",pic:"💧",style:"bucket",opts:{color:"#3b9ae0"}}),
+ B("Farm and work looks","Stack the hay","🌾","manual",{min:15,label:"Barn chores",pic:"🌾",style:"hay"}),
+ B("Farm and work looks","Grow the corn","🌽","manual",{min:20,label:"Garden work",pic:"🌱",style:"crops"}),
+ B("Farm and work looks","Laundry time","🫧","manual",{min:30,label:"Washing clothes",pic:"🧺",style:"washer",opts:{color:"#5b8def"}}),
  B("Fun","Big countdown","🔢","manual",{min:1,label:"Countdown",pic:"🔢",style:"digital",opts:{color:"#1d1626"}})
 ];
 /* makes a timer from a bank item */
@@ -301,6 +315,65 @@ const DRAW={
    <circle cx="100" cy="${sy.toFixed(1)}" r="30" fill="${g<.6?"#ffcf3f":"#ff7a3d"}"/>
    ${g>.7?[[30,30],[160,40],[120,22],[60,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff" opacity="${((g-.7)/.3).toFixed(2)}"/>`).join(""):""}
    <path d="M0 150 Q50 136 100 150 T200 148 V200 H0Z" fill="#2b8a4f"/><path d="M0 170 Q60 156 120 172 T200 166 V200 H0Z" fill="#1f6e3d"/></g>`,4)},
+ /* ---------- farm, work and life-skills looks ---------- */
+ mow(M,O){const g=1-frac(M),L=4,X0=14,W=172,Y0=58,LH=31,pos=Math.min(L,g*L),k=Math.min(L-1,Math.floor(pos)),t=pos>=L?1:pos-k,run=M.cur&&M.run&&g<1,now=Date.now();
+  let lanes="",tufts="";
+  for(let i=0;i<L;i++){const y=Y0+i*LH,rtl=i%2===1;
+   const cut=i<k||pos>=L?W:i===k?t*W:0;const cx=rtl?X0+W-cut:X0;
+   lanes+=`<rect x="${X0}" y="${y}" width="${W}" height="${LH}" fill="#3f8f4a"/>`;
+   if(cut>0)lanes+=`<rect x="${cx.toFixed(1)}" y="${y}" width="${cut.toFixed(1)}" height="${LH}" fill="${i%2?"#9bd87a":"#8acb68"}"/>`;
+   for(let x=X0+5;x<X0+W-2;x+=9){const mown=rtl?x>X0+W-cut:x<X0+cut;if(!mown)tufts+=`<path d="M${x} ${y+LH-3} l2 -12 l2 12 M${x+3} ${y+LH-3} l3 -9" stroke="#2b6e36" stroke-width="1.6" fill="none"/>`}}
+  const lane=pos>=L?L-1:k,rtl=lane%2===1,mx=pos>=L?(rtl?X0:X0+W):(rtl?X0+W-t*W:X0+t*W),my=Y0+lane*LH+LH/2,dir=rtl?-1:1;
+  const mxs=Math.max(X0+18,Math.min(X0+W-18,mx));const bounce=run?(Math.floor(now/250)%2?1:-1):0;
+  const clip=run?[0,1,2].map(j=>{const s=(now/120+j*5)%14;return `<circle cx="${(mxs-dir*(20+s)).toFixed(1)}" cy="${(my-6-((s*7)%9)).toFixed(1)}" r="1.8" fill="#6fbf4d"/>`}).join(""):"";
+  const mower=`<g transform="translate(${mxs.toFixed(1)} ${(my+bounce*.6).toFixed(1)}) scale(${dir*1.35} 1.35)"><path d="M-26 -22 L-12 -6" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M-30 -24 h8" stroke="#333" stroke-width="4" stroke-linecap="round"/><rect x="-14" y="-10" width="28" height="14" rx="5" fill="${O.color}"/><rect x="-8" y="-15" width="12" height="7" rx="2" fill="#444"/><circle cx="-9" cy="6" r="5" fill="#222"/><circle cx="10" cy="6" r="5" fill="#222"/><circle cx="-9" cy="6" r="2" fill="#bbb"/><circle cx="10" cy="6" r="2" fill="#bbb"/></g>`;
+  return svgBox(`<rect x="0" y="0" width="200" height="200" rx="22" fill="#cdeefe"/><circle cx="168" cy="26" r="14" fill="#ffcf3f"/><path d="M0 54 h200" stroke="#a4532c" stroke-width="3"/>${[12,40,68,96,124,152,180].map(x=>`<rect x="${x}" y="36" width="6" height="20" fill="#fff" stroke="#c9b79c"/>`).join("")}<path d="M0 42 h200" stroke="#fff" stroke-width="3"/>
+   <rect x="${X0-2}" y="${Y0-2}" width="${W+4}" height="${L*LH+4}" rx="6" fill="#2b6e36"/>${lanes}${tufts}${clip}${mower}`,2)},
+ power(M,O){const g=1-frac(M),done=M.after||g>=.999,pts=[[30,150],[30,110],[80,110],[80,160],[130,160],[130,120],[100,120],[100,84]];
+  const seg=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);tot+=d}
+  let rem=g*tot,sx=pts[0][0],sy=pts[0][1];for(let i=0;i<seg.length;i++){if(rem<=seg[i]){const f=seg[i]?rem/seg[i]:0;sx=pts[i][0]+(pts[i+1][0]-pts[i][0])*f;sy=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;break}rem-=seg[i];sx=pts[i+1][0];sy=pts[i+1][1]}
+  const P=pts.map(p=>p.join(" ")).join(" L"),lit=done?1:g*.35,fl=M.cur&&M.run?(Date.now()/150|0)%2:0;
+  return svgBox(`<rect x="0" y="0" width="200" height="200" rx="22" fill="${done?"#3a3256":"#2a2440"}"/>
+   ${done?`<circle cx="100" cy="52" r="58" fill="#ffe680" opacity=".25"/>${[0,1,2,3,4,5,6,7].map(k=>{const a=k/8*Math.PI*2;return `<path d="M${(100+Math.cos(a)*40).toFixed(1)} ${(52+Math.sin(a)*40).toFixed(1)} L${(100+Math.cos(a)*54).toFixed(1)} ${(52+Math.sin(a)*54).toFixed(1)}" stroke="#ffe680" stroke-width="4" stroke-linecap="round"/>`}).join("")}`:""}
+   <rect x="14" y="146" width="32" height="42" rx="6" fill="#f4f1ea"/><rect x="22" y="156" width="4" height="10" rx="1" fill="#555"/><rect x="34" y="156" width="4" height="10" rx="1" fill="#555"/><circle cx="30" cy="176" r="3" fill="#555"/>
+   <path d="M${P}" fill="none" stroke="#5b5470" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M${P}" fill="none" stroke="${O.color}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="${(g*100).toFixed(2)} 200"/>
+   ${!done&&g>0?`<path d="M${sx-9} ${sy-9} l6 7 l-4 2 l8 9 l-3 -8 l4 -2z" fill="#fff8b0" transform="rotate(${fl?15:-10} ${sx} ${sy})"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${fl?7:5}" fill="#fff8b0" opacity=".9"/>`:""}
+   <rect x="90" y="78" width="20" height="10" rx="2" fill="#9a9a9a"/><rect x="88" y="70" width="24" height="10" rx="3" fill="#b5b5b5"/>
+   <path d="M100 18 a26 26 0 0 1 16 46 v6 h-32 v-6 a26 26 0 0 1 16 -46z" fill="#ffe680" fill-opacity="${lit.toFixed(2)}" stroke="#ddd" stroke-width="3"/><path d="M93 62 v-16 l7 6 l7 -6 v16" fill="none" stroke="${done?"#e6a700":"#aaa"}" stroke-width="2"/>`,2)},
+ charge(M,O){const g=1-frac(M),done=M.after||g>=.999,pct=Math.round(g*100),H=118,h=H*g,fl=M.cur&&M.run?(Date.now()/400|0)%2:1;
+  return svgBox(`<rect x="58" y="10" width="84" height="160" rx="16" fill="#1d1626"/><rect x="66" y="24" width="68" height="132" rx="6" fill="#f4f4f8"/><rect x="88" y="15" width="24" height="4" rx="2" fill="#555"/>
+   <rect x="80" y="36" width="40" height="${H}" rx="6" fill="none" stroke="#999" stroke-width="3"/><rect x="92" y="31" width="16" height="6" rx="2" fill="#999"/>
+   <rect x="83" y="${(36+3+(H-6)*(1-g)).toFixed(1)}" width="34" height="${((H-6)*g).toFixed(1)}" rx="4" fill="${g<.2?"#e2453c":g<.5?"#f2b33d":O.color}"/>
+   ${done?`<path d="M88 96 l9 10 l17 -22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="M104 64 l-14 30 h10 l-6 24 l16 -32 h-10 l6 -22z" fill="#fff" stroke="#1d1626" stroke-width="2" opacity="${fl?1:.55}"/>`}
+   <text x="100" y="166" text-anchor="middle" font-size="9" font-family="sans-serif" fill="#1d1626" font-weight="700">${done?"Full!":pct+"%"}</text>
+   <path d="M100 170 V182 q0 14 -30 14 H10" fill="none" stroke="#333" stroke-width="5"/><rect x="94" y="170" width="12" height="10" rx="2" fill="#555"/>`,2)},
+ bucket(M,O){const g=1-frac(M),done=M.after||g>=.999,run=M.cur&&M.run&&!done,lv=g,top=86,bot=180,lvY=bot-(bot-top-8)*lv,off=(Date.now()/60)%16;
+  return svgBox(`<rect x="20" y="20" width="16" height="170" rx="4" fill="#8a6d4b"/><path d="M36 34 h54 a10 10 0 0 1 10 10 v12" fill="none" stroke="#7d8b99" stroke-width="12" stroke-linecap="round"/><rect x="62" y="20" width="8" height="10" rx="2" fill="#e2453c"/><rect x="52" y="16" width="28" height="6" rx="3" fill="#e2453c"/>
+   ${run?`<line x1="100" y1="64" x2="100" y2="${lvY.toFixed(1)}" stroke="#5cc4f0" stroke-width="8" stroke-dasharray="10 6" stroke-dashoffset="${(-off).toFixed(1)}" stroke-linecap="round"/><circle cx="88" cy="${(lvY-4).toFixed(1)}" r="3" fill="#5cc4f0"/><circle cx="113" cy="${(lvY-6).toFixed(1)}" r="2.5" fill="#5cc4f0"/>`:""}
+   <defs><clipPath id="bkC"><path d="M58 ${top} L68 ${bot} H132 L142 ${top}Z"/></clipPath></defs>
+   <g clip-path="url(#bkC)"><rect x="50" y="${lvY.toFixed(1)}" width="100" height="${(bot-lvY+2).toFixed(1)}" fill="${O.color}"/><path d="M50 ${lvY.toFixed(1)} q12 -4 25 0 t25 0 t25 0 t25 0" fill="#fff" opacity=".35"/></g>
+   <path d="M58 ${top} L68 ${bot} H132 L142 ${top}" fill="none" stroke="#5a6675" stroke-width="6" stroke-linejoin="round"/><path d="M58 ${top} q42 -50 84 0" fill="none" stroke="#5a6675" stroke-width="3"/>
+   <path d="M62 120 h76 M65 150 h70" stroke="#5a6675" stroke-width="2" opacity=".5"/>${done?`<text x="100" y="140" text-anchor="middle" font-size="22" font-family="sans-serif" fill="#fff" font-weight="700">Full!</text>`:""}`,2)},
+ hay(M,O){const g=1-frac(M),n=6,pos=[[30,150],[86,150],[142,150],[58,112],[114,112],[86,74]],f=g*n,have=Math.floor(f+1e-9),part=f-have;
+  const bale=(x,y,o)=>`<g transform="translate(${x} ${y.toFixed(1)})" opacity="${o}"><rect width="56" height="38" rx="6" fill="#e9c46a" stroke="#c99a2e" stroke-width="3"/><path d="M4 12 h48 M4 26 h48" stroke="#c99a2e" stroke-width="1.5" opacity=".7"/><path d="M14 0 v38 M42 0 v38" stroke="#8a5a1e" stroke-width="3"/>${[6,20,34,48].map(x=>`<path d="M${x} 6 l3 4 M${x+4} 30 l-2 4" stroke="#c99a2e" stroke-width="1.5"/>`).join("")}</g>`;
+  let s="";for(let i=0;i<Math.min(n,have);i++)s+=bale(pos[i][0],pos[i][1],1);
+  if(have<n&&M.cur){const [x,y]=pos[have];s+=bale(x,6+(y-6)*part,.35+.65*part)}
+  return svgBox(`<rect x="0" y="0" width="200" height="200" rx="22" fill="#cdeefe"/><rect x="0" y="188" width="200" height="12" fill="#7cc576"/><rect x="0" y="186" width="200" height="4" fill="#5c9f55"/>${have<n?pos.slice(have).map(([x,y])=>`<rect x="${x}" y="${y}" width="56" height="38" rx="6" fill="none" stroke="#9aa" stroke-width="2" stroke-dasharray="5 4"/>`).join(""):""}${s}`,2)},
+ crops(M,O){const g=1-frac(M),done=M.after||g>=.999,xs=[30,65,100,135,170];
+  const plant=(x,i)=>{const gi=Math.max(0,Math.min(1,g*1.15-i*.03)),h=8+112*gi,top=168-h;
+   const lv=[.35,.6,.82].filter(p=>gi>p-.15).map((p,j)=>{const y=168-h*p,s=j%2?1:-1;return `<path d="M${x} ${y.toFixed(1)} q${s*20} -4 ${s*26} -20 q${-s*16} 4 ${-s*26} 14z" fill="#3f9a4f"/>`}).join("");
+   const cob=done?`<g transform="translate(${x+6} ${(168-h*.55).toFixed(1)}) rotate(20)"><ellipse rx="7" ry="16" fill="#ffcf3f" stroke="#d9a400" stroke-width="1.5"/><path d="M-6 6 q-6 -12 0 -22 M6 6 q6 -12 0 -22" stroke="#6fbf4d" stroke-width="3" fill="none"/></g>`:"";
+   const tassel=gi>.85?`<path d="M${x} ${top.toFixed(1)} l-6 -10 M${x} ${top.toFixed(1)} l0 -12 M${x} ${top.toFixed(1)} l6 -10" stroke="#d9a400" stroke-width="2"/>`:"";
+   return `<path d="M${x} 168 V${top.toFixed(1)}" stroke="#2f7d3f" stroke-width="5" stroke-linecap="round"/>${lv}${tassel}${cob}`};
+  return svgBox(`<rect x="0" y="0" width="200" height="200" rx="22" fill="#cdeefe"/><circle cx="30" cy="28" r="14" fill="#ffcf3f"/><path d="M0 168 h200 v20 a12 12 0 0 1 -12 12 h-176 a12 12 0 0 1 -12 -12z" fill="#8a5a3c"/>${xs.map(x=>`<ellipse cx="${x}" cy="170" rx="13" ry="4" fill="#6e452c"/>`).join("")}${xs.map(plant).join("")}`,2)},
+ washer(M,O){const g=1-frac(M),done=M.after||g>=.999,run=M.cur&&M.run&&!done,ang=run?(Date.now()/4)%360:0,r=42,C=2*Math.PI*(r+9);
+  const clothes=[["#e2453c",0],["#5b8def",120],["#f2b33d",240]].map(([c,a])=>{const t=(a+ang)*Math.PI/180;return `<circle cx="${(100+Math.cos(t)*18).toFixed(1)}" cy="${(112+Math.sin(t)*18).toFixed(1)}" r="13" fill="${c}"/>`}).join("");
+  const bub=run?[0,1,2,3].map(j=>{const s=((Date.now()/40+j*25)%100)/100;return `<circle cx="${80+j*13}" cy="${(140-s*55).toFixed(1)}" r="${3+j%2*2}" fill="#fff" opacity="${(1-s).toFixed(2)}"/>`}).join(""):"";
+  return svgBox(`<rect x="28" y="10" width="144" height="182" rx="14" fill="#f4f4f8" stroke="#c7c7d1" stroke-width="3"/><rect x="28" y="10" width="144" height="34" rx="14" fill="#e3e3ea"/><rect x="40" y="20" width="44" height="12" rx="4" fill="#1d1626"/><circle cx="148" cy="27" r="9" fill="#c7c7d1"/><circle cx="126" cy="27" r="5" fill="${run?"#2bb673":done?O.color:"#999"}"/>
+   <circle cx="100" cy="112" r="${r+9}" fill="none" stroke="#e3e3ea" stroke-width="8"/><circle cx="100" cy="112" r="${r+9}" fill="none" stroke="${O.color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C*g).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 112)"/>
+   <circle cx="100" cy="112" r="${r}" fill="#9fd8ff" stroke="#7d8b99" stroke-width="5"/><defs><clipPath id="wsC"><circle cx="100" cy="112" r="${r-3}"/></clipPath></defs><g clip-path="url(#wsC)">${clothes}<rect x="50" y="${done?160:130}" width="100" height="40" fill="#5cc4f0" opacity=".55"/>${bub}</g>
+   ${done?`<path d="M82 112 l12 12 l24 -26" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`:""}<path d="M74 92 a32 32 0 0 1 20 -12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`,2)},
  pizza(M,O){const n=Math.max(2,Math.min(16,+O.slices||8)),left=M.after?0:M.cur?Math.ceil(frac(M)*n-1e-9):n,R=86;
   let sl="";for(let k=0;k<n;k++){const a0=k/n*Math.PI*2,a1=(k+1)/n*Math.PI*2;if(k<left){sl+=`<path d="${arcPath(100,100,R,a0,a1)}" fill="#f2b33d" stroke="#c97b20" stroke-width="2"/>`;
     const[px,py]=polar(100,100,R*.6,(a0+a1)/2);sl+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${Math.max(4,30/n+3).toFixed(1)}" fill="#c0392b"/>`}
