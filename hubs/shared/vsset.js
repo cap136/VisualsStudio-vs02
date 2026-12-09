@@ -11,8 +11,8 @@
   var BUILTIN = [
     { id: "vis", name: "My visuals", emoji: "🎨", builtin: true },
     { id: "cb", name: "Choice Boards", emoji: "🃏", builtin: true },
-    { id: "sb", name: "Visual Sensory Break", emoji: "🌈", builtin: true, url: "../sensory/?embed=1&v=farm12", open: "inside", desc: "Sensory bottle, slime, tray, bin and breathing (bubbles, candles and more with the microphone). Each one has Pick (ready-made, saved or a surprise), Build and Play." },
-    { id: "aac", name: "Talk (AAC)", emoji: "💬", builtin: true, url: "../aac/?embed=1&v=farm12", open: "inside", desc: "Talk with a core-word board. Words stay in the same spots, levels add more, and folders hold more words. Build and print your own boards." },
+    { id: "sb", name: "Visual Sensory Break", emoji: "🌈", builtin: true, url: "../sensory/?embed=1&v=farm13", open: "inside", desc: "Sensory bottle, slime, tray, bin and breathing (bubbles, candles and more with the microphone). Each one has Pick (ready-made, saved or a surprise), Build and Play." },
+    { id: "aac", name: "Talk (AAC)", emoji: "💬", builtin: true, url: "../aac/?embed=1&v=farm13", open: "inside", desc: "Talk with a core-word board. Words stay in the same spots, levels add more, and folders hold more words. Build and print your own boards." },
     { id: "pdf", name: "PDF Tools", emoji: "📄", builtin: true, url: "../pdf/", open: "here" }
   ];
   var TERMS = {
@@ -26,7 +26,7 @@
   function defaults() {
     var d = window.VS_DEFAULTS || {};
     return { title: d.title || "Visuals Studio", tagline: d.tagline || "", pack: d.pack || "classroom", start: d.start || "vis", how: d.how !== false,
-      hideFam: d.hideFam || [], hideBank: d.hideBank || [], pages: d.pages || [], pin: d.pin || "" };
+      hideFam: d.hideFam || [], hideBank: d.hideBank || [], pages: d.pages || [], pin: d.pin || "", holiday: d.holiday || "auto" };
   }
   function get() {
     var s = Object.assign(defaults(), read());
@@ -48,7 +48,7 @@
   }
   function save(s) {
     var keep = {};
-    ["title", "tagline", "pack", "start", "how", "hideFam", "hideBank", "pin"].forEach(function (k) { if (s[k] !== undefined) keep[k] = s[k]; });
+    ["title", "tagline", "pack", "start", "how", "hideFam", "hideBank", "pin", "holiday"].forEach(function (k) { if (s[k] !== undefined) keep[k] = s[k]; });
     keep.pages = (s.pages || []).map(function (p) {
       var o = { id: p.id, show: !!p.show };
       if (!p.builtin) { o.name = p.name; o.emoji = p.emoji; o.url = p.url; o.open = p.open; }
@@ -60,5 +60,7 @@
   }
   function reset() { try { localStorage.removeItem(KEY); } catch (e) {} }
   function pack() { return get().pack; }
-  window.VS = { get: get, save: save, reset: reset, pack: pack, terms: function () { return TERMS[pack()] || TERMS.classroom; }, PACKS: PACKS, BUILTIN: BUILTIN, KEY: KEY };
+  /* 🎄 holiday extras: "auto" turns them on in December */
+  function holiday() { var h = get().holiday || "auto"; return h === "on" || (h === "auto" && new Date().getMonth() === 11); }
+  window.VS = { holiday: holiday, get: get, save: save, reset: reset, pack: pack, terms: function () { return TERMS[pack()] || TERMS.classroom; }, PACKS: PACKS, BUILTIN: BUILTIN, KEY: KEY };
 })();

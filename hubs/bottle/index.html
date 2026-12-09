@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../../scope.js?v=farm12"></script>
+<script src="../../scope.js?v=farm13"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sensory Bottle · Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -74,6 +74,8 @@ input[type=text]{font:inherit;border:2px solid var(--line);border-radius:10px;pa
  </section>
  <aside class="side" id="side"></aside>
 </div>
+<script src="../../config.js?v=farm13"></script>
+<script src="../shared/vsset.js?v=farm13"></script>
 <script src="../shared/sensory.js"></script>
 <script>
 "use strict";
@@ -103,7 +105,7 @@ const ADD={
  oil:{n:"Oil blobs",e:"🟠",dens:-.45,r:[12,18],c:5,max:16,col:"#f4823c",step:1,kind:"oil",hit:1},
  toys:{n:"Little toys",e:"🦆",dens:.35,r:[12,14],c:2,max:8,col:"#ffffff",step:1,kind:"emoji",hit:1,emoji:"🦆"},
  bubble:{n:"Air bubble",e:"🫧",dens:-3,r:[10,14],c:1,max:3,col:"#ffffff",step:1,kind:"air",hit:1}};
-const TOYS=["🦆","🐟","🐠","🐢","🦖","🐞","🐝","🐸","⭐","🌸","🍓","🚜","🐔","🐷","🐮","🦋","❤️","🎈"];
+const TOYS=["🎅","⛄","🦌","🎁","🎄","🦆","🐟","🐠","🐢","🦖","🐞","🐝","🐸","⭐","🌸","🍓","🚜","🐔","🐷","🐮","🦋","❤️","🎈"];
 const LCOL=[["clear","Clear"],["#5cc4f0","Blue"],["#2bb3a3","Teal"],["#58c96b","Green"],["#ffe14d","Yellow"],["#ff9f43","Orange"],["#ff5e7e","Pink"],["#e2453c","Red"],["#9b6fd1","Purple"],["#1b1442","Night"]];
 const ICOL=["rainbow","#ffd23f","#c0c0c0","#ffffff","#ff5e7e","#e2453c","#ff9f43","#58c96b","#2bb3a3","#4d96ff","#9b6fd1","#1d1626"];
 const SHAPES={tall:["Tall bottle","🍾"],round:["Round","🔮"],jar:["Jar","🫙"],soda:["Soda bottle","🥤"],mason:["Mason jar","🫙"],heart:["Heart","💗"],star:["Star","⭐"],honey:["Honey jar","🍯"],tube:["Test tube","🧪"],potion:["Potion","⚗️"],globe:["Globe","🔮"]};
@@ -114,6 +116,7 @@ const PRESETS={
  pond:{desc:"Ducks floating in gel",name:"Farm pond",shape:"tall",liq:"gel",lc:"#58c96b",tint:.4,cap:"#a4532c",items:{toys:{n:3,col:"#fff",emoji:"🦆"},glitter:{n:120,col:"#58c96b"},foam:{n:10,col:"#ffffff"},bubble:{n:2}}},
  lava:{desc:"Oil blobs that rise",name:"Lava lamp",shape:"soda",liq:"water",lc:"#ffe14d",tint:.35,cap:"#e2453c",items:{oil:{n:7,col:"#e2453c"},glitter:{n:60,col:"#ff9f43"}}},
  calm:{desc:"Very slow golden sparkle",name:"Slow sparkle",shape:"tall",liq:"syrup",lc:"#9b6fd1",tint:.3,cap:"#9b6fd1",items:{glitter:{n:400,col:"#ffd23f"},hearts:{n:10,col:"#ff5e7e"}}}};
+if(window.VS&&VS.holiday&&VS.holiday())Object.assign(PRESETS,{snowglobe:{name:"Snow globe",desc:"A snowy village in a globe",shape:"globe",pours:[{l:"glue",c:"#4d96ff",a:.9,m:1}],tint:.35,cap:"#a4532c",items:{glitter:{n:260,col:"#ffffff"},toys:{n:2,col:"#fff",emoji:"⛄"},stars:{n:6,col:"#ffd23f"}}},candycane:{name:"Candy cane swirl",desc:"Red and white sparkle",shape:"tall",pours:[{l:"glue",c:"#e2453c",a:.85,m:1}],tint:.45,cap:"#ffffff",items:{glitter:{n:300,col:"#ffffff"},sequins:{n:20,col:"#e2453c"},stars:{n:8,col:"#ffffff"}}},reindeer:{name:"Reindeer night",desc:"Night sky with reindeer",shape:"round",pours:[{l:"glue",c:"#1b1442",a:.9,m:1}],tint:.75,cap:"#58c96b",items:{glitter:{n:300,col:"#ffd23f"},toys:{n:3,col:"#fff",emoji:"🦌"},stars:{n:10,col:"#ffd23f"}}}});
 let C=JSON.parse(JSON.stringify(PRESETS.ocean));C.name="My bottle";
 try{const h=location.hash.match(/c=([^&]+)/);if(h)C=Object.assign(C,JSON.parse(decodeURIComponent(escape(atob(h[1].replace(/-/g,"+").replace(/_/g,"/"))))))}catch(e){}
 try{if(!location.hash&&localStorage.getItem("vs:bottleNow"))C=Object.assign(C,JSON.parse(localStorage.getItem("vs:bottleNow")))}catch(e){}
@@ -270,7 +273,7 @@ function draw(t){const c=cx,d=window.devicePixelRatio||1;c.setTransform(1,0,0,1,
   c.save();c.translate(lx+22,ly-24);c.rotate(-.9);if(cup.l==="dye"){c.fillStyle="#fff";c.strokeStyle="#555";c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(-8,-30,16,34,5):c.rect(-8,-30,16,34);c.fill();c.stroke();c.fillStyle=col;c.fillRect(-6,-10,12,12);c.beginPath();c.moveTo(-5,4);c.lineTo(5,4);c.lineTo(0,14);c.fill()}
   else{c.fillStyle="rgba(255,255,255,.9)";c.strokeStyle="#7d8b99";c.lineWidth=3;c.beginPath();c.moveTo(-22,-30);c.lineTo(22,-30);c.lineTo(18,26);c.lineTo(-18,26);c.closePath();c.fill();c.stroke();c.fillStyle=col;c.globalAlpha=.75;c.fillRect(-19,-4,37,28);c.globalAlpha=1;c.beginPath();c.arc(26,-2,10,-1.4,1.4);c.stroke();c.font="16px sans-serif";c.textAlign="center";c.fillText((LIQ[cup.l]||{}).e||"",0,-10)}
   c.restore()}}
-let last=performance.now();function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;step(dt/2);step(dt/2);draw(now/1000);drawShelf(now/1000);requestAnimationFrame(loop)}
+let last=performance.now();function loop(now){requestAnimationFrame(loop);try{const dt=Math.min(.033,(now-last)/1000);last=now;step(dt/2);step(dt/2);draw(now/1000);drawShelf(now/1000);}catch(err){console.warn(err)}}
 
 /* ---------- the cup shelf: hold a cup to pour it in ---------- */
 const CUPC={water:"clear",gluewater:"clear",oil:"#ffe14d",glue:"clear",syrup:"#ff9f43",gel:"#58c96b",dye:"#4d96ff"};

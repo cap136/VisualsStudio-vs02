@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" data-share="1">
 <head>
-<meta charset="utf-8"><script src="../../scope.js?v=farm12"></script>
-<script src="../../swap.js?v=farm12"></script>
+<meta charset="utf-8"><script src="../../scope.js?v=farm13"></script>
+<script src="../../swap.js?v=farm13"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-<script src="../../config.js?v=farm12"></script>
-<script src="../shared/vsset.js?v=farm12"></script>
-<script src="../../pics.js?v=farm12"></script>
-<script src="../shared/daywheel.js?v=farm12"></script>
-<script src="../shared/timers.js?v=farm12"></script>
+<script src="../../config.js?v=farm13"></script>
+<script src="../shared/vsset.js?v=farm13"></script>
+<script src="../../pics.js?v=farm13"></script>
+<script src="../shared/daywheel.js?v=farm13"></script>
+<script src="../shared/timers.js?v=farm13"></script>
 <style>
 /* Visuals Studio (was Timer Studio): build visual timers and routines once, use them everywhere.
    ?run=ID opens one timer full screen (add &lock=1 to hide the Studio link). */
@@ -585,7 +585,7 @@ const CBANK_C={"Activities":"✏️ Work|📖 Read|🧮 Math|✍️ Write|🎨 A
  "Feelings":"😀 Happy|😢 Sad|😠 Mad|😨 Scared|😴 Tired|🤒 Sick|😌 Calm|😕 Confused|🤩 Excited|😟 Worried|😤 Frustrated|🥰 Loved",
  "Snacks":"🍎 Apple|🍌 Banana|🍇 Grapes|🥨 Pretzels|🍿 Popcorn|🧃 Juice|🥛 Milk|🍕 Pizza|🥪 Sandwich|🧀 Cheese|🍓 Strawberry|🥕 Carrots|🍪 Cookie|🥣 Cereal",
  "Places":"🏫 School|🏠 Home|🚌 Bus|🍽️ Cafeteria|📚 Library|🏥 Nurse|🛝 Playground|🚗 Car|🛒 Store|🌳 Park|🏊 Pool|🎒 Cubby"};
-const CBANK=window.VS&&VS.pack()==="farm"?CBANK_F:CBANK_C;
+const CBANK=Object.assign({},window.VS&&VS.pack()==="farm"?CBANK_F:CBANK_C,window.VS&&VS.holiday&&VS.holiday()?{"🎄 Holiday":"🎄 Tree|🎅 Santa|🦌 Reindeer|⛄ Snowman|🎁 Present|🍪 Cookie|🕎 Menorah|🧦 Stocking|🔔 Bell|⭐ Star|❄️ Snow|🛷 Sled|🧣 Scarf|🧤 Mittens|☕ Cocoa|🎶 Songs"}:{});
 let CB=null,cbAct=0,cbGrp=Object.keys(CBANK)[0],cbSym=false;
 const CBP={layout:"full",copies:1,bw:false,cut:false,nameLine:false,per:3};
 const CBMAX={ch:9,cards:12};
@@ -695,6 +695,7 @@ function drawSettings(){const S=VSS,t=VS.terms();
   <label class="f" style="margin-top:6px">Line under the title (leave blank for the usual one)<input type="text" id="sTag" value="${esc(S.tagline||"")}" maxlength="140"></label>
   <label class="chk" style="margin-top:6px"><input type="checkbox" id="sHow" ${S.how!==false?"checked":""}> Show the ❓ How it works button</label></div>
  <div class="grp"><h4>Content</h4><p class="note">Changes the 📚 Bank, the starter list, the Choice Board pictures and words like ${esc(t.person)}.</p><div class="ftl" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${Object.entries(VS.PACKS).map(([k,[e,n,d]])=>`<button data-pack="${k}" aria-pressed="${S.pack===k}" style="text-align:left;padding:8px"><span style="font-size:22px">${e}</span> ${esc(n)}<small style="display:block;font-weight:700;color:var(--mute)">${esc(d)}</small></button>`).join("")}</div>
+  <div class="row" style="margin-top:10px;align-items:center"><b>🎄 Holiday extras</b><div class="seg">${[["auto","Auto (December)"],["on","On"],["off","Off"]].map(([v,n])=>`<button data-hol="${v}" aria-pressed="${(S.holiday||"auto")===v}">${n}</button>`).join("")}</div></div><p class="note">Adds holiday timers and routines to the Bank, holiday Choice Board pictures, holiday sensory activities and a holiday Talk board.</p>
   <div class="row" style="margin-top:8px"><button class="btn sm" id="sStarters">↺ Swap my list for the ${esc(VS.PACKS[S.pack][1])} starters</button></div></div>
  <div class="grp"><h4>Tabs</h4><p class="note">Show, hide, rename and reorder the tabs at the top of the list. The first one shown opens when the Studio loads.</p><div id="pgList">${S.pages.map(pageRow).join("")}</div>
   <h4 style="margin-top:12px">＋ Add a tab</h4><div class="row" style="align-items:flex-end"><label class="f" style="width:70px">Emoji<input type="text" id="nE" value="⭐" maxlength="4"></label><label class="f" style="flex:1;min-width:140px">Name<input type="text" id="nN" placeholder="Like Calm Tools" maxlength="24"></label></div>
@@ -710,6 +711,7 @@ function drawSettings(){const S=VSS,t=VS.terms();
  B.querySelector("#sTag").oninput=e=>upd(s=>s.tagline=e.target.value);
  B.querySelector("#sHow").onchange=e=>upd(s=>s.how=e.target.checked);
  B.querySelectorAll("[data-pack]").forEach(b=>b.onclick=()=>{if(b.dataset.pack===VSS.pack)return;upd(s=>s.pack=b.dataset.pack);location.reload()});
+ B.querySelectorAll("[data-hol]").forEach(b=>b.onclick=()=>{upd(s=>s.holiday=b.dataset.hol);location.reload()});
  B.querySelector("#sStarters").onclick=()=>{if(!confirmSwap())return;T.savePresets(JSON.parse(JSON.stringify(T.STARTERS)));location.reload()};
  B.querySelectorAll("[data-pname]").forEach(i=>i.oninput=()=>upd(s=>s.pages[+i.dataset.pname].name=i.value));
  B.querySelectorAll("[data-pshow]").forEach(c=>c.onchange=()=>upd(s=>s.pages[+c.dataset.pshow].show=c.checked,true));
@@ -727,7 +729,7 @@ function drawSettings(){const S=VSS,t=VS.terms();
  B.querySelector("#sReset").onclick=()=>{VS.reset();VSS=VS.get();pinOK=false;setMsg="Back to this site's settings.";applyLook();drawSettings()}}
 function confirmSwap(){return window.confirm("Replace the timers in your list with the starter set? Timers you made will be removed from this list.")}
 function setMode(m){if(m==="set"&&false)return;curMode=m;const B=document.body;B.classList.toggle("cbmode",m==="cb");B.classList.toggle("btmode",m==="bt");B.classList.toggle("pgmode",m.startsWith("pg:"));B.classList.toggle("setmode",m==="set");
- if(m==="bt"&&!$("#btBox iframe"))$("#btBox").innerHTML=`<iframe src="../bottle/?embed=1&v=farm12" title="Sensory bottle builder" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
+ if(m==="bt"&&!$("#btBox iframe"))$("#btBox").innerHTML=`<iframe src="../bottle/?embed=1&v=farm13" title="Sensory bottle builder" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
  if(m.startsWith("pg:"))drawPage(m.slice(3));if(m==="set")drawSettings();
  document.querySelectorAll("#modes [data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));$("#setBtn").setAttribute("aria-pressed",m==="set");if(m==="cb")cbDraw()}
 applyLook();$("#setBtn").onclick=()=>setMode(curMode==="set"?(modeOf(VSS.pages.find(p=>p.show&&modeOf(p))||{id:"vis"})):"set");

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../../scope.js?v=farm12"></script>
+<script src="../../scope.js?v=farm13"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sensory Bin · Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -47,6 +47,8 @@ input[type=range]{width:100%}
  </section>
  <aside class="side" id="side"></aside>
 </div>
+<script src="../../config.js?v=farm13"></script>
+<script src="../shared/vsset.js?v=farm13"></script>
 <script src="../shared/sensory.js"></script>
 <script>
 "use strict";
@@ -69,7 +71,7 @@ const FILL={
  snow:{n:"Snow",e:"❄️",r:[2.6,3.4],max:900,col:"#ffffff",kind:"snow",dw:-.2},
  paper:{n:"Paper shred",e:"🎉",r:[4,5],max:520,col:"rainbow",kind:"paper",dw:-.3},
  cotton:{n:"Cotton balls",e:"☁️",r:[8,10],max:150,col:"#ffffff",kind:"cotton",dw:-.5}};
-const SETS={farm:{n:"Farm animals",e:"🐮",l:["🐮","🐷","🐔","🐑","🐴","🐐","🦆","🐰","🚜"]},dinos:{n:"Dinosaurs",e:"🦕",l:["🦕","🦖","🥚","🦴"]},sea:{n:"Sea things",e:"🐚",l:["🐚","🦀","🐠","🐙","🦑","⭐","🐳"]},
+const SETS={holiday:{n:"Holiday",e:"🎄",l:["🎁","🔔","⭐","🦌","🎅","🧦","🎄"]},cookies:{n:"Cookies",e:"🍪",l:["🍪","🥛","🧁","🍩","🍬"]},farm:{n:"Farm animals",e:"🐮",l:["🐮","🐷","🐔","🐑","🐴","🐐","🦆","🐰","🚜"]},dinos:{n:"Dinosaurs",e:"🦕",l:["🦕","🦖","🥚","🦴"]},sea:{n:"Sea things",e:"🐚",l:["🐚","🦀","🐠","🐙","🦑","⭐","🐳"]},
  gems:{n:"Gems",e:"💎",l:["💎","💍","🔮","🪙","👑"]},bugs:{n:"Bugs",e:"🐞",l:["🐞","🐛","🐜","🐝","🪲","🐌"]},veg:{n:"Veggies",e:"🥕",l:["🥕","🥔","🍅","🌽","🥒","🧅"]},
  vehicles:{n:"Vehicles",e:"🚗",l:["🚗","🚜","🚒","🚌","🚚","🚑"]},snowy:{n:"Snow friends",e:"⛄",l:["⛄","🐧","🧤","🧣","🦭","❄️"]},
  letters:{n:"Letters",e:"🔤",l:"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),txt:1},numbers:{n:"Numbers",e:"🔢",l:"0123456789".split(""),txt:1},shapes:{n:"Shapes",e:"🔷",l:["🔴","🟦","🔺","⭐","💜","🟢"]}};
@@ -90,6 +92,7 @@ const PRESETS={
  garden:{name:"Garden harvest",desc:"Beans and veggies to pick",bin:"metal",fill:"beans",amount:.6,set:"veg",count:6,tools:["bucket"],bg:"grass"},
  bugs:{name:"Bug hunt",desc:"Pebbles with bugs hiding",bin:"crate",fill:"pebbles",amount:.6,set:"bugs",count:5,tools:["cup"],bg:"grass"},
  water:{name:"Water table",desc:"Splash, pour and float",bin:"table",fill:"pompoms",amount:.35,water:true,wcol:"#5cc4f0",wlevel:.8,set:"vehicles",count:4,tools:["cup","funnel"],bg:"sky"}};
+if(window.VS&&VS.holiday&&VS.holiday())Object.assign(PRESETS,{holiday:{name:"Holiday bin",desc:"Red and green pom poms with presents",bin:"tub",fill:"pompoms",fcol:"holiday",amount:.7,set:"holiday",count:6,tools:["cup","bowl"],bg:"floor"},snowman:{name:"Build a snowman bin",desc:"Snow with snowman pieces",bin:"bowl",fill:"snow",amount:.75,set:"snowy",count:6,tools:["cup"],bg:"sky"},cookiebin:{name:"Cookie baking bin",desc:"Rice flour, cups and cookies",bin:"metal",fill:"rice",amount:.65,set:"cookies",count:5,tools:["cup","bowl","funnel"],bg:"table"}});
 let S=Object.assign({},DEF);
 try{const h=location.hash.match(/c=([^&]+)/);if(h)S=Object.assign(S,JSON.parse(decodeURIComponent(escape(atob(h[1].replace(/-/g,"+").replace(/_/g,"/"))))))}catch(e){}
 try{if(!location.hash&&localStorage.getItem("vs:binNow"))S=Object.assign(S,JSON.parse(localStorage.getItem("vs:binNow")))}catch(e){}
@@ -122,7 +125,7 @@ function wall(p){const d=sdf(p.x,p.y),need=p.r+.8;if(d>=need)return false;const 
 /* ---------- pieces ---------- */
 let P=[],toys=[],found=[];
 const HUES=["#ff5e5e","#ff9f43","#ffe14d","#58c96b","#4d96ff","#9b6fd1","#ff5e9b"];
-function colFor(F){const c=S.fcol||F.col;if(c==="rainbow")return HUES[Math.random()*HUES.length|0];if(c==="mix")return["#9b5a3c","#5a3020","#e9e0cf","#b33a2f"][Math.random()*4|0];if(c==="grey")return["#9aa0a6","#7d8590","#b9bec4","#c9b8a3"][Math.random()*4|0];return c}
+function colFor(F){const c=S.fcol||F.col;if(c==="holiday")return["#e2453c","#58c96b","#ffffff","#ffd23f"][Math.random()*4|0];if(c==="rainbow")return HUES[Math.random()*HUES.length|0];if(c==="mix")return["#9b5a3c","#5a3020","#e9e0cf","#b33a2f"][Math.random()*4|0];if(c==="grey")return["#9aa0a6","#7d8590","#b9bec4","#c9b8a3"][Math.random()*4|0];return c}
 function build(){buildSDF();P=[];toys=[];found=[];const F=FILL[S.fill]||FILL.rice,R=binRange(),set=SETS[S.set]||SETS.farm;
  /* toys first, near the bottom, so the filler buries them */
  const B=binPoly(),inBin=(x,y)=>{let c=false;for(let i=0,j=B.length-1;i<B.length;j=i++){const[xi,yi]=B[i],[xj,yj]=B[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c&&sdf(x,y)>16};
@@ -204,7 +207,7 @@ function draw(t){const c=cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width
   for(const p of P)if(p.held)drawP(c,p,t)}
  else if(ptr.in&&tool==="scoop"){c.globalAlpha=.4;c.strokeStyle="#c99a00";c.lineWidth=2;c.beginPath();c.arc(ptr.x,ptr.y+4,30,0,Math.PI);c.closePath();c.stroke();c.globalAlpha=1}
  else if(ptr.in&&tool==="hand"){c.font=`26px ${EF}`;c.textAlign="center";c.textBaseline="middle";c.globalAlpha=.8;c.fillText("✋",ptr.x,ptr.y);c.globalAlpha=1}}
-let last=performance.now();function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;moveHeld(dt);step(dt/2);step(dt/2);draw(now/1000);requestAnimationFrame(loop)}
+let last=performance.now();function loop(now){requestAnimationFrame(loop);try{const dt=Math.min(.033,(now-last)/1000);last=now;moveHeld(dt);step(dt/2);step(dt/2);draw(now/1000);}catch(err){console.warn(err)}}
 
 /* ---------- sounds ---------- */
 let AC=null,sound=true;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC};

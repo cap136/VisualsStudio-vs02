@@ -24,6 +24,10 @@
     var sd = EMOJI["School day"]; delete EMOJI["School day"];
     EMOJI["The day"] = sd.replace("🏫", "🛖").replace("🚌", "🚐") + " ☕";
   }
+  if (window.VS && VS.holiday && VS.holiday()) {
+    var E2 = { "🎄 Holiday": "🎄 🎅 🤶 🦌 ⛄ 🎁 🍪 🕎 🕯️ 🧦 🔔 ⭐ ❄️ 🛷 🧣 🧤 ☕ 🍬 🎀 🎶 🌟 🏠 🥛 ✨" };
+    for (var k in EMOJI) E2[k] = EMOJI[k]; EMOJI = E2;
+  }
   var KEY = "td:recentPics";
   /* the Visuals Album (hubs/shared/album.js) is loaded next to this file */
   var ME = (document.currentScript && document.currentScript.src) || "";

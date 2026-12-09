@@ -262,7 +262,23 @@ const BANK_C=[
 /* which content this copy uses (⚙️ Settings → Content): classroom or adult & farm */
 const PACK=(window.VS&&VS.pack&&VS.pack())||"classroom";
 const STARTERS=PACK==="farm"?STARTERS_F:STARTERS_C;
-const BANK=PACK==="farm"?BANK_F:BANK_C;
+const BANK_H=[
+ B("🎄 Holiday","Santa's sleigh","🛷","manual",{min:5,label:"Clean up",pic:"🧹",style:"race",opts:{racer:"🛷",goal:"🏠",color:"#e2453c"}}),
+ B("🎄 Holiday","Reindeer race","🦌","manual",{min:3,label:"Line up",pic:"🚶",style:"race",opts:{racer:"🦌",goal:"🎄",color:"#58c96b"}}),
+ B("🎄 Holiday","Earn 5 presents","🎁","manual",{min:10,label:"Work time",pic:"✏️",style:"tokens",opts:{tokens:5,token:"🎁"}}),
+ B("🎄 Holiday","Gingerbread countdown","🍪","manual",{min:5,label:"Snack time",pic:"🍪",style:"tokens",opts:{tokens:8,token:"🍪",tokDir:"remove",tokEmpty:"outline"}}),
+ B("🎄 Holiday","Light up the tree","🎄","manual",{min:10,label:"Work time",pic:"✏️",style:"reveal",opts:{revealPic:"🎄",tiles:12,fx:"lights"}}),
+ B("🎄 Holiday","Candy cane timer","🍬","manual",{min:5,label:"Break",pic:"☕",style:"wedge",opts:{face:"60",color:"#e2453c",fill:"candycane"}}),
+ B("🎄 Holiday","Snowy calm down","❄️","manual",{min:3,label:"Calm body",pic:"⛄",style:"sunset",opts:{fx:"snow",chime:true}}),
+ B("🎄 Holiday","Hot cocoa break","☕","routine",{style:"firstthen",steps:[{what:"Work",pic:"✏️",min:15},{what:"Hot cocoa",pic:"☕",min:5}],opts:{autoNext:true,chime:true}}),
+ B("🎄 Holiday","Light the menorah","🕎","manual",{min:8,label:"Quiet time",pic:"🕎",style:"tokens",opts:{tokens:8,token:"🕯️"}}),
+ B("🎄 Holiday","Decorate the tree","🎄","routine",{style:"steps",steps:[{what:"Lights",pic:"💡",min:3},{what:"Ornaments",pic:"🔴",min:5},{what:"Tinsel",pic:"✨",min:2},{what:"Star on top",pic:"⭐",min:1}],opts:{autoNext:false,names:true}}),
+ B("🎄 Holiday","Wrap a present","🎁","routine",{style:"steps",steps:[{what:"Box in the middle",pic:"📦",min:1},{what:"Fold the paper",pic:"📜",min:2},{what:"Tape it",pic:"🩹",min:2},{what:"Add a bow",pic:"🎀",min:1},{what:"Write the tag",pic:"🏷️",min:1}],opts:{autoNext:false,names:true}}),
+ B("🎄 Holiday","Bake cookies","🍪","routine",{style:"steps",steps:[{what:"Wash hands",pic:"🧼",min:1},{what:"Mix the dough",pic:"🥣",min:5},{what:"Roll it out",pic:"🫓",min:3},{what:"Cut shapes",pic:"⭐",min:5},{what:"Bake",pic:"🔥",min:10},{what:"Let them cool",pic:"❄️",min:10},{what:"Decorate",pic:"🍬",min:10}],opts:{autoNext:false,names:true}}),
+ B("🎄 Holiday","Bundle up for snow","🧤","routine",{style:"steps",steps:[{what:"Snow pants",pic:"👖",min:2},{what:"Boots",pic:"🥾",min:2},{what:"Coat",pic:"🧥",min:2},{what:"Hat",pic:"🧢",min:1},{what:"Scarf",pic:"🧣",min:1},{what:"Mittens",pic:"🧤",min:1}],opts:{autoNext:false,names:true,speak:true}}),
+ B("🎄 Holiday","Write a holiday card","💌","routine",{style:"steps",steps:[{what:"Write who it's to",pic:"✏️",min:2},{what:"Write a kind message",pic:"💬",min:4},{what:"Sign your name",pic:"🖊️",min:1},{what:"Put it in the envelope",pic:"✉️",min:1}],opts:{autoNext:false,names:true}})
+];
+const BANK=(PACK==="farm"?BANK_F:BANK_C).concat(window.VS&&VS.holiday&&VS.holiday()?BANK_H:[]);
 /* makes a timer from a bank item */
 function fromBank(b){const p=JSON.parse(JSON.stringify(b));delete p.g;p.id=uid();p.opts=p.opts||{};return p}
 function presets(){const l=jget("td:timerPresets",null);if(Array.isArray(l))return l;if(Array.isArray(window.TD_TIMERS))return JSON.parse(JSON.stringify(window.TD_TIMERS));return JSON.parse(JSON.stringify(STARTERS))}
@@ -365,7 +381,7 @@ function mowDraw(M,O,X0,Y0,W,H){const g=1-frac(M),run=M.cur&&M.run&&g<1,now=Date
  const mower=`<g transform="${tf}">${clip}<g transform="translate(0 ${bounce})"><path d="M-26 -22 L-12 -6" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M-30 -24 h8" stroke="#333" stroke-width="4" stroke-linecap="round"/><rect x="-14" y="-10" width="28" height="14" rx="5" fill="${O.color}"/><rect x="-8" y="-15" width="12" height="7" rx="2" fill="#444"/><circle cx="-9" cy="6" r="5" fill="#222"/><circle cx="10" cy="6" r="5" fill="#222"/><circle cx="-9" cy="6" r="2" fill="#bbb"/><circle cx="10" cy="6" r="2" fill="#bbb"/></g></g>`;
  return `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="#3f8f4a"/>${tufts}${guide}${cut}${mower}`}
 /* ---------- 🎨 fills: patterns and moving colors for the timer's colored part ---------- */
-const FILLS={solid:["Solid","🟥"],shine:["Shiny","💎"],rainbow:["Rainbow","🌈"],glitter:["Glitter","✨"],stripes:["Candy stripes","🍬"],dots:["Polka dots","⚪"],galaxy:["Galaxy","🌌"],waves:["Water","🌊"],plaid:["Plaid","🧣"]};
+const FILLS={solid:["Solid","🟥"],shine:["Shiny","💎"],rainbow:["Rainbow","🌈"],glitter:["Glitter","✨"],stripes:["Candy stripes","🍬"],dots:["Polka dots","⚪"],galaxy:["Galaxy","🌌"],waves:["Water","🌊"],plaid:["Plaid","🧣"],candycane:["Candy cane","🍬"]};
 function shade(h,t){const m=/^#?([0-9a-f]{6})$/i.exec(h||"");if(!m)return h;const n=parseInt(m[1],16),C=[n>>16,n>>8&255,n&255].map(v=>Math.round(t>0?v+(255-v)*t:v*(1+t)));return "#"+C.map(v=>v.toString(16).padStart(2,"0")).join("")}
 function fillFx(html,O){const f=O.fill||"solid",c=O.color;if(f==="solid"||!FILLS[f]||!/^#[0-9a-f]{6}$/i.test(c||""))return html;
  const t=Date.now()/1000,id="ttf-"+f+"-"+c.slice(1),L=shade(c,.45),D=shade(c,-.3),ang=(t*24)%360,sh=((t*10)%20).toFixed(1);
@@ -379,6 +395,7 @@ function fillFx(html,O){const f=O.fill||"solid",c=O.color;if(f==="solid"||!FILLS
  else if(f==="galaxy"){let s="";let seed=Math.floor(t*1.5);const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};for(let i=0;i<10;i++)s+=`<circle cx="${(rnd()*40).toFixed(1)}" cy="${(rnd()*40).toFixed(1)}" r="${(.3+rnd()*.9).toFixed(1)}" fill="#fff" opacity="${(.4+rnd()*.6).toFixed(2)}"/>`;
   defs=`<pattern id="${id}" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#1b1442"/><circle cx="10" cy="12" r="14" fill="${c}" opacity=".45"/><circle cx="32" cy="30" r="12" fill="#4d96ff" opacity=".35"/>${s}</pattern>`;css=`radial-gradient(circle at 25% 30%,${c}99,transparent 45%),radial-gradient(circle at 75% 70%,#4d96ff88,transparent 45%),radial-gradient(circle,#fff 0 1px,transparent 1.6px) ${sh}px 0/13px 11px,#1b1442`}
  else if(f==="waves"){const y=(4+2*Math.sin(t*2)).toFixed(1);defs=`<pattern id="${id}" width="24" height="12" patternUnits="userSpaceOnUse" patternTransform="translate(${sh} 0)"><rect width="24" height="12" fill="${c}"/><path d="M0 ${y} q6 -4 12 0 t12 0" stroke="${L}" stroke-width="2.5" fill="none"/></pattern>`;css=`radial-gradient(ellipse 10px 4px at 50% 100%,transparent 70%,${L} 72% 85%,transparent 87%) ${sh}px 0/20px 10px,${c}`}
+ else if(f==="candycane"){defs=`<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45) translate(${sh} 0)"><rect width="16" height="16" fill="#fff"/><rect width="8" height="16" fill="${c}"/><rect x="8" width="1.5" height="16" fill="#58c96b" opacity=".7"/></pattern>`;css=`repeating-linear-gradient(45deg,${c} 0 9px,#fff 9px 18px) ${sh}px 0/auto`}
  else if(f==="plaid"){defs=`<pattern id="${id}" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="${c}"/><rect y="7" width="20" height="6" fill="${D}" opacity=".55"/><rect x="7" width="6" height="20" fill="${D}" opacity=".55"/><path d="M0 10 h20 M10 0 v20" stroke="${L}" stroke-width="1"/></pattern>`;css=`linear-gradient(90deg,transparent 7px,${D}88 7px 13px,transparent 13px) 0 0/20px 20px,linear-gradient(transparent 7px,${D}88 7px 13px,transparent 13px) 0 0/20px 20px,${c}`}
  const re=new RegExp("(fill|stroke)=\"("+c+")\"","gi");
  let out=html.replace(re,(m,a)=>`${a}="url(#${id})"`).replace(new RegExp("background:\\s*"+c,"gi"),"background:"+css);
@@ -639,7 +656,7 @@ function say(t){try{if(t&&window.speechSynthesis){const u=new SpeechSynthesisUtt
 /* ---------- ✨ sensory effects: a moving layer behind any timer (it lives outside the
    part that redraws every half second, so the motion stays smooth) ---------- */
 const FX={none:["None","🚫"],breathe:["Breathing glow","🫁"],bubbles:["Bubbles","🫧"],ripples:["Water ripples","💧"],lava:["Lava lamp","🌋"],rainbow:["Rainbow shimmer","🌈"],
- stars:["Twinkling stars","✨"],fireflies:["Fireflies","🪲"],snow:["Snow","❄️"],petals:["Falling petals","🌸"],leaves:["Falling leaves","🍂"],butterflies:["Butterflies","🦋"],hearts:["Floating hearts","💗"]};
+ stars:["Twinkling stars","✨"],fireflies:["Fireflies","🪲"],snow:["Snow","❄️"],petals:["Falling petals","🌸"],leaves:["Falling leaves","🍂"],butterflies:["Butterflies","🦋"],hearts:["Floating hearts","💗"],lights:["Holiday lights","💡"],flakes:["Snowflakes","❄️"]};
 function fxHTML(O){const k=O.fx||"none";if(!FX[k]||k==="none")return "";
  const spd={calm:1.6,normal:1,lively:.55}[O.fxSpeed||"normal"]||1,amt={few:.5,some:1,lots:1.7}[O.fxAmt||"some"]||1;
  let seed=7;const R=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
@@ -651,6 +668,9 @@ function fxHTML(O){const k=O.fx||"none";if(!FX[k]||k==="none")return "";
  else if(["snow","petals","leaves","hearts","butterflies"].includes(k)){const E={snow:"",petals:"🌸",leaves:"🍂",hearts:"💗",butterflies:"🦋"}[k],up=k==="hearts"||k==="butterflies";
   for(let i=0;i<N(k==="snow"?36:14);i++){const s=k==="snow"?4+R()*8:16+R()*16;h+=sp(`fxd ${k==="snow"?"fxsn":""} ${up?"up":""} ${k==="butterflies"?"bf":""}`,`left:${(R()*96).toFixed(1)}%;font-size:${s.toFixed(0)}px;width:${k==="snow"?s.toFixed(0)+"px":"auto"};height:${k==="snow"?s.toFixed(0)+"px":"auto"};--sw:${((R()-.5)*120).toFixed(0)}px;--rot:${(R()*720-360).toFixed(0)}deg;animation-duration:${((k==="snow"?6:9)+R()*7)*spd}s;animation-delay:-${(R()*16).toFixed(1)}s`,E)}}
  else if(k==="lava")for(let i=0;i<N(6);i++){const s=30+R()*30;h+=sp("fxl",`left:${(R()*70).toFixed(0)}%;width:${s.toFixed(0)}%;padding-top:${s.toFixed(0)}%;--h:${hue()};--dx:${((R()-.5)*60).toFixed(0)}%;animation-duration:${((10+R()*10)*spd).toFixed(1)}s;animation-delay:-${(R()*20).toFixed(1)}s`)}
+ else if(k==="lights"){const C=["#ff5e5e","#ffe14d","#58c96b","#4d96ff","#ff9f43","#9b6fd1"],n=N(14);h+=sp("fxw","");for(let i=0;i<n;i++)h+=sp("fxlb",`left:${(4+i*92/n).toFixed(1)}%;top:${(6+Math.sin(i*.9)*3+(i%2)*3).toFixed(1)}%;--c:${C[i%C.length]};animation-duration:${(1.2*spd+R()).toFixed(1)}s;animation-delay:-${(R()*2).toFixed(1)}s`);
+  for(let i=0;i<n;i++)h+=sp("fxlb",`left:${(4+i*92/n).toFixed(1)}%;bottom:${(6+Math.cos(i*.9)*3+(i%2)*3).toFixed(1)}%;--c:${C[(i+3)%C.length]};animation-duration:${(1.4*spd+R()).toFixed(1)}s;animation-delay:-${(R()*2).toFixed(1)}s`)}
+ else if(k==="flakes"){for(let i=0;i<N(16);i++)h+=sp("fxd",`left:${(R()*96).toFixed(1)}%;font-size:${(12+R()*18).toFixed(0)}px;color:#fff;text-shadow:0 0 4px #9fd8ff;--sw:${((R()-.5)*120).toFixed(0)}px;--rot:${(R()*360).toFixed(0)}deg;animation-duration:${(9+R()*7)*spd}s;animation-delay:-${(R()*16).toFixed(1)}s`,"❄")}
  else if(k==="ripples")for(let i=0;i<4;i++)h+=sp("fxr",`animation-duration:${(8*spd).toFixed(1)}s;animation-delay:-${(i*2*spd).toFixed(1)}s`);
  else if(k==="rainbow")h=sp("fxrb",`animation-duration:${(12*spd).toFixed(1)}s`);
  else if(k==="breathe")h=sp("fxbr","");
@@ -670,6 +690,7 @@ const fxCss=document.createElement("style");fxCss.textContent=`
 .fxd.bf{animation-timing-function:ease-in-out}
 .fxl{top:auto;bottom:-30%;border-radius:50%;background:hsla(var(--h),85%,62%,.55);filter:blur(18px);animation:fxLava ease-in-out infinite alternate}@keyframes fxLava{to{transform:translate(var(--dx),-120%) scale(1.25)}}
 .fxr{left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid rgba(92,196,240,.7);animation:fxRip linear infinite}@keyframes fxRip{from{width:10px;height:10px;margin:-5px 0 0 -5px;opacity:.9}to{width:150cqmax;height:150cqmax;margin:-75cqmax 0 0 -75cqmax;opacity:0}}
+.fxw{left:0;right:0;top:7%;height:2px;background:#2f5d3a;opacity:.6}.fxlb{width:12px;height:18px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 10px 3px var(--c);animation:fxBulb ease-in-out infinite alternate}@keyframes fxBulb{from{opacity:.35;box-shadow:0 0 2px 0 var(--c)}to{opacity:1}}
 .fxrb{inset:-50%;background:conic-gradient(from 0deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff,#9b6fd1,#ff6b6b);opacity:.28;filter:blur(30px);animation:fxSpin linear infinite}@keyframes fxSpin{to{transform:rotate(360deg)}}
 .fxbr{left:50%;top:50%;width:70cqmin;height:70cqmin;margin:-35cqmin 0 0 -35cqmin;border-radius:50%;background:radial-gradient(circle,rgba(155,111,209,.55),rgba(91,141,239,.25) 55%,transparent 70%);animation:fxBreath 8s ease-in-out infinite}
 @keyframes fxBreath{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.3);opacity:1}}

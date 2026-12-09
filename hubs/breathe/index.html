@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../../scope.js?v=farm12"></script>
+<script src="../../scope.js?v=farm13"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Breathe · Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -49,6 +49,8 @@ input[type=range]{width:100%}.chk{display:flex;gap:6px;align-items:center;font-w
  </section>
  <aside class="side" id="side"></aside>
 </div>
+<script src="../../config.js?v=farm13"></script>
+<script src="../shared/vsset.js?v=farm13"></script>
 <script src="../shared/sensory.js"></script>
 <script>
 "use strict";
@@ -72,6 +74,7 @@ const PRESETS={
  cocoa:{name:"Cool the cocoa",desc:"Slow breaths cool it down",act:"cocoa",col:"#8a5a3c",goal:5},
  feather:{name:"Floating feather",desc:"Keep it floating",act:"feather",col:"#2bb3a3",goal:5},
  square:{name:"Smell the flower, blow the candle",desc:"Breathe in 4, out 6, with one candle",act:"candles",candles:1,gentle:true,inS:4,outS:6,col:"#58c96b",goal:3}};
+if(window.VS&&VS.holiday&&VS.holiday())Object.assign(PRESETS,{menorah:{name:"Menorah candles",desc:"Make 8 little flames dance",act:"candles",candles:8,gentle:true,col:"#4d96ff",goal:5},cocoa2:{name:"Cool Santa's cocoa",desc:"Slow breaths cool it down",act:"cocoa",col:"#e2453c",goal:5},snowbubbles:{name:"Snowy bubbles",desc:"Bubbles in the winter sky",act:"bubbles",col:"#58c96b",goal:5}});
 let S=Object.assign({},DEF);
 try{const h=location.hash.match(/c=([^&]+)/);if(h)S=Object.assign(S,JSON.parse(decodeURIComponent(escape(atob(h[1].replace(/-/g,"+").replace(/_/g,"/"))))))}catch(e){}
 try{if(!location.hash&&localStorage.getItem("vs:breatheNow"))S=Object.assign(S,JSON.parse(localStorage.getItem("vs:breatheNow")))}catch(e){}
@@ -150,7 +153,7 @@ function draw(t){const c=cx,C=Wc/2,M=Hc/2,col=S.col,B=blow;c.setTransform(DPR,0,
  c.textAlign="left";c.font="900 14px Nunito";c.fillStyle="#1d1626";c.fillText(`Calm breaths: ${breaths} / ${S.goal}`,12,22);
  for(let i=0;i<S.goal;i++){c.fillStyle=i<breaths?"#58c96b":"rgba(0,0,0,.12)";c.beginPath();c.arc(18+i*18,36,6,0,7);c.fill()}
  if(done||breaths>=S.goal){c.font=`40px ${EF}`;c.textAlign="center";c.fillText("🎉",C,50);c.font="900 18px Nunito";c.fillStyle="#1d1626";c.fillText(breaths>=S.goal?`You took ${S.goal} calm breaths!`:"You did it!",C,80)}}
-let last=performance.now();function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;readBlow(dt);countBreath(now);guideT+=dt;step(dt,now/1000);draw(now/1000);status();requestAnimationFrame(loop)}
+let last=performance.now();function loop(now){requestAnimationFrame(loop);try{const dt=Math.min(.05,(now-last)/1000);last=now;readBlow(dt);countBreath(now);guideT+=dt;step(dt,now/1000);draw(now/1000);status();}catch(err){console.warn(err)}}
 let sT=0;function status(){const n=performance.now();if(n-sT<300)return;sT=n;if(!micOn&&!hold&&!breaths)return;
  $("#st").textContent=blow>.85&&(S.gentle||S.act==="bubbles")?"Whoa, softer! Slow and steady.":blow>.15?"Blowing… nice and slow":breaths>=S.goal?"Great calm breathing!":"Breathe in… then blow out slowly"}
 $("#again").onclick=()=>reset();

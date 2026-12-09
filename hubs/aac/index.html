@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Talk (AAC) · Visuals Studio</title>
-<script src="../../scope.js?v=farm12"></script>
+<script src="../../scope.js?v=farm13"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-<script src="../../config.js?v=farm12"></script>
-<script src="../shared/vsset.js?v=farm12"></script>
-<script src="../../pics.js?v=farm12"></script>
+<script src="../../config.js?v=farm13"></script>
+<script src="../shared/vsset.js?v=farm13"></script>
+<script src="../../pics.js?v=farm13"></script>
 <style>
 :root{--ink:#1d1626;--mute:#6b6478;--line:#e4dcef;--soft:#f6f1fb;--acc:#ffcf3f}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -122,6 +122,10 @@ const PRESETS={
  daily:mkBoard("Daily living","Bathroom, dressing and care",6,4,[K("I need","🤲","verb"),K("help","🆘","verb"),K("bathroom","🚻","noun"),K("wash hands","🧼","verb"),K("brush teeth","🪥","verb"),K("shower","🚿","verb"),K("all done","✅","soc"),K("wait","⏳","verb"),K("get dressed","👕","verb"),K("shoes","👟","noun"),K("coat","🧥","noun"),K("towel","🧻","noun"),K("yes","👍","soc"),K("no","👎","neg"),K("hot","🔥","desc"),K("cold","🧊","desc"),K("hurt","🤕","desc"),K("tired","😴","desc"),K("eat","🍽️","verb"),K("drink","🥤","verb"),K("medicine","💊","noun"),K("nurse","🧑‍⚕️","pron"),K("break","🛋️","noun"),K("go","🟢","verb")]),
  farmcrew:mkBoard("Farm crew","Talk about farm jobs",6,4,[K("I","🙋","pron"),K("need","🤲","verb"),K("help","🆘","verb"),K("done","✅","soc"),K("break","☕","noun"),K("water","💧","noun"),K("feed","🌾","verb"),K("clean","🧹","verb"),K("collect","🧺","verb"),K("plant","🌱","verb"),K("carry","📦","verb"),K("more","➕","misc"),K("chickens","🐔","noun"),K("eggs","🥚","noun"),K("goats","🐐","noun"),K("garden","🥕","noun"),K("tools","🧰","noun"),K("gloves","🧤","noun"),K("yes","👍","soc"),K("no","👎","neg"),K("where","🗺️","q"),K("finished","🏁","soc"),K("cold","🧊","desc"),K("hot","🔥","desc")]),
  yesno:mkBoard("Yes / No","Two big buttons",2,1,[K("yes","👍","soc"),K("no","👎","neg")])};
+if(window.VS&&VS.holiday&&VS.holiday())PRESETS.holiday=mkBoard("Holidays","Talk about the holidays",6,4,[K("I","🙋","pron"),K("want","🤲","verb"),K("open","📖","verb"),K("more","➕","misc"),K("all done","✅","soc"),K("yes","👍","soc"),
+ K("present","🎁","noun"),K("tree","🎄","noun"),K("Santa","🎅","pron"),K("snow","❄️","noun"),K("cookie","🍪","noun"),K("no","👎","neg"),
+ K("make","🛠️","verb"),K("sing","🎶","verb"),K("bake","🔥","verb"),K("cocoa","☕","noun"),K("lights","💡","noun"),K("help","🆘","verb"),
+ K("happy","😀","desc"),K("excited","🤩","desc"),K("thank you","💐","soc"),K("family","👪","pron"),K("Happy holidays","🌟","soc"),K("my turn","🙋","soc")]);
 let B=JSON.parse(JSON.stringify(PRESETS.core40)),page="core",msg=[],build=false,selI=-1;
 let OPT={speakEach:true,autoHome:true,rate:1,voice:""};
 try{OPT=Object.assign(OPT,JSON.parse(localStorage.getItem("vs:aacOpt")||"{}"))}catch(e){}

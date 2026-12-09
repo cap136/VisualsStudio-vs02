@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../../scope.js?v=farm12"></script>
+<script src="../../scope.js?v=farm13"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Slime · Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -59,6 +59,8 @@ input[type=text]{font:inherit;border:2px solid var(--line);border-radius:10px;pa
  </section>
  <aside class="side" id="side"></aside>
 </div>
+<script src="../../config.js?v=farm13"></script>
+<script src="../shared/vsset.js?v=farm13"></script>
 <script src="../shared/sensory.js"></script>
 <script>
 "use strict";
@@ -77,7 +79,7 @@ const TYPES={
  crunchy:{n:"Crunchy",e:"🥣",d:"Full of foam beads. Crackly.",K:30,Kn:40,D:5,melt:0,gloss:.6,alpha:1,crunch:1}};
 const COLS=["#ff8fb8","#ff5e7e","#ffb36b","#ffe14d","#9be36a","#58c96b","#5cc4f0","#4d96ff","#9b6fd1","#c9a7ff","#ffffff","#8a5a3c","#1b1442","#2bb3a3"];
 const MIX={glitter:{n:"Glitter",e:"✨"},sequins:{n:"Sequins",e:"🪙"},foam:{n:"Foam beads",e:"⚪"},sprinkles:{n:"Sprinkles",e:"🍬"},stars:{n:"Stars",e:"⭐"},charms:{n:"Charms",e:"🍓"},bubbles:{n:"Bubbles",e:"🫧"}};
-const CHARMS=["🍓","🌸","⭐","🐣","🦄","🍩","🐷","🌻","🦆","🐝","💎","🍒","🐸","🌈"];
+const CHARMS=["🎅","⛄","🎄","🎁","🍬","🍓","🌸","⭐","🐣","🦄","🍩","🐷","🌻","🦆","🐝","💎","🍒","🐸","🌈"];
 const MATS={table:["Table","🟫"],wood:["Wood","🪵"],mat:["Craft mat","🟩"],paper:["White","⬜"],dark:["Dark","⬛"]};
 const PRESETS={
  unicorn:{desc:"Pink, purple and blue swirl",name:"Unicorn swirl",type:"glossy",c1:"#ff8fb8",c2:"#c9a7ff",c3:"#5cc4f0",mix:{glitter:6,stars:4},charm:"🦄"},
@@ -88,6 +90,7 @@ const PRESETS={
  mud:{desc:"Brown, drizzly, with piggies",name:"Farm mud",type:"cloud",c1:"#8a5a3c",c2:"#6e452c",c3:"none",mix:{charms:3},charm:"🐷"},
  cereal:{desc:"Crunchy foam beads",name:"Crunchy cereal",type:"crunchy",c1:"#fff3d6",c2:"none",c3:"none",mix:{foam:8,sprinkles:6}},
  jelly:{desc:"Wobbly and red",name:"Jelly",type:"jelly",c1:"#e2453c",c2:"none",c3:"none",mix:{bubbles:3}}};
+if(window.VS&&VS.holiday&&VS.holiday())Object.assign(PRESETS,{peppermint:{name:"Peppermint swirl",desc:"Red and white candy cane slime",type:"glossy",c1:"#ffffff",c2:"#e2453c",c3:"none",mix:{glitter:4},charm:"🍬"},elf:{name:"Elf slime",desc:"Green and red with gold glitter",type:"glossy",c1:"#58c96b",c2:"#e2453c",c3:"none",mix:{glitter:8,stars:3},charm:"🎁"},snowslime:{name:"Snow slime",desc:"Fluffy and white with snowmen",type:"cloud",c1:"#ffffff",c2:"#9fd8ff",c3:"none",mix:{glitter:5,charms:3},charm:"⛄"},gingerbread:{name:"Gingerbread",desc:"Brown butter slime with sprinkles",type:"butter",c1:"#b5763c",c2:"none",c3:"none",mix:{sprinkles:6,charms:2},charm:"🍪"}});
 let S=JSON.parse(JSON.stringify(PRESETS.unicorn)),tool="stretch",sound=true,mat="table";
 try{const h=location.hash.match(/c=([^&]+)/);if(h)S=Object.assign(S,JSON.parse(decodeURIComponent(escape(atob(h[1].replace(/-/g,"+").replace(/_/g,"/"))))))}catch(e){}
 try{if(!location.hash&&localStorage.getItem("vs:slimeNow"))S=Object.assign(S,JSON.parse(localStorage.getItem("vs:slimeNow")))}catch(e){}
@@ -103,7 +106,7 @@ function mesh(){pts=[];tris=[];const id=(r,s)=>r===0?0:1+(r-1)*NS+(s%NS);
  for(let r=1;r<NR;r++)for(let s=0;s<NS;s++){tris.push([id(r,s),id(r+1,s),id(r+1,s+1)]);tris.push([id(r,s),id(r+1,s+1),id(r,s+1)])}
  pts.forEach((p,i)=>{p.nb=[];if(i===0){for(let s=0;s<NS;s++)p.nb.push(id(1,s));return}p.nb.push(id(p.r,p.s+1),id(p.r,p.s+NS-1));p.nb.push(p.r>1?id(p.r-1,p.s):0);if(p.r<NR)p.nb.push(id(p.r+1,p.s))});
  placeMix()}
-function fit(){const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio||1;cv.width=Math.max(10,r.width*DPR);cv.height=Math.max(10,r.height*DPR);Wc=r.width;Hc=r.height;CX=Wc/2;CY=Hc/2;R=Math.min(Wc,Hc)*.3;mesh();skin()}
+function fit(){const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio||1;cv.width=Math.max(10,r.width*DPR);cv.height=Math.max(10,r.height*DPR);Wc=r.width;Hc=r.height;CX=Wc/2;CY=Hc/2;R=Math.max(30,Math.min(Wc,Hc)*.3);mesh();skin()}
 
 /* ---------- the slime's colors and sparkle, painted once onto a texture ---------- */
 const TX=256,tex=document.createElement("canvas");tex.width=tex.height=TX;const tc=tex.getContext("2d");
@@ -172,7 +175,7 @@ function draw(t){const T=TYPES[S.type]||TYPES.glossy;cx.setTransform(DPR,0,0,DPR
  outline(cx);cx.lineWidth=14;cx.strokeStyle=`rgba(0,0,0,${T.alpha<1?.08:.12})`;cx.filter="blur(6px)";cx.stroke();cx.filter="none";
  if(T.gloss>.5){cx.strokeStyle=`rgba(255,255,255,${.5*Math.min(1,T.gloss)})`;cx.lineWidth=4;cx.lineCap="round";cx.beginPath();cx.ellipse(bx-R*.35,by-R*.4,R*.28,R*.1,-.5,0,2.2);cx.stroke()}
  cx.restore()}
-function loop(now){const dt=Math.min(.033,(now-lastT)/1000);lastT=now;step(dt/2);step(dt/2);draw(now/1000);requestAnimationFrame(loop)}
+function loop(now){requestAnimationFrame(loop);try{const dt=Math.min(.033,(now-lastT)/1000);lastT=now;step(dt/2);step(dt/2);draw(now/1000);}catch(err){console.warn(err)}}
 
 /* ---------- sounds (soft squish, crunchy crackle, pop) ---------- */
 let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}

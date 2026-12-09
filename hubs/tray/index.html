@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../../scope.js?v=farm12"></script>
+<script src="../../scope.js?v=farm13"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sensory Tray · Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -49,6 +49,8 @@ input[type=text]{font:inherit;border:2px solid var(--line);border-radius:10px;pa
  </section>
  <aside class="side" id="side"></aside>
 </div>
+<script src="../../config.js?v=farm13"></script>
+<script src="../shared/vsset.js?v=farm13"></script>
 <script src="../shared/sensory.js"></script>
 <script>
 "use strict";
@@ -68,12 +70,12 @@ const MATS={
  snow:{n:"Snow",e:"❄️",base:"#f4f9ff",dark:"#a9c3dd",lite:"#ffffff",grain:"snow",snd:[2600,.3]},
  cream:{n:"Shaving cream",e:"🧴",base:"#fbfbff",dark:"#d7dbe8",lite:"#ffffff",grain:"cream",snd:[600,.3]},
  water:{n:"Water",e:"💧",base:"#5cc4f0",dark:"#2b8fc4",lite:"#bfeaff",grain:"water",snd:[500,.4]}};
-const TREAS={gems:{n:"Gems",e:"💎",l:["💎","💍","🔮","⭐","🪙","👑"]},dinos:{n:"Dinosaurs",e:"🦕",l:["🦕","🦖","🥚","🦴","🌿"]},farm:{n:"Farm animals",e:"🐮",l:["🐮","🐷","🐔","🐑","🐴","🐐","🦆","🐰"]},
+const TREAS={holiday:{n:"Holiday",e:"🎄",l:["🎁","🔔","⭐","🍪","🦌","⛄","🎅","🧦"]},gems:{n:"Gems",e:"💎",l:["💎","💍","🔮","⭐","🪙","👑"]},dinos:{n:"Dinosaurs",e:"🦕",l:["🦕","🦖","🥚","🦴","🌿"]},farm:{n:"Farm animals",e:"🐮",l:["🐮","🐷","🐔","🐑","🐴","🐐","🦆","🐰"]},
  veg:{n:"Veggies",e:"🥕",l:["🥕","🥔","🧅","🌽","🍅","🥒","🍠"]},bugs:{n:"Bugs",e:"🐞",l:["🐞","🐛","🐜","🐝","🪲","🐌","🪱"]},sea:{n:"Sea things",e:"🐚",l:["🐚","🦀","⭐","🐠","🦑","🐙"]},
  letters:{n:"Letters",e:"🔤",l:"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),txt:1},numbers:{n:"Numbers",e:"🔢",l:"0123456789".split(""),txt:1}};
 const TOOLS={finger:["✋","Finger"],rake:["🪮","Rake"],stamp:["⭐","Stamp"],dig:["🪏","Dig"],toy:["🚜","Toys"],plant:["🌱","Plant"]};
 const STAMPS={hand:"✋",paw:"🐾",hoof:"🐴",chick:"🐔",star:"⭐",heart:"❤️",tire:"🛞",shell:"🐚",leaf:"🍃",flower:"🌸"};
-const TOYS=["🚜","🚚","🐄","🐖","🐓","🐕","🦖","🐢","🦆","🚗"];
+const TOYS=["🛷","🦌","⛄","🚜","🚚","🐄","🐖","🐓","🐕","🦖","🐢","🦆","🚗"];
 const COLS=["rainbow","#ff5e7e","#ff9f43","#ffe14d","#58c96b","#4d96ff","#9b6fd1","#c9a7ff","#2bb3a3"];
 const DEF={name:"My tray",mat:"sand",col:"rainbow",treas:"gems",count:6,tool:"finger",stamp:"paw",toy:"🚜",trace:"",grow:"🥕",tray:"#4d96ff"};
 const PRESETS={
@@ -87,6 +89,7 @@ const PRESETS={
  water:{name:"Water play",desc:"Scoop the sea things out",mat:"water",treas:"sea",count:6,tool:"finger",tray:"#2bb3a3"},
  cream:{name:"Shaving cream writing",desc:"Trace letters in the foam",mat:"cream",treas:"gems",count:0,tool:"finger",trace:"ABC",tray:"#ff5e9b"},
  kinetic:{name:"Purple kinetic sand",desc:"Rake rows and stamp paws",mat:"kinetic",col:"#c9a7ff",treas:"bugs",count:4,tool:"rake",tray:"#1d1626"}};
+if(window.VS&&VS.holiday&&VS.holiday())Object.assign(PRESETS,{northpole:{name:"North Pole dig",desc:"Find presents in the snow",mat:"snow",treas:"holiday",count:6,tool:"dig",tray:"#e2453c"},sleigh:{name:"Sleigh tracks",desc:"Drive the sleigh through the snow",mat:"snow",treas:"holiday",count:3,tool:"toy",toy:"🛷",tray:"#58c96b"},cookies:{name:"Cookie stamps",desc:"Stamp stars in gingerbread dough",mat:"kinetic",col:"#b5763c",treas:"holiday",count:3,tool:"stamp",stamp:"star",tray:"#e2453c"}});
 let S=Object.assign({},DEF);
 try{const h=location.hash.match(/c=([^&]+)/);if(h)S=Object.assign(S,JSON.parse(decodeURIComponent(escape(atob(h[1].replace(/-/g,"+").replace(/_/g,"/"))))))}catch(e){}
 try{if(!location.hash&&localStorage.getItem("vs:trayNow"))S=Object.assign(S,JSON.parse(localStorage.getItem("vs:trayNow")))}catch(e){}
@@ -173,7 +176,7 @@ function draw(t){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,Wc,Hc);const 
  for(const p of pops){cx.save();cx.globalAlpha=p.t;cx.font=`${Math.round(18+20*(1-p.t))}px ${EF}`;cx.textAlign="center";cx.fillText("✨",x+p.x-26,y+p.y-24-20*(1-p.t));cx.fillText("✨",x+p.x+26,y+p.y-30-20*(1-p.t));cx.restore()}
  /* inner shadow */
  cx.restore();cx.save();trayPath(cx,x,y,w,h,r);cx.clip();cx.lineWidth=18;cx.strokeStyle="rgba(0,0,0,.18)";cx.filter="blur(8px)";trayPath(cx,x,y,w,h,r);cx.stroke();cx.restore()}
-let lastT=performance.now();function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;ripples=ripples.filter(r=>(r.r+=dt*60,(r.t-=dt*.7)>0));pops=pops.filter(p=>(p.t-=dt*.8)>0);draw(now/1000);requestAnimationFrame(loop)}
+let lastT=performance.now();function loop(now){requestAnimationFrame(loop);try{const dt=Math.min(.05,(now-lastT)/1000);lastT=now;ripples=ripples.filter(r=>(r.r+=dt*60,(r.t-=dt*.7)>0));pops=pops.filter(p=>(p.t-=dt*.8)>0);draw(now/1000);}catch(err){console.warn(err)}}
 
 /* ---------- sounds ---------- */
 let AC=null,sound=true;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC};
