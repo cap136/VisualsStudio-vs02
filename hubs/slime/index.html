@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../../scope.js?v=farm13"></script>
+<script src="../../scope.js?v=farm14"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Slime · Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -59,8 +59,10 @@ input[type=text]{font:inherit;border:2px solid var(--line);border-radius:10px;pa
  </section>
  <aside class="side" id="side"></aside>
 </div>
-<script src="../../config.js?v=farm13"></script>
-<script src="../shared/vsset.js?v=farm13"></script>
+<script src="../../config.js?v=farm14"></script>
+<script src="../shared/vsset.js?v=farm14"></script>
+<script src="../shared/album.js?v=farm14" data-tdalbum="1"></script>
+<script src="../shared/themes.js?v=farm14"></script>
 <script src="../shared/sensory.js"></script>
 <script>
 "use strict";
@@ -164,6 +166,7 @@ function draw(t){const T=TYPES[S.type]||TYPES.glossy;cx.setTransform(DPR,0,0,DPR
   if(m.k==="foam"){cx.fillStyle=m.c;cx.beginPath();cx.arc(0,0,3.2,0,7);cx.fill();cx.strokeStyle="rgba(0,0,0,.08)";cx.stroke()}
   else if(m.k==="sequins"){cx.scale(1,.6);cx.fillStyle=m.c;cx.beginPath();cx.arc(0,0,4.5,0,7);cx.fill();cx.fillStyle="rgba(255,255,255,.6)";cx.beginPath();cx.arc(-1.5,-1.5,1.5,0,7);cx.fill()}
   else if(m.k==="stars"){cx.fillStyle="#ffd23f";cx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?2.8:6.5;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.fill()}
+  else if(m.k==="charms"&&window.VSThemes&&VSThemes.isPic(m.e)){VSThemes.draw(cx,m.e,26)}
   else if(m.k==="charms"){cx.font='22px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';cx.textAlign="center";cx.textBaseline="middle";cx.globalAlpha=T.alpha<1?.9:1;cx.fillText(m.e,0,0)}
   cx.restore()}
  /* pokes */
@@ -222,8 +225,8 @@ function side(){const T=TYPES[S.type]||TYPES.glossy,mx=S.mix||{};
  $("#side").innerHTML=`<h3>Kind of slime</h3><div class="opts">${Object.entries(TYPES).map(([k,t])=>`<button data-type="${k}" aria-pressed="${S.type===k}">${t.e} ${t.n}<small>${t.d}</small></button>`).join("")}</div>
  <h3>Colors</h3><div class="note">Main color</div>${sw(COLS,S.c1,"c1")}<div class="note">Swirl color</div>${sw(COLS,S.c2,"c2",1)}<div class="note">Second swirl</div>${sw(COLS,S.c3,"c3",1)}
  <div class="row"><button class="btn sm" id="unmix">↺ Un-mix the swirl</button></div>
- <h3>Mix-ins</h3>${Object.entries(MIX).map(([k,m])=>`<div class="add ${mx[k]?"on":""}"><span class="e">${k==="charms"?esc(S.charm||m.e):m.e}</span><b>${m.n}</b><div class="step"><button data-dn="${k}" aria-label="Less ${m.n}">−</button><span>${mx[k]||0}</span><button data-up="${k}" aria-label="More ${m.n}">＋</button></div></div>`).join("")}
- ${mx.charms?`<div class="note">Charm</div><div class="row" style="gap:3px">${CHARMS.map(e=>`<button class="btn sm" data-charm="${e}" aria-pressed="${S.charm===e}" style="font-size:18px;padding:1px 5px">${e}</button>`).join("")}</div>`:""}
+ <h3>Mix-ins</h3>${Object.entries(MIX).map(([k,m])=>`<div class="add ${mx[k]?"on":""}"><span class="e">${k==="charms"?(window.VSThemes?VSThemes.chip(S.charm||m.e):esc(S.charm||m.e)):m.e}</span><b>${m.n}</b><div class="step"><button data-dn="${k}" aria-label="Less ${m.n}">−</button><span>${mx[k]||0}</span><button data-up="${k}" aria-label="More ${m.n}">＋</button></div></div>`).join("")}
+ ${mx.charms?`<div class="note">Charm</div><div class="row" style="gap:3px">${CHARMS.map(e=>`<button class="btn sm" data-charm="${esc(e)}" aria-pressed="${S.charm===e}" style="font-size:18px;padding:1px 5px">${window.VSThemes?VSThemes.chip(e):e}</button>`).join("")}</div>`:""}
  <h3>Play surface</h3><div class="row">${Object.entries(MATS).map(([k,[n,e]])=>`<button class="btn sm" data-mat="${k}" aria-pressed="${mat===k}">${e} ${n}</button>`).join("")}</div>
 
  <h3>Make it for real</h3>${recipe}`;
@@ -246,6 +249,8 @@ function randomSlime(){const mix={},keys=Object.keys(MIX);for(let i=0;i<1+Math.f
 const SHELL=VSShell({title:"Slime",icon:"🫠",savedKey:"vs:slimes",presets:PRESETS,
  emoji:p=>(TYPES[p.type]||{e:"🫠"}).e,chips:p=>[p.c1,p.c2,p.c3].filter(c=>c&&c!=="none"),
  load:o=>{S=o;mixT=0;meltF=0;changed(true)},current:()=>S,random:randomSlime,named:n=>{S.name=n;save();$("#sName").textContent="🫠 "+n}});
+/* 🖼️ pictures from My themes can be charms */
+if(window.VSThemes)VSThemes.load().then(ts=>{const add=[];ts.forEach(t=>t.pics.forEach(p=>add.push(p.src)));if(!add.length)return;CHARMS.push(...add);VSThemes.preload(add).then(()=>side())});
 </script>
 </body>
 </html>

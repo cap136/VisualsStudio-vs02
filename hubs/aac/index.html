@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Talk (AAC) · Visuals Studio</title>
-<script src="../../scope.js?v=farm13"></script>
+<script src="../../scope.js?v=farm14"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-<script src="../../config.js?v=farm13"></script>
-<script src="../shared/vsset.js?v=farm13"></script>
-<script src="../../pics.js?v=farm13"></script>
+<script src="../../config.js?v=farm14"></script>
+<script src="../shared/vsset.js?v=farm14"></script>
+<script src="../../pics.js?v=farm14"></script>
+<script src="../shared/themes.js?v=farm14"></script>
 <style>
 :root{--ink:#1d1626;--mute:#6b6478;--line:#e4dcef;--soft:#f6f1fb;--acc:#ffcf3f}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -207,6 +208,7 @@ function side(){const P=B.pages[page]||[],k=P[selI];
  $("#side").innerHTML=ed+`
  <h3>📏 Level</h3><p class="note">Hidden words keep their spots, so nothing moves when you add more.</p><div class="lvl">${[1,2,3].map(l=>`<button data-lv="${l}" aria-pressed="${(B.level||3)===l}">Level ${l}</button>`).join("")}</div>
  <h3>🔲 Board size</h3><div class="row">${SIZES.map(([c,r])=>`<button class="btn sm" data-sz="${c}x${r}" aria-pressed="${B.cols===c&&B.rows===r}">${c}×${r}</button>`).join("")}</div>
+ <h3>🖼️ Make a board from a theme</h3><div id="thList" class="row"><span class="note">Loading your themes…</span></div>
  <h3>✨ Pictures</h3><button class="btn sm" id="allSym">🔎 Use picture symbols for every word</button><p class="note">Picture symbols by ARASAAC. Emoji stay for any word without a match.</p>
  <h3>🔊 Voice</h3><label class="f">Voice<select id="vc"><option value="">Default</option>${VOICES.map(v=>`<option ${OPT.voice===v.name?"selected":""}>${esc(v.name)}</option>`).join("")}</select></label>
  <div class="row"><span class="note" style="margin:0">Slow</span><input type="range" id="rt" min=".6" max="1.4" step=".1" value="${OPT.rate}" style="flex:1"><span class="note" style="margin:0">Fast</span></div>
@@ -229,6 +231,10 @@ function side(){const P=B.pages[page]||[],k=P[selI];
  E.querySelectorAll("[data-sz]").forEach(b=>b.onclick=()=>{const [c,r]=b.dataset.sz.split("x").map(Number);resize(c,r);re()});
  E.querySelector("#allSym").onclick=async e=>{if(!window.TDPics||!TDPics.autoFind)return;const bt=e.target;bt.disabled=true;let n=0;const all=[];for(const id in B.pages)B.pages[id].forEach(k=>k&&all.push(k));
   for(const k of all){if(TDPics.isImg&&TDPics.isImg(k.p))continue;bt.textContent=`Finding… ${++n} of ${all.length}`;const u=await TDPics.autoFind(k.w);if(u)k.p=u}bt.disabled=false;re()};
+ if(window.VSThemes)VSThemes.load().then(ts=>{const el=E.querySelector("#thList");if(!el)return;const ok=ts.filter(t=>t.pics.length);
+  el.innerHTML=ok.length?ok.map(t=>`<button class="btn sm" data-thb="${t.id}">${esc(t.emoji||"🖼️")} ${esc(t.name)} (${t.pics.length})</button>`).join("")+`<p class="note" style="width:100%">Makes a new board with a button for each picture. Save the one you have first if you want to keep it.</p>`:`<span class="note">No themes yet. Make one in the 🖼️ My themes tab.</span>`;
+  el.querySelectorAll("[data-thb]").forEach(b=>b.onclick=()=>{const t=ok.find(x=>x.id===b.dataset.thb);const n=t.pics.length,sz=SIZES.find(([c,r])=>c*r>=n)||SIZES[SIZES.length-1];
+   B=mkBoard(t.name,"From My themes",sz[0],sz[1],t.pics.map(p=>K(p.name||"picture",p.src,"noun",1)),{},3);page="core";selI=-1;re()})});
  E.querySelector("#vc").onchange=e=>{OPT.voice=e.target.value;saveOpt();say("Hello")};E.querySelector("#rt").onchange=e=>{OPT.rate=+e.target.value;saveOpt();say("Hello")};
  E.querySelector("#se").onchange=e=>{OPT.speakEach=e.target.checked;saveOpt()};E.querySelector("#ah").onchange=e=>{OPT.autoHome=e.target.checked;saveOpt()};
  E.querySelector("#prOne").onclick=()=>printBoards([page]);E.querySelector("#prAll").onclick=()=>printBoards(["core",...Object.keys(B.pages).filter(id=>id!=="core"&&(B.pages.core||[]).some(k=>k&&k.f===id))])}

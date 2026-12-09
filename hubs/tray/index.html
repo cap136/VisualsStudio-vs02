@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../../scope.js?v=farm13"></script>
+<script src="../../scope.js?v=farm14"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sensory Tray · Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -49,8 +49,10 @@ input[type=text]{font:inherit;border:2px solid var(--line);border-radius:10px;pa
  </section>
  <aside class="side" id="side"></aside>
 </div>
-<script src="../../config.js?v=farm13"></script>
-<script src="../shared/vsset.js?v=farm13"></script>
+<script src="../../config.js?v=farm14"></script>
+<script src="../shared/vsset.js?v=farm14"></script>
+<script src="../shared/album.js?v=farm14" data-tdalbum="1"></script>
+<script src="../shared/themes.js?v=farm14"></script>
 <script src="../shared/sensory.js"></script>
 <script>
 "use strict";
@@ -113,7 +115,7 @@ function fresh(){rs=Math.floor(Math.random()*1e6)+1;found=0;ripples=[];plants=[]
  if(M.grain!=="water")drawHidden(fx);
  /* the material */
  paintMat();toys=[];save();msg()}
-function drawHidden(c){for(const h of hidden){c.save();c.translate(h.x,h.y);c.rotate(h.a);if(h.txt){c.font="900 40px Fredoka,Nunito,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillStyle=["#e2453c","#4d96ff","#58c96b","#9b6fd1","#ff9f43"][h.it.charCodeAt(0)%5];c.strokeStyle="#fff";c.lineWidth=4;c.strokeText(h.it,0,0);c.fillText(h.it,0,0)}
+function drawHidden(c){for(const h of hidden){c.save();c.translate(h.x,h.y);c.rotate(h.a);if(window.VSThemes&&VSThemes.isPic(h.it)){VSThemes.draw(c,h.it,44);c.restore();continue}if(h.txt){c.font="900 40px Fredoka,Nunito,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillStyle=["#e2453c","#4d96ff","#58c96b","#9b6fd1","#ff9f43"][h.it.charCodeAt(0)%5];c.strokeStyle="#fff";c.lineWidth=4;c.strokeText(h.it,0,0);c.fillText(h.it,0,0)}
  else{c.font=`36px ${EF}`;c.textAlign="center";c.textBaseline="middle";c.fillText(h.it,0,0)}c.restore()}}
 const shade=(h,t)=>{const n=parseInt(String(h).slice(1),16),C=[n>>16,n>>8&255,n&255].map(v=>Math.round(t>0?v+(255-v)*t:v*(1+t)));return "#"+C.map(v=>v.toString(16).padStart(2,"0")).join("")};
 const HUES=["#ff5e7e","#ff9f43","#ffe14d","#58c96b","#4d96ff","#9b6fd1"];
@@ -160,7 +162,7 @@ function draw(t){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,Wc,Hc);const 
  cx.save();trayPath(cx,x-10,y-10,w+20,h+20,r+8);cx.fillStyle=S.tray;cx.fill();cx.fillStyle="rgba(255,255,255,.25)";trayPath(cx,x-10,y-10,w+20,8,r);cx.restore();
  cx.save();trayPath(cx,x,y,w,h,r);cx.clip();cx.drawImage(floor,x,y,w,h);
  if(M.grain==="water"){/* water: things wobble under it */
-  for(const hd of hidden){if(hd.found)continue;cx.save();cx.translate(x+hd.x+Math.sin(t*1.5+hd.x)*2,y+hd.y+Math.cos(t*1.2+hd.y)*2);cx.rotate(hd.a+Math.sin(t+hd.y)*.05);cx.globalAlpha=.85;if(hd.txt){cx.font="900 40px Fredoka,Nunito,sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle="#fff";cx.fillText(hd.it,0,0)}else{cx.font=`36px ${EF}`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(hd.it,0,0)}cx.restore()}
+  for(const hd of hidden){if(hd.found)continue;cx.save();cx.translate(x+hd.x+Math.sin(t*1.5+hd.x)*2,y+hd.y+Math.cos(t*1.2+hd.y)*2);cx.rotate(hd.a+Math.sin(t+hd.y)*.05);cx.globalAlpha=.85;if(window.VSThemes&&VSThemes.isPic(hd.it)){VSThemes.draw(cx,hd.it,44);cx.restore();continue}if(hd.txt){cx.font="900 40px Fredoka,Nunito,sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle="#fff";cx.fillText(hd.it,0,0)}else{cx.font=`36px ${EF}`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(hd.it,0,0)}cx.restore()}
   const g=cx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,"rgba(120,210,250,.55)");g.addColorStop(1,"rgba(40,140,200,.6)");cx.fillStyle=g;cx.fillRect(x,y,w,h);
   cx.strokeStyle="rgba(255,255,255,.35)";cx.lineWidth=2;for(let i=0;i<8;i++){const yy=y+((i*97+t*14)%h);cx.beginPath();for(let xx=0;xx<=w;xx+=12)cx.lineTo(x+xx,yy+Math.sin(xx/30+t*2+i)*3);cx.stroke()}
   for(const rp of ripples){cx.strokeStyle=`rgba(255,255,255,${.7*rp.t})`;cx.lineWidth=2.5;cx.beginPath();cx.arc(x+rp.x,y+rp.y,rp.r,0,7);cx.stroke()}}
@@ -221,7 +223,7 @@ function side(){const M=MATS[S.mat];
  $("#side").innerHTML=`<h3>Fill the tray with</h3><div class="opts">${Object.entries(MATS).map(([k,m])=>`<button data-mat="${k}" aria-pressed="${S.mat===k}">${m.e} ${m.n}</button>`).join("")}</div>
  ${M.color?`<div class="note" style="margin-top:6px">Color</div><div class="sw">${COLS.map(c=>`<button data-col="${c}" class="${c==="rainbow"?"rb":""}" style="${c!=="rainbow"?"background:"+c:""}" aria-pressed="${S.col===c}"></button>`).join("")}</div>`:""}
  <div class="note" style="margin-top:6px">Tray color</div><div class="sw">${["#4d96ff","#e2453c","#58c96b","#ffd23f","#9b6fd1","#ff5e9b","#8a5a3c","#1d1626"].map(c=>`<button data-tray="${c}" style="background:${c}" aria-pressed="${S.tray===c}"></button>`).join("")}</div>
- <h3>Hide things to find</h3><div class="opts">${Object.entries(TREAS).map(([k,t])=>`<button data-treas="${k}" aria-pressed="${S.treas===k}">${t.e} ${t.n}</button>`).join("")}</div>
+ <h3>Hide things to find</h3><div class="opts">${Object.entries(TREAS).map(([k,t])=>`<button data-treas="${k}" aria-pressed="${S.treas===k}">${esc(t.e)} ${esc(t.n)}</button>`).join("")}</div>
  <div class="row" style="margin-top:6px"><span class="note" style="margin:0">How many</span><div class="step"><button data-cn="-1" aria-label="Fewer">−</button><span>${S.count}</span><button data-cn="1" aria-label="More">＋</button></div><button class="btn sm" id="rehide">🔀 Hide them again</button></div>
  ${S.tool==="stamp"?`<h3>Stamp</h3><div class="emo">${Object.entries(STAMPS).map(([k,e])=>`<button data-stamp="${k}" aria-pressed="${S.stamp===k}">${e}</button>`).join("")}</div>`:""}
  ${S.tool==="toy"?`<h3>Toys</h3><div class="emo">${TOYS.map(e=>`<button data-toy="${e}" aria-pressed="${S.toy===e}">${e}</button>`).join("")}</div><p class="note">Vehicles leave tire tracks. Animals leave footprints.</p><button class="btn sm" id="clrToys">Put the toys away</button>`:""}
@@ -249,6 +251,9 @@ function randomTray(){const mat=pickR(Object.keys(MATS));let tool=pickR(Object.k
 const SHELL=VSShell({title:"Sensory tray",icon:"🏖️",savedKey:"vs:trays",presets:PRESETS,
  emoji:p=>(MATS[p.mat]||{e:"🏖️"}).e,chips:p=>[p.tray,MATS[p.mat]&&MATS[p.mat].base].filter(Boolean),
  load:o=>{S=Object.assign({},DEF,o);$("#tName").textContent="🏖️ "+(S.name||"Sensory tray");fresh();tools();side()},current:()=>S,random:randomTray,named:n=>{S.name=n;save();$("#tName").textContent="🏖️ "+n}});
+/* 🖼️ My themes become things to hide */
+if(window.VSThemes)VSThemes.load().then(ts=>{const all=[];ts.forEach(t=>{if(t.pics.length){TREAS["th:"+t.id]={n:t.name,e:t.emoji||"🖼️",l:t.pics.map(p=>p.src)};all.push(...t.pics.map(p=>p.src))}});
+ VSThemes.preload(all).then(()=>{if(String(S.treas).startsWith("th:")&&TREAS[S.treas])fresh();side()})});
 </script>
 </body>
 </html>

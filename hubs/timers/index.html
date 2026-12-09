@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" data-share="1">
 <head>
-<meta charset="utf-8"><script src="../../scope.js?v=farm13"></script>
-<script src="../../swap.js?v=farm13"></script>
+<meta charset="utf-8"><script src="../../scope.js?v=farm14"></script>
+<script src="../../swap.js?v=farm14"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-<script src="../../config.js?v=farm13"></script>
-<script src="../shared/vsset.js?v=farm13"></script>
-<script src="../../pics.js?v=farm13"></script>
-<script src="../shared/daywheel.js?v=farm13"></script>
-<script src="../shared/timers.js?v=farm13"></script>
+<script src="../../config.js?v=farm14"></script>
+<script src="../shared/vsset.js?v=farm14"></script>
+<script src="../shared/themes.js?v=farm14"></script>
+<script src="../../pics.js?v=farm14"></script>
+<script src="../shared/daywheel.js?v=farm14"></script>
+<script src="../shared/timers.js?v=farm14"></script>
 <style>
 /* Visuals Studio (was Timer Studio): build visual timers and routines once, use them everywhere.
    ?run=ID opens one timer full screen (add &lock=1 to hide the Studio link). */
@@ -157,6 +158,7 @@ body.btmode #vPv,body.btmode #ed,body.btmode #visSide,body.btmode #cbSide,body.b
 .cbcards{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.12in}.cbcards .pc-s{aspect-ratio:1}
 .L-cbc{--pic:3in;--fs:22pt;--hs:16pt}
 .pp.bw img,.pp.bw .tdpic-emoji{filter:grayscale(1) contrast(1.15)}.pp.bw .pc-t{background:#fff;border:2px solid #1d1626}.pp.bw .pc-num{color:#1d1626}
+.cbt img.tdpic{width:34px;height:34px;object-fit:contain;display:block;margin:0 auto}
 </style>
 </head>
 <body>
@@ -587,6 +589,8 @@ const CBANK_C={"Activities":"✏️ Work|📖 Read|🧮 Math|✍️ Write|🎨 A
  "Places":"🏫 School|🏠 Home|🚌 Bus|🍽️ Cafeteria|📚 Library|🏥 Nurse|🛝 Playground|🚗 Car|🛒 Store|🌳 Park|🏊 Pool|🎒 Cubby"};
 const CBANK=Object.assign({},window.VS&&VS.pack()==="farm"?CBANK_F:CBANK_C,window.VS&&VS.holiday&&VS.holiday()?{"🎄 Holiday":"🎄 Tree|🎅 Santa|🦌 Reindeer|⛄ Snowman|🎁 Present|🍪 Cookie|🕎 Menorah|🧦 Stocking|🔔 Bell|⭐ Star|❄️ Snow|🛷 Sled|🧣 Scarf|🧤 Mittens|☕ Cocoa|🎶 Songs"}:{});
 let CB=null,cbAct=0,cbGrp=Object.keys(CBANK)[0],cbSym=false;
+/* 🖼️ My themes show up as picture groups */
+if(window.VSThemes)VSThemes.load().then(ts=>{let any=0;ts.forEach(t=>{if(t.pics.length){CBANK["🖼️ "+t.name]=t.pics.map(p=>p.src+" "+(p.name||"").replace(/\|/g," ")).join("|");any=1}});if(any&&document.body.classList.contains("cbmode"))cbDraw()});
 const CBP={layout:"full",copies:1,bw:false,cut:false,nameLine:false,per:3};
 const CBMAX={ch:9,cards:12};
 function cbNew(type,cnt){const old=CB&&CB.slots||[];const n=CBMAX[type]?Math.max(2,Math.min(CBMAX[type],cnt||(CB&&CB.type===type?old.length:CBT[type][2]))):CBT[type][2];CB={type,title:CB&&CB.title||"",heads:CB&&CB.heads||["First","Then","Next"],slots:Array.from({length:n},(_,i)=>old[i]||{pic:"",what:""})};if(cbAct>=n)cbAct=0}
@@ -617,7 +621,7 @@ function cbDraw(){
   <div class="grp"><h4>Picture bank <span class="note" style="font-weight:700">· tap one to fill the next box</span></h4>
    <div class="famchips">${Object.keys(CBANK).map(g=>`<button data-cbg="${esc(g)}" aria-pressed="${g===cbGrp}">${esc(g)}</button>`).join("")}</div>
    <div class="seg" style="margin:0 0 6px"><button data-cbsym="0" aria-pressed="${!cbSym}">😀 Emoji</button><button data-cbsym="1" aria-pressed="${cbSym}">🔣 Picture symbols</button></div>
-   <div class="cbbank">${CBANK[cbGrp].split("|").map(x=>{const [e,...w]=x.split(" ");return `<button class="cbt" data-cbb="${esc(x)}"><span>${e}</span>${esc(w.join(" "))}</button>`}).join("")}</div>
+   <div class="cbbank">${CBANK[cbGrp].split("|").map(x=>{const [e,...w]=x.split(" ");return `<button class="cbt" data-cbb="${esc(x)}"><span>${window.TDPics&&TDPics.isImg&&TDPics.isImg(e)?TDPics.html(e,"tdpic"):e}</span>${esc(w.join(" "))}</button>`}).join("")}</div>
    <div class="row" style="margin-top:6px"><button class="btn sm" id="cbFind">🔎 Find any picture, photo or album picture</button></div></div>
   <div class="grp"><h4>Print</h4>${t==="cards"?"":`<div class="seg" style="margin-bottom:6px">${[["full","📄 Full page"],["half","✂️ Half page"],["cards","🃏 4 per page"]].map(([k,n])=>`<button data-cbl="${k}" aria-pressed="${CBP.layout===k}">${n}</button>`).join("")}</div>`}
    <div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:6px">Copies<input type="number" id="cbCopies" min="1" max="30" value="${CBP.copies}" style="width:70px"></label>
@@ -660,7 +664,7 @@ $("#cbPrint").onclick=()=>{if(!CB.slots.some(s=>s.pic||s.what)){$("#cbMsg").text
 /* ---------- tabs (pages) and ⚙️ Settings ---------- */
 let VSS=window.VS?VS.get():{pages:[{id:"vis",show:true,builtin:true,name:"My visuals",emoji:"🎨"}],pack:"classroom",hideFam:[],hideBank:[]};
 let curMode="vis",pinOK=false,setMsg="";
-const SHORT={vis:"My visuals",cb:"Choice Boards",sb:"Sensory Break",aac:"Talk (AAC)",pdf:"PDF Tools"};
+const SHORT={vis:"My visuals",cb:"Choice Boards",sb:"Sensory Break",aac:"Talk (AAC)",th:"My themes",pdf:"PDF Tools"};
 function modeOf(p){return ["vis","cb"].includes(p.id)?p.id:(p.id==="pdf"||(!p.builtin&&p.open==="tab"))?null:"pg:"+p.id}
 function tabName(p){const b=window.VS&&VS.BUILTIN.find(x=>x.id===p.id);return p.builtin&&b&&p.name===b.name?(SHORT[p.id]||p.name):p.name}
 function renderModes(){const P=VSS.pages.filter(p=>p.show);
@@ -729,7 +733,7 @@ function drawSettings(){const S=VSS,t=VS.terms();
  B.querySelector("#sReset").onclick=()=>{VS.reset();VSS=VS.get();pinOK=false;setMsg="Back to this site's settings.";applyLook();drawSettings()}}
 function confirmSwap(){return window.confirm("Replace the timers in your list with the starter set? Timers you made will be removed from this list.")}
 function setMode(m){if(m==="set"&&false)return;curMode=m;const B=document.body;B.classList.toggle("cbmode",m==="cb");B.classList.toggle("btmode",m==="bt");B.classList.toggle("pgmode",m.startsWith("pg:"));B.classList.toggle("setmode",m==="set");
- if(m==="bt"&&!$("#btBox iframe"))$("#btBox").innerHTML=`<iframe src="../bottle/?embed=1&v=farm13" title="Sensory bottle builder" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
+ if(m==="bt"&&!$("#btBox iframe"))$("#btBox").innerHTML=`<iframe src="../bottle/?embed=1&v=farm14" title="Sensory bottle builder" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
  if(m.startsWith("pg:"))drawPage(m.slice(3));if(m==="set")drawSettings();
  document.querySelectorAll("#modes [data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));$("#setBtn").setAttribute("aria-pressed",m==="set");if(m==="cb")cbDraw()}
 applyLook();$("#setBtn").onclick=()=>setMode(curMode==="set"?(modeOf(VSS.pages.find(p=>p.show&&modeOf(p))||{id:"vis"})):"set");

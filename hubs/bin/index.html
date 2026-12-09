@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../../scope.js?v=farm13"></script>
+<script src="../../scope.js?v=farm14"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sensory Bin · Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -47,8 +47,10 @@ input[type=range]{width:100%}
  </section>
  <aside class="side" id="side"></aside>
 </div>
-<script src="../../config.js?v=farm13"></script>
-<script src="../shared/vsset.js?v=farm13"></script>
+<script src="../../config.js?v=farm14"></script>
+<script src="../shared/vsset.js?v=farm14"></script>
+<script src="../shared/album.js?v=farm14" data-tdalbum="1"></script>
+<script src="../shared/themes.js?v=farm14"></script>
 <script src="../shared/sensory.js"></script>
 <script>
 "use strict";
@@ -166,7 +168,7 @@ function bg(c){const b=S.bg;c.fillStyle=b==="grass"?"#cdeefe":b==="barn"?"#b5432
 function poly(c,P0){c.beginPath();P0.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]))}
 function binStyle(){return({tub:{fill:"rgba(220,240,255,.35)",line:"#8fb3cf",lip:"#5b8def"},metal:{fill:"rgba(200,205,212,.32)",line:"#8a929c",lip:"#aeb5bd",ribs:1},crate:{fill:"rgba(222,184,135,.28)",line:"#a0743f",lip:"#c08a55",slats:1},bowl:{fill:"rgba(255,220,235,.3)",line:"#e27ea6",lip:"#ff5e9b"},table:{fill:"rgba(200,235,255,.3)",line:"#4d96ff",lip:"#ffd23f",legs:1}})[S.bin]||{fill:"rgba(220,240,255,.35)",line:"#8fb3cf",lip:"#5b8def"}}
 function drawP(c,p,t){c.save();c.translate(p.x,p.y);
- if(p.toy){c.rotate(p.a*.2);if(p.txt){c.font="900 26px Fredoka,Nunito,sans-serif";c.textAlign="center";c.textBaseline="middle";c.lineWidth=4;c.strokeStyle="#fff";c.strokeText(p.e,0,0);c.fillStyle=["#e2453c","#4d96ff","#58c96b","#9b6fd1","#ff9f43"][p.e.charCodeAt(0)%5];c.fillText(p.e,0,0)}else{c.font=`24px ${EF}`;c.textAlign="center";c.textBaseline="middle";c.fillText(p.e,0,1)}c.restore();return}
+ if(p.toy){c.rotate(p.a*.2);if(window.VSThemes&&VSThemes.isPic(p.e)){VSThemes.draw(c,p.e,30);c.restore();return}if(p.txt){c.font="900 26px Fredoka,Nunito,sans-serif";c.textAlign="center";c.textBaseline="middle";c.lineWidth=4;c.strokeStyle="#fff";c.strokeText(p.e,0,0);c.fillStyle=["#e2453c","#4d96ff","#58c96b","#9b6fd1","#ff9f43"][p.e.charCodeAt(0)%5];c.fillText(p.e,0,0)}else{c.font=`24px ${EF}`;c.textAlign="center";c.textBaseline="middle";c.fillText(p.e,0,1)}c.restore();return}
  const k=p.F.kind;c.rotate(p.a);
  if(k==="rice"){c.fillStyle=p.col;c.beginPath();c.ellipse(0,0,p.r*1.35,p.r*.6,0,0,7);c.fill()}
  else if(k==="corn"){c.fillStyle=p.col;c.beginPath();c.ellipse(0,0,p.r,p.r*.85,0,0,7);c.fill();c.fillStyle="rgba(255,255,255,.45)";c.beginPath();c.arc(-p.r*.3,-p.r*.3,p.r*.35,0,7);c.fill()}
@@ -190,7 +192,7 @@ function draw(t){const c=cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width
  /* the found basket */
  c.fillStyle="#c08a55";poly(c,[[BASK.x0,BASK.y0],[BASK.x0+4,BASK.y1],[BASK.x1-4,BASK.y1],[BASK.x1,BASK.y0]]);c.closePath();c.fill();c.strokeStyle="#8a5a2c";c.lineWidth=2;for(let y=BASK.y0+8;y<BASK.y1;y+=8){c.beginPath();c.moveTo(BASK.x0+2,y);c.lineTo(BASK.x1-2,y);c.stroke()}
  c.font="900 9px Nunito,sans-serif";c.fillStyle="#5a3a1a";c.textAlign="center";c.fillText("FOUND",(BASK.x0+BASK.x1)/2,BASK.y0-4);
- found.forEach((e,i)=>{c.font=`${/[A-Z0-9]/.test(e)?"900 14px Fredoka,Nunito,sans-serif":"14px "+EF}`;c.textAlign="center";c.fillStyle="#1d1626";c.fillText(e,BASK.x0+10+(i%3)*19,BASK.y0+18+Math.floor(i/3)*14)});
+ found.forEach((e,i)=>{if(window.VSThemes&&VSThemes.isPic(e)){c.save();c.translate(BASK.x0+10+(i%3)*19,BASK.y0+14+Math.floor(i/3)*14);VSThemes.draw(c,e,15);c.restore();return}c.font=`${/[A-Z0-9]/.test(e)?"900 14px Fredoka,Nunito,sans-serif":"14px "+EF}`;c.textAlign="center";c.fillStyle="#1d1626";c.fillText(e,BASK.x0+10+(i%3)*19,BASK.y0+18+Math.floor(i/3)*14)});
  /* pieces */
  for(const p of P)if(!p.held)drawP(c,p,t);
  /* tools in the bin */
@@ -250,7 +252,7 @@ function side(){const F=FILL[S.fill]||FILL.rice;
  <div class="row"><span class="note" style="margin:0">A little</span><input type="range" id="amt" min=".2" max="1" step=".05" value="${S.amount??.6}" style="flex:1" aria-label="How full"><span class="note" style="margin:0">Full</span></div>
  <h3>Water</h3><label class="chk"><input type="checkbox" id="wat" ${S.water?"checked":""}> Add water</label>
  ${S.water?`<div class="sw">${LCOLS.map(c=>`<button data-wcol="${c}" style="background:${c}" aria-pressed="${S.wcol===c}"></button>`).join("")}</div><div class="row"><span class="note" style="margin:0">Low</span><input type="range" id="wlv" min=".2" max=".95" step=".05" value="${S.wlevel}" style="flex:1" aria-label="Water level"><span class="note" style="margin:0">High</span></div>`:""}
- <h3>Hide things to find</h3><div class="opts">${Object.entries(SETS).map(([k,s])=>`<button data-set="${k}" aria-pressed="${S.set===k}">${s.e} ${s.n}</button>`).join("")}</div>
+ <h3>Hide things to find</h3><div class="opts">${Object.entries(SETS).map(([k,s])=>`<button data-set="${k}" aria-pressed="${S.set===k}">${esc(s.e)} ${esc(s.n)}</button>`).join("")}</div>
  <div class="row" style="margin-top:6px"><span class="note" style="margin:0">How many</span><div class="step"><button data-cn="-1" aria-label="Fewer">−</button><span>${S.count}</span><button data-cn="1" aria-label="More">＋</button></div></div>
  <h3>Tools in the bin</h3><div class="row">${Object.entries(TOOLS).map(([k,[n,e]])=>`<label class="chk"><input type="checkbox" data-tl="${k}" ${(S.tools||[]).includes(k)?"checked":""}> ${e} ${n}</label>`).join("")}</div>
  <h3>Where it sits</h3><div class="row">${Object.entries(BGS).map(([k,[n,e]])=>`<button class="btn sm" data-bg="${k}" aria-pressed="${S.bg===k}">${e} ${n}</button>`).join("")}</div>`;
@@ -287,6 +289,9 @@ function quickBind(el,redraw){const re=()=>{save();build();side();redraw()};
 const SHELL=VSShell({title:"Sensory bin",icon:"🧺",savedKey:"vs:bins",presets:PRESETS,quick:quickHTML,quickBind,
  emoji:p=>(FILL[p.fill]||{e:"🧺"}).e,chips:p=>[p.fcol&&p.fcol!=="rainbow"?p.fcol:(FILL[p.fill]||{}).col,p.water?p.wcol:null].filter(c=>c&&c.startsWith("#")),
  load:o=>{S=Object.assign({},DEF,o);$("#bnName").textContent="🧺 "+(S.name||"Sensory bin");build();side();try{SHELL.quick()}catch(e){}},current:()=>S,random:randomBin,named:n=>{S.name=n;save();$("#bnName").textContent="🧺 "+n}});
+/* 🖼️ My themes become sets of things to hide */
+if(window.VSThemes)VSThemes.load().then(ts=>{const all=[];ts.forEach(t=>{if(t.pics.length){SETS["th:"+t.id]={n:t.name,e:t.emoji||"🖼️",l:t.pics.map(p=>p.src)};all.push(...t.pics.map(p=>p.src))}});
+ VSThemes.preload(all).then(()=>{if(String(S.set).startsWith("th:")&&SETS[S.set])build();side()})});
 </script>
 </body>
 </html>
