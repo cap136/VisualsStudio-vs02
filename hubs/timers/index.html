@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en" data-share="1">
 <head>
-<meta charset="utf-8"><script src="../../scope.js?v=farm5"></script>
-<script src="../../swap.js?v=farm5"></script>
+<meta charset="utf-8"><script src="../../scope.js?v=farm6"></script>
+<script src="../../swap.js?v=farm6"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visuals Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-<script src="../../config.js?v=farm5"></script>
-<script src="../../pics.js?v=farm5"></script>
-<script src="../shared/daywheel.js?v=farm5"></script>
-<script src="../shared/timers.js?v=farm5"></script>
+<script src="../../config.js?v=farm6"></script>
+<script src="../../pics.js?v=farm6"></script>
+<script src="../shared/daywheel.js?v=farm6"></script>
+<script src="../shared/timers.js?v=farm6"></script>
 <style>
 /* Visuals Studio (was Timer Studio): build visual timers and routines once, use them everywhere.
    ?run=ID opens one timer full screen (add &lock=1 to hide the Studio link). */
@@ -344,6 +344,8 @@ ${uses.includes("tokens")?`<div class="tokbox">
   <p class="note">Change the words themselves on the <b>What</b> tab, or tap them in the preview.</p>`;
  if(edTab==="extra")body=`<div class="grp"><h4>Show around the timer</h4>${chk("label","What it's for (picture and words) on top")}${chk("digits","Minutes:seconds left")}${chk("next","What's next")}${p.source!=="day"?chk("controls","Start / Pause buttons"):""}</div>
   <div class="grp"><h4>Sounds</h4>${chk("chime","Chime when time is up")}${chk("speak","Say the next step out loud")}</div>
+  <div class="grp"><h4>✨ Sensory effects</h4><p class="note" style="margin:0 0 6px">Gentle motion behind the timer, on any look. Breathing glow follows a slow 4 in, 4 out breath.</p><div class="seg" style="flex-wrap:wrap">${Object.entries(T.FX||{}).map(([k,[n,e]])=>`<button data-sel2="fx" data-v="${k}" aria-pressed="${(O.fx||"none")===k}">${e} ${n}</button>`).join("")}</div>
+   ${O.fx&&O.fx!=="none"&&O.fx!=="breathe"?`<div class="row" style="margin-top:8px;gap:14px"><div><b class="note">Speed</b><div class="seg">${[["calm","🐢 Calm"],["normal","Normal"],["lively","🐇 Lively"]].map(([v,n])=>`<button data-sel2="fxSpeed" data-v="${v}" aria-pressed="${(O.fxSpeed||"normal")===v}">${n}</button>`).join("")}</div></div><div><b class="note">How much</b><div class="seg">${[["few","A few"],["some","Some"],["lots","Lots"]].map(([v,n])=>`<button data-sel2="fxAmt" data-v="${v}" aria-pressed="${(O.fxAmt||"some")===v}">${n}</button>`).join("")}</div></div></div>`:""}</div>
   <div class="grp"><h4>Background and wallpaper</h4><div class="wls">${[["none","None","transparent"],["white","White","#fff"],["soft","Soft purple","#f6f1fb"],["dark","Dark","#14182b"]].map(([k,n,c])=>`<button data-wall="${k}" aria-pressed="${(O.bg||"none")===k}"><i style="background:${c}"></i>${n}</button>`).join("")}${Object.entries(T.WALLS||{}).map(([k,[n,e,c]])=>`<button data-wall="${k}" aria-pressed="${O.bg===k}"><i style="background:${esc(c)}">${e}</i>${esc(n)}</button>`).join("")}<button data-wall="pic" aria-pressed="${O.bg==="pic"}"><i style="${O.bgPic?`background:url(&quot;${esc(String(O.bgPic).replace(/["\\]/g,encodeURIComponent))}&quot;) center/cover`:""}">${O.bgPic?"":"🖼️"}</i>${O.bgPic?"Your picture ✏️":"Your picture"}</button></div>
    <p class="note">Wallpapers fill the whole screen in ⛶ Full screen and on personal links. Your picture is saved with the timer, so use one without people in it.</p>
    <div class="row" style="margin-top:6px"><label class="f">Size<input type="range" min="0.7" max="1.8" step="0.1" data-num="size" value="${O.size}"></label>${T.wall&&T.wall(O)?"":sel("runBg","Full-screen background",[["","Cream"],["white","White"],["sky","Sky"],["lavender","Lavender"],["chalk","Chalkboard"],["dark","Night"]])}</div></div>
