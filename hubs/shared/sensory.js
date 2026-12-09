@@ -39,7 +39,7 @@
     "#pickScreen .shelf{margin-bottom:22px}#pickScreen .shelf h3{font:700 17px Fredoka,Nunito,sans-serif;margin:0 0 6px}" +
     "#pickScreen .shelf .cards{padding:0 10px 4px;border-bottom:14px solid #c98f5a;box-shadow:0 5px 0 #8a5a34;border-radius:0 0 4px 4px;background:linear-gradient(#ffffff00 60%,#f3e3d1)}" +
     "#pickScreen .shelf .card{background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.08)}" +
-    "#pickScreen .shelf .empty{padding:14px 10px 18px;margin:0}" +
+    "#pickScreen .shelf .empty{grid-column:1/-1;padding:14px 10px 18px;margin:0}" +
     "@media(max-width:560px){#pickScreen .two{grid-template-columns:1fr}#pickScreen .bigc{min-height:150px}}" +
     "#quickBar{display:none;gap:6px 14px;align-items:center;flex-wrap:wrap;padding:8px 14px 0;font-size:13px}.embed #quickBar{padding:0 0 10px}" +
     "body.scr-play #quickBar.on{display:flex}.view #quickBar{display:none!important}" +
