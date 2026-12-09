@@ -14,6 +14,7 @@
     "#pickScreen{display:none;padding:14px}.embed #pickScreen{padding:0}" +
     "body.scr-pick #pickScreen{display:block}body.scr-pick .app{display:none}" +
     "body.scr-play .side{display:none}body.scr-play .app{grid-template-columns:1fr}" +
+    "body.edOff.scr-build .side{display:none}body.edOff.scr-build .app{grid-template-columns:1fr}" +
     "#pickScreen .pk{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);padding:14px;margin-bottom:14px}" +
     "#pickScreen h2{font:700 18px Fredoka,Nunito,sans-serif;margin:0 0 10px}" +
     "#pickScreen .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}" +
@@ -72,10 +73,15 @@
       pick.querySelectorAll("[data-mine]").forEach(function (b) { b.onclick = function (e) { if (e.target.dataset.del !== undefined) return; o.load(JSON.parse(JSON.stringify(saved()[+b.dataset.mine]))); go("play"); }; });
       pick.querySelectorAll("[data-del]").forEach(function (x) { x.onclick = function (e) { e.stopPropagation(); var l = saved(); l.splice(+x.dataset.del, 1); setSaved(l); drawPick(); }; });
     }
+    function edOff() { return document.body.classList.contains("edOff"); }
+    function setEdOff(v) { document.body.classList.toggle("edOff", v); try { localStorage.setItem("vs:edOff", v ? "1" : ""); } catch (e) {} setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 30); }
+    try { if (localStorage.getItem("vs:edOff")) document.body.classList.add("edOff"); } catch (e) {}
     function drawBar() {
       bar.innerHTML = "<h1>" + esc(o.icon + " " + o.title) + "</h1>" +
         [["pick", "🎒 Pick"], ["build", "🛠️ Build"], ["play", o.playLabel || "▶ Play"]].map(function (s) { return '<button class="scr" data-scr="' + s[0] + '" aria-pressed="' + (screen === s[0]) + '">' + s[1] + "</button>"; }).join("") +
-        (o.random ? '<button class="scr" data-act="rnd" title="A random one">🎲</button>' : "") + '<button class="scr" data-act="save" title="Save this one">💾 Save</button>' + (o.barExtra || "");
+        (o.random ? '<button class="scr" data-act="rnd" title="A random one">🎲</button>' : "") + '<button class="scr" data-act="save" title="Save this one">💾 Save</button>' + (o.barExtra || "") +
+        (screen === "build" && document.querySelector(".side") ? '<button class="scr" data-act="ed" aria-expanded="' + !edOff() + '" title="Show or hide the editing panel">' + (edOff() ? "✏️ Show editor" : "⇥ Hide editor") + "</button>" : "");
+      var eb = bar.querySelector('[data-act="ed"]'); if (eb) eb.onclick = function () { setEdOff(!edOff()); drawBar(); };
       bar.querySelectorAll("[data-scr]").forEach(function (b) { b.onclick = function () { go(b.dataset.scr); }; });
       if (o.random) bar.querySelector('[data-act="rnd"]').onclick = function () { o.load(o.random()); if (screen === "pick") go("play"); };
       bar.querySelector('[data-act="save"]').onclick = function () {
