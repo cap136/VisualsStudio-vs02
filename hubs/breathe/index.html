@@ -20,6 +20,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 .btn{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:7px 11px;font-weight:900;box-shadow:0 2px 0 var(--ink)}
 .btn:active{transform:translateY(2px);box-shadow:none}.btn.y{background:var(--acc)}.btn.sm{padding:4px 9px;font-size:13px}.btn[aria-pressed=true]{background:var(--acc)}
 .btn.mic{background:#58c96b;color:#fff}.btn.mic.on{background:#e2453c}
+.modes{display:flex;gap:4px;flex-wrap:wrap;background:var(--soft);border-radius:14px;padding:4px}.modes button{border:2px solid transparent;background:transparent;border-radius:10px;padding:6px 10px;font-weight:900}.modes button[aria-pressed=true]{background:var(--acc);border-color:var(--ink)}
+.watch #blow{display:none}
 .blow{border:2px solid var(--ink);background:#bfe9ff;border-radius:14px;padding:10px 16px;font:900 16px Nunito,sans-serif;box-shadow:0 2px 0 var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
 .blow:active,.blow.on{background:#5cc4f0;color:#fff}
 .foot{display:flex;gap:10px;align-items:center;padding:0 12px 10px;flex-wrap:wrap}
@@ -43,9 +45,9 @@ input[type=range]{width:100%}.chk{display:flex;gap:6px;align-items:center;font-w
 <body>
 <div class="app">
  <section class="stagebox" id="stagebox">
-  <div class="bar"><h2 id="bName">🌬️ Breathe</h2><button class="btn mic" id="mic">🎤 Use my microphone</button><button class="btn" id="again">↺ Again</button><button class="btn" id="snd" aria-pressed="true">🔊</button><button class="btn ed" id="fs">⛶</button><button class="btn ed" id="link">🔗 Personal link</button></div>
-  <canvas id="cv" aria-label="Breathing activity. Blow into the microphone or hold the blow button."></canvas>
-  <div class="foot"><button class="blow" id="blow">🌬️ Hold to blow</button><div class="meter" title="How hard you're blowing"><i id="mtr"></i></div><span class="st" id="st">Tap 🎤 to blow into the microphone, or hold 🌬️.</span></div>
+  <div class="bar"><h2 id="bName">🌬️ Breathe</h2><div class="modes" role="group" aria-label="How to do it"><button id="mWatch" data-mode="watch" aria-pressed="false" title="It shows and says the directions, and does the blowing for you">👀 Watch &amp; listen</button><button data-mode="hold" aria-pressed="false" title="Hold the button (or the space bar) to blow">👆 Hold to blow</button><button id="mic" data-mode="mic" aria-pressed="false" title="Optional: blow into the microphone">🎤 Microphone</button></div><button class="btn" id="say" title="Say the directions again">🗣️</button><button class="btn" id="again">↺ Again</button><button class="btn" id="snd" aria-pressed="true">🔊</button><button class="btn ed" id="fs">⛶</button><button class="btn ed" id="link">🔗 Personal link</button></div>
+  <canvas id="cv" aria-label="Breathing activity. Watch and listen, hold the blow button, or blow into the microphone."></canvas>
+  <div class="foot"><button class="blow" id="blow">🌬️ Hold to blow</button><div class="meter" title="How hard you're blowing"><i id="mtr"></i></div><span class="st" id="st">Pick 👀 Watch &amp; listen, 👆 Hold to blow, or 🎤 Microphone (optional).</span></div>
  </section>
  <aside class="side" id="side"></aside>
 </div>
@@ -64,7 +66,7 @@ const EF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const ACTS={bubbles:["Bubble wand","🫧","Blow slow for big bubbles"],candles:["Birthday candles","🎂","Blow them out one at a time"],pinwheel:["Pinwheel","🌀","Make it spin"],
  dandelion:["Dandelion","🌼","Blow the seeds away"],boat:["Sailboat","⛵","Sail to the island"],cocoa:["Hot cocoa","☕","Blow to cool it down"],feather:["Floating feather","🪶","Keep it up in the air"]};
 const COLS=["#ff5e7e","#ff9f43","#ffe14d","#58c96b","#4d96ff","#9b6fd1","#2bb3a3","#1d1626"];
-const DEF={name:"My breathing",act:"bubbles",col:"#4d96ff",candles:5,gentle:false,guide:true,inS:4,outS:6,goal:5,sens:.5,bg:"sky"};
+const DEF={name:"My breathing",act:"bubbles",col:"#4d96ff",candles:5,gentle:false,guide:true,inS:4,outS:6,goal:5,sens:.5,bg:"sky",mode:"watch",speak:true};
 const PRESETS={
  bubbles:{name:"Bubble wand",desc:"Slow breath, big bubbles",act:"bubbles",col:"#9b6fd1",goal:5},
  candles:{name:"Birthday candles",desc:"Blow out 5 candles",act:"candles",candles:5,col:"#ff5e7e",goal:5},
@@ -85,14 +87,37 @@ const save=()=>{try{localStorage.setItem("vs:breatheNow",JSON.stringify(S))}catc
 let AC=null,an=null,buf=null,stream=null,micOn=false,base=.01,hold=false,blowRaw=0,blow=0,sound=true;
 async function startMic(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   const src=AC.createMediaStreamSource(stream),lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;an=AC.createAnalyser();an.fftSize=1024;buf=new Float32Array(an.fftSize);src.connect(lp).connect(an);
-  micOn=true;base=.01;calib=performance.now();$("#mic").classList.add("on");$("#mic").textContent="🎤 Mic on (tap to stop)";$("#st").textContent="Listening… stay quiet for a second, then blow!"}
- catch(e){$("#st").textContent="The microphone isn't available here. Hold 🌬️ to blow instead.";micOn=false}}
-function stopMic(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}micOn=false;an=null;$("#mic").classList.remove("on");$("#mic").textContent="🎤 Use my microphone"}
+  micOn=true;base=.01;calib=performance.now();$("#st").textContent="Listening… stay quiet for a second, then blow!"}
+ catch(e){micOn=false;setMode("hold",1);$("#st").textContent="The microphone isn't available here, so we switched to 👆 Hold to blow. 👀 Watch & listen works too."}}
+function stopMic(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}micOn=false;an=null}
 let calib=0;
 function readBlow(dt){let v=0;if(micOn&&an){an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length);
   if(performance.now()-calib<900||rms<base*1.3)base=base*.97+rms*.03;const sens=.02+(1-S.sens)*.18;v=Math.max(0,Math.min(1,(rms-base*1.8)/sens))}
- if(hold)v=Math.max(v,.55+.1*Math.sin(performance.now()/300));blowRaw=v;blow+= (v-blow)*Math.min(1,dt*(v>blow?10:4));$("#mtr").style.width=Math.round(blow*100)+"%"}
-$("#mic").onclick=()=>micOn?stopMic():startMic();
+ if(hold)v=Math.max(v,.55+.1*Math.sin(performance.now()/300));v=Math.max(v,autoBlow());blowRaw=v;blow+= (v-blow)*Math.min(1,dt*(v>blow?10:4));$("#mtr").style.width=Math.round(blow*100)+"%"}
+/* ---------- three ways to do it: 👀 watch & listen (no mic), 👆 hold to blow, 🎤 microphone (optional) ---------- */
+let mode=S.mode||"watch",talkOK=false,lastPh="";
+const canTalk="speechSynthesis" in window;
+function say(t,now){if(!canTalk||!sound||!S.speak)return;try{if(now)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.85;u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+function intro(){const a=ACTS[S.act]||["","",""],g=S.act==="candles"&&!S.gentle?"blow hard to blow out a candle":"blow out slowly";
+ say(`${S.name||a[0]}. ${a[2]}. Watch the circle. When it grows, breathe in through your nose. When it shrinks, ${g}.`,1);guideT=0;lastPh=""}
+function setMode(m,quiet){mode=m;S.mode=m;save();document.body.classList.toggle("watch",m==="watch");
+ document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));
+ if(m!=="mic")stopMic();
+ if(m==="mic"&&!micOn)startMic();
+ if(quiet)return;
+ if(m==="watch"){$("#st").textContent="Watch and listen. Breathe along with the circle.";talkOK=true;intro()}
+ if(m==="hold"){$("#st").textContent="Hold 🌬️ (or the space bar) while you blow out.";talkOK=true;say("Breathe in. Then hold the blow button while you blow out slowly.",1)}
+ if(m==="mic")talkOK=true}
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$("#say").onclick=()=>{talkOK=true;intro()};
+/* speech can only start after someone taps, so the first tap anywhere turns the voice on */
+addEventListener("pointerdown",()=>{if(!talkOK){talkOK=true;if(mode==="watch")intro()}},{once:true});
+/* the guide speaks "breathe in" and "blow out" when each part starts */
+function guideVoice(){const cyc=S.inS+S.outS,ph=guideT%cyc<S.inS?"in":"out";if(ph===lastPh)return;lastPh=ph;
+ if(!talkOK||!(mode==="watch"||S.guide))return;if(breaths>=S.goal&&mode!=="watch")return;
+ say(ph==="in"?"Breathe in":(S.act==="candles"&&!S.gentle?"Now blow!":"Blow out slowly"))}
+function autoBlow(){if(mode!=="watch")return 0;const cyc=S.inS+S.outS,ph=guideT%cyc;if(ph<S.inS)return 0;const k=(ph-S.inS)/S.outS,env=Math.sin(Math.min(1,k*1.15)*Math.PI);
+ const lvl=S.act==="candles"&&!S.gentle?.8:S.act==="dandelion"?.6:.42;return Math.max(0,env)*lvl}
 const bb=$("#blow"),hOn=e=>{e.preventDefault();hold=true;bb.classList.add("on");try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(x){}},hOff=()=>{hold=false;bb.classList.remove("on")};
 bb.onpointerdown=hOn;bb.onpointerup=hOff;bb.onpointerleave=hOff;bb.onpointercancel=hOff;
 addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat&&e.target.tagName!=="INPUT"){hold=true;bb.classList.add("on");e.preventDefault()}});addEventListener("keyup",e=>{if(e.code==="Space")hOff()});
@@ -100,7 +125,7 @@ function chime(f){if(!sound)return;try{AC=AC||new (window.AudioContext||window.w
 
 /* ---------- breaths: counting calm out-breaths and the in / out guide ---------- */
 let breaths=0,inBlow=false,blowStart=0,guideT=0,done=false;
-function countBreath(now){if(!inBlow&&blow>.18){inBlow=true;blowStart=now}if(inBlow&&blow<.08){inBlow=false;const len=(now-blowStart)/1000;if(len>.8){breaths++;chime(520+breaths*40);if(breaths>=S.goal&&!done){done=true;chime(880);setTimeout(()=>chime(1100),180)}}}}
+function countBreath(now){if(!inBlow&&blow>.18){inBlow=true;blowStart=now}if(inBlow&&blow<.08){inBlow=false;const len=(now-blowStart)/1000;if(len>.8){breaths++;chime(520+breaths*40);if(breaths>=S.goal&&!done){done=true;chime(880);setTimeout(()=>chime(1100),180);if(talkOK)setTimeout(()=>say(`Great job! You took ${S.goal} calm breaths.`,1),400)}}}}
 
 /* ---------- the scene ---------- */
 const cv=$("#cv"),cx=cv.getContext("2d");let Wc=0,Hc=0,DPR=1;
@@ -147,7 +172,8 @@ function draw(t){const c=cx,C=Wc/2,M=Hc/2,col=S.col,B=blow;c.setTransform(DPR,0,
  if(S.act==="feather"){const top=60,bot=Hc-60,y=bot-(bot-top)*st.fy;c.fillStyle="rgba(88,201,107,.15)";c.fillRect(0,bot-(bot-top)*.75,Wc,(bot-top)*.4);c.font="900 11px Nunito";c.fillStyle="#2b8a4f";c.textAlign="left";c.fillText("Keep it in the green",10,bot-(bot-top)*.75+14);
   c.save();c.translate(C+Math.sin(t*1.3)*40,y);c.rotate(Math.sin(t*2)*.4);c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(0,30);c.lineTo(0,-30);c.stroke();c.fillStyle=col;c.globalAlpha=.6;c.beginPath();c.ellipse(0,-4,14,30,0,0,7);c.fill();c.restore()}
  /* the breathing guide */
- if(S.guide){const cyc=S.inS+S.outS,ph=(guideT%cyc),inP=ph<S.inS,k=inP?ph/S.inS:1-(ph-S.inS)/S.outS,r=26+k*22,gx=Wc-60,gy=60;
+guideVoice();
+ if(S.guide||mode==="watch"){const cyc=S.inS+S.outS,ph=(guideT%cyc),inP=ph<S.inS,k=inP?ph/S.inS:1-(ph-S.inS)/S.outS,r=26+k*22,gx=Wc-60,gy=60;
   c.fillStyle="rgba(255,255,255,.85)";c.beginPath();c.arc(gx,gy,52,0,7);c.fill();c.fillStyle=inP?"rgba(155,111,209,.35)":"rgba(92,196,240,.45)";c.beginPath();c.arc(gx,gy,r,0,7);c.fill();
   c.fillStyle="#1d1626";c.textAlign="center";c.font="900 12px Nunito";c.fillText(inP?"Breathe in":"Blow out",gx,gy-2);c.font="900 18px Nunito";c.fillText(String(Math.ceil(inP?S.inS-ph:cyc-ph)),gx,gy+18)}
  /* breath count */
@@ -155,10 +181,10 @@ function draw(t){const c=cx,C=Wc/2,M=Hc/2,col=S.col,B=blow;c.setTransform(DPR,0,
  for(let i=0;i<S.goal;i++){c.fillStyle=i<breaths?"#58c96b":"rgba(0,0,0,.12)";c.beginPath();c.arc(18+i*18,36,6,0,7);c.fill()}
  if(done||breaths>=S.goal){c.font=`40px ${EF}`;c.textAlign="center";c.fillText("🎉",C,50);c.font="900 18px Nunito";c.fillStyle="#1d1626";c.fillText(breaths>=S.goal?`You took ${S.goal} calm breaths!`:"You did it!",C,80)}}
 let last=performance.now();function loop(now){requestAnimationFrame(loop);try{const dt=Math.min(.05,(now-last)/1000);last=now;readBlow(dt);countBreath(now);guideT+=dt;step(dt,now/1000);draw(now/1000);status();}catch(err){console.warn(err)}}
-let sT=0;function status(){const n=performance.now();if(n-sT<300)return;sT=n;if(!micOn&&!hold&&!breaths)return;
+let sT=0;function status(){const n=performance.now();if(n-sT<300)return;sT=n;if(mode==="watch"&&!hold){$("#st").textContent=breaths>=S.goal?"Great calm breathing! Try 👆 or 🎤 to do it yourself.":blow>.1?"Blow out slowly…":"Breathe in…";return}if(!micOn&&!hold&&!breaths)return;
  $("#st").textContent=blow>.85&&(S.gentle||S.act==="bubbles")?"Whoa, softer! Slow and steady.":blow>.15?"Blowing… nice and slow":breaths>=S.goal?"Great calm breathing!":"Breathe in… then blow out slowly"}
-$("#again").onclick=()=>reset();
-$("#snd").onclick=()=>{sound=!sound;$("#snd").setAttribute("aria-pressed",sound);$("#snd").textContent=sound?"🔊":"🔇"};
+$("#again").onclick=()=>{reset();guideT=0;lastPh="";if(mode==="watch"&&talkOK)intro()};
+$("#snd").onclick=()=>{sound=!sound;if(!sound&&canTalk)speechSynthesis.cancel();$("#snd").setAttribute("aria-pressed",sound);$("#snd").textContent=sound?"🔊":"🔇"};
 $("#fs").onclick=()=>{if(window.VSLock)VSLock.full();else{const el=$("#stagebox");(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)}};
 $("#link").onclick=()=>{const s=btoa(unescape(encodeURIComponent(JSON.stringify(S)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");const u=(window.VSLock?VSLock.link:x=>x)(location.origin+location.pathname+"?view=1")+"#c="+s;
  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#st").textContent="✓ Personal link copied."}).catch(()=>prompt("Copy this link:",u))};
@@ -171,7 +197,10 @@ function side(){$("#side").innerHTML=`<h3>Activity</h3><div class="opts">${Objec
  <h3>🫁 Breathing guide</h3><label class="chk"><input type="checkbox" id="guide" ${S.guide?"checked":""}> Show the breathe in / blow out circle</label>
  <div class="row"><span class="note" style="margin:0">In</span><div class="step"><button data-in="-1">−</button><span>${S.inS}s</span><button data-in="1">＋</button></div><span class="note" style="margin:0">Out</span><div class="step"><button data-out="-1">−</button><span>${S.outS}s</span><button data-out="1">＋</button></div></div>
  <div class="row" style="margin-top:6px"><span class="note" style="margin:0">Goal: calm breaths</span><div class="step"><button data-gl="-1">−</button><span>${S.goal}</span><button data-gl="1">＋</button></div></div>
- <h3>🎤 Microphone</h3><p class="note">Sound from the microphone is only used on this device to tell when someone is blowing. Nothing is recorded or sent anywhere. In a quiet room it works best.</p>
+ <h3>👀 How to do it</h3><p class="note">The microphone is optional. Pick how it starts; anyone can switch with the buttons above the picture.</p>
+ <div class="opts">${[["watch","👀 Watch & listen","Shows and says the steps, no mic"],["hold","👆 Hold to blow","Button or space bar"],["mic","🎤 Microphone","Asks for mic access"]].map(([k,n,d])=>`<button data-sm="${k}" aria-pressed="${(S.mode||"watch")===k}">${n}<small>${d}</small></button>`).join("")}</div>
+ <label class="chk" style="margin-top:6px"><input type="checkbox" id="speak" ${S.speak!==false?"checked":""}> 🗣️ Say the directions out loud</label>${canTalk?"":`<p class="note">This browser can't speak, so the directions show on screen only.</p>`}
+ <h3>🎤 Microphone (optional)</h3><p class="note">Sound from the microphone is only used on this device to tell when someone is blowing. Nothing is recorded or sent anywhere. In a quiet room it works best.</p>
  <div class="row"><span class="note" style="margin:0">Needs a big blow</span><input type="range" id="sens" min="0" max="1" step=".05" value="${S.sens}" style="flex:1" aria-label="Microphone sensitivity"><span class="note" style="margin:0">Hears a soft blow</span></div>`;
  const E=$("#side"),re=r=>{save();if(r)reset();side()};
  E.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{S.act=b.dataset.act;re(1)});
@@ -182,13 +211,15 @@ function side(){$("#side").innerHTML=`<h3>Activity</h3><div class="opts">${Objec
  E.querySelectorAll("[data-in]").forEach(b=>b.onclick=()=>{S.inS=Math.max(2,Math.min(8,S.inS+(+b.dataset.in)));guideT=0;re()});
  E.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>{S.outS=Math.max(2,Math.min(10,S.outS+(+b.dataset.out)));guideT=0;re()});
  E.querySelectorAll("[data-gl]").forEach(b=>b.onclick=()=>{S.goal=Math.max(1,Math.min(12,S.goal+(+b.dataset.gl)));re()});
+ E.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{setMode(b.dataset.sm,b.dataset.sm==="mic");side()});
+ E.querySelector("#speak").onchange=e=>{S.speak=e.target.checked;if(!S.speak&&canTalk)speechSynthesis.cancel();save()};
  E.querySelector("#sens").oninput=e=>{S.sens=+e.target.value;save()}}
-fit();reset();side();requestAnimationFrame(loop);
+fit();reset();side();setMode(mode==="mic"?"hold":mode,1);if(S.mode==="mic"){S.mode="mic";$("#st").textContent="Tap 🎤 Microphone to start listening, or use 👀 or 👆.";}requestAnimationFrame(loop);
 const pickR=a=>a[Math.floor(Math.random()*a.length)];
 const SHELL=VSShell({title:"Breathe",icon:"🌬️",savedKey:"vs:breathes",presets:PRESETS,
  emoji:p=>(ACTS[p.act]||["","🌬️"])[1],chips:p=>[p.col],
- load:o=>{S=Object.assign({},DEF,o);$("#bName").textContent="🌬️ "+(S.name||"Breathe");save();reset();side()},current:()=>S,
- random:()=>({name:"Surprise breathing",act:pickR(Object.keys(ACTS)),col:pickR(COLS),candles:2+Math.floor(Math.random()*5),gentle:Math.random()<.3,guide:true,inS:4,outS:pickR([4,5,6]),goal:pickR([3,4,5]),sens:.5}),
+ load:o=>{S=Object.assign({},DEF,o);$("#bName").textContent="🌬️ "+(S.name||"Breathe");save();reset();setMode(S.mode==="mic"?"hold":(S.mode||"watch"),1);side()},current:()=>S,
+ random:()=>({name:"Surprise breathing",act:pickR(Object.keys(ACTS)),col:pickR(COLS),candles:2+Math.floor(Math.random()*5),gentle:Math.random()<.3,guide:true,inS:4,outS:pickR([4,5,6]),goal:pickR([3,4,5]),sens:.5,mode:"watch",speak:true}),
  named:n=>{S.name=n;save();$("#bName").textContent="🌬️ "+n}});
 </script>
 </body>
