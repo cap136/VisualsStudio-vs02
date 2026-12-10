@@ -53,7 +53,8 @@ input[type=text]{font:inherit;border:2px solid var(--line);border-radius:10px;pa
 <script src="../shared/vsset.js?v=sync16"></script>
 <script src="../shared/album.js?v=sync16" data-tdalbum="1"></script>
 <script src="../shared/themes.js?v=sync16"></script>
-<script src="../shared/sensory.js?v=shelf2"></script>
+<script src="../shared/sensory.js?v=lock1"></script>
+<script src="../shared/lock.js?v=lock1"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);
@@ -210,8 +211,8 @@ const up=()=>{down=null;dragToy=null};cv.addEventListener("pointerup",up);cv.add
 
 $("#smooth").onclick=()=>{ac();noise(.5,MATS[S.mat].snd[0]*.7,.6,.3);fresh()};
 $("#snd").onclick=()=>{sound=!sound;$("#snd").setAttribute("aria-pressed",sound);$("#snd").textContent=sound?"🔊":"🔇"};
-$("#fs").onclick=()=>{const el=$("#stagebox");(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)};
-$("#link").onclick=()=>{const s=btoa(unescape(encodeURIComponent(JSON.stringify(S)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");const u=location.origin+location.pathname+"?view=1#c="+s;
+$("#fs").onclick=()=>{if(window.VSLock)VSLock.full();else{const el=$("#stagebox");(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)}};
+$("#link").onclick=()=>{const s=btoa(unescape(encodeURIComponent(JSON.stringify(S)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");const u=(window.VSLock?VSLock.link:x=>x)(location.origin+location.pathname+"?view=1")+"#c="+s;
  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#st").textContent="✓ Personal link copied. It opens just the tray."}).catch(()=>prompt("Copy this link:",u))};
 addEventListener("resize",fit);
 function tools(){$("#tools").innerHTML=Object.entries(TOOLS).map(([k,[e,n]])=>`<button class="btn sm" data-tool="${k}" aria-pressed="${S.tool===k}">${e} ${n}</button> `).join("");

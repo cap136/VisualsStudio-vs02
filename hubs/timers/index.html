@@ -13,6 +13,7 @@
 <script src="../../pics.js?v=sync16"></script>
 <script src="../shared/daywheel.js?v=sync16"></script>
 <script src="../shared/timers.js?v=sync16"></script>
+<script src="../shared/lock.js?v=lock1"></script>
 <style>
 /* Visuals Studio (was Timer Studio): build visual timers and routines once, use them everywhere.
    ?run=ID opens one timer full screen (add &lock=1 to hide the Studio link). */
@@ -181,6 +182,19 @@ body.btmode #vPv,body.btmode #ed,body.btmode #visSide,body.btmode #cbSide,body.b
 .vadd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-style:dashed;cursor:pointer;font:800 12.5px Nunito,sans-serif;min-height:96px}.vadd span{font-size:28px}
 .vform[hidden]{display:none}
 .vform{margin-top:8px;padding:10px;border:2px dashed var(--line,#e4dcef);border-radius:14px;display:grid;gap:6px}
+
+/* 🃏 Choice Boards full screen: unlocked = edit beside it, locked = just the board (tap a box to choose it) */
+body.cbfs header,body.cbfs main>.side,body.cbfs #cbSide{display:none!important}
+body.cbfs main{grid-template-columns:minmax(0,1fr) 380px!important;padding:12px!important;align-items:stretch}
+body.cbfs #cbPv{display:flex!important;flex-direction:column;min-height:calc(100vh - 24px);box-sizing:border-box;grid-column:1!important}
+
+body.cbfs #cbStage{flex:1;--pic:min(24vh,240px);--fs:30px;--hs:22px}
+body.cbfs #cbEd{grid-column:2!important;max-height:calc(100vh - 70px);overflow:auto}
+body.cbfs #cbFs,body.cblock #cbEd,body.cblock #cbClear,body.cblock #cbPrint,body.cblock #cbPv>p.note{display:none!important}
+body.cbfs.cblock main{grid-template-columns:1fr!important}
+body.cbfs.cblock #cbStage{--pic:min(34vh,340px);--fs:38px;--hs:26px}
+.cbprev [data-slot].chosen{outline:7px solid #2bb673!important;outline-offset:-7px;background:#eafaf1}
+@media(max-width:760px){body.cbfs main{grid-template-columns:1fr!important}body.cbfs #cbEd{grid-column:auto!important;margin-top:0}}
 </style>
 </head>
 <body>
@@ -204,7 +218,7 @@ body.btmode #vPv,body.btmode #ed,body.btmode #visSide,body.btmode #cbSide,body.b
   <div class="stage" id="stage"></div><p class="note" id="copied" style="min-height:1.2em"><span class="edhint">✏️ Tap any picture or word in the preview to change it.</span> Drag the timer to set the time. Use the buttons under it to try it.</p>
  </section>
  <section class="box" id="ed"></section>
- <section class="box pv" id="cbPv"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="cbName">Choice board</h2><span class="row" style="gap:6px"><button class="btn sm" id="cbClear">🧹 Start over</button><button class="btn pri sm" id="cbPrint">🖨️ Print</button></span></div>
+ <section class="box pv" id="cbPv"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="cbName">Choice board</h2><span class="row" style="gap:6px"><button class="btn sm" id="cbFs" title="Full screen. Lock it so a student can choose, or keep editing.">⛶ Full screen</button><button class="btn sm" id="cbClear">🧹 Start over</button><button class="btn pri sm" id="cbPrint">🖨️ Print</button></span></div>
   <div class="stage cbprev" id="cbStage"></div><p class="note"><span class="edhint">Tap a box to pick its picture,</span> or tap one in the bank and it fills the next empty box. Nothing here is saved: print it, then Start over.</p></section>
  <section class="box" id="cbEd"></section>
 <section class="box" id="btBox"></section>
@@ -687,7 +701,13 @@ function cbHTML(ed){const S=CB.slots,t=CB.type;
 function cbPick(i){cbAct=i;const s=CB.slots[i];pick(s.what||"",s.pic,v=>{s.pic=v;cbNextEmpty(i);cbDraw()})}
 function cbNextEmpty(from){const S=CB.slots;for(let k=1;k<=S.length;k++){const j=(from+k)%S.length;if(!S[j].pic&&!S[j].what){cbAct=j;return}}cbAct=Math.min(from+1,S.length-1)}
 function cbPreview(){$("#cbStage").innerHTML=cbHTML(true);$("#cbName").textContent=CB.type==="ch"?CB.slots.length+" choices":CBT[CB.type][1]}
-$("#cbStage").addEventListener("click",e=>{const t=e.target.closest("[data-slot]");if(t)cbPick(+t.dataset.slot)});
+$("#cbStage").addEventListener("click",e=>{const t=e.target.closest("[data-slot]");if(!t)return;
+ /* locked: a student taps a box to choose it */
+ if(document.body.classList.contains("cblock")){const was=t.classList.contains("chosen");$("#cbStage").querySelectorAll(".chosen").forEach(x=>x.classList.remove("chosen"));if(!was)t.classList.add("chosen");return}
+ cbPick(+t.dataset.slot)});
+$("#cbFs").onclick=()=>{if(!window.VSLock)return;const B=document.body;
+ VSLock.init({cls:"cblock",onLock:v=>{if(!v&&!B.classList.contains("vsfs"))B.classList.remove("cbfs");cbPreview()},onExit:()=>{if(!VSLock.locked())B.classList.remove("cbfs");cbPreview()}});
+ B.classList.add("cbfs");VSLock.full();cbPreview()};
 function cbDraw(){
  $("#cbSide").innerHTML=`<h2 style="margin:0 0 6px">🃏 Choice Boards</h2><p class="note" style="margin:0 0 8px">Make one, print it, done. Nothing is saved.</p><div class="list">${Object.entries(CBT).map(([k,[e,n]])=>`<button class="li" data-cbt="${k}" aria-current="${CB.type===k}"><span class="e">${e}</span><span><b>${n}</b></span></button>`).join("")}</div>`;
  document.querySelectorAll("[data-cbt]").forEach(b=>b.onclick=()=>{cbNew(b.dataset.cbt);cbDraw()});

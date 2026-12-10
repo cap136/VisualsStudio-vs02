@@ -51,7 +51,8 @@ input[type=range]{width:100%}
 <script src="../shared/vsset.js?v=sync16"></script>
 <script src="../shared/album.js?v=sync16" data-tdalbum="1"></script>
 <script src="../shared/themes.js?v=sync16"></script>
-<script src="../shared/sensory.js?v=shelf2"></script>
+<script src="../shared/sensory.js?v=lock1"></script>
+<script src="../shared/lock.js?v=lock1"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);
@@ -239,8 +240,8 @@ function moveHeld(dt){if(!hold)return;let i=0;for(const q of hold.list){q.x=ptr.
 $("#shake").onclick=()=>{ac();for(const q of P){q.vx+=(Math.random()-.5)*260;q.vy-=120+Math.random()*200}rustle(200);setTimeout(()=>rustle(150),140)};
 $("#reset").onclick=()=>{build()};
 $("#snd").onclick=()=>{sound=!sound;$("#snd").setAttribute("aria-pressed",sound);$("#snd").textContent=sound?"🔊":"🔇"};
-$("#fs").onclick=()=>{const el=$("#stagebox");(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)};
-$("#link").onclick=()=>{const s=btoa(unescape(encodeURIComponent(JSON.stringify(S)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");const u=location.origin+location.pathname+"?view=1#c="+s;
+$("#fs").onclick=()=>{if(window.VSLock)VSLock.full();else{const el=$("#stagebox");(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)}};
+$("#link").onclick=()=>{const s=btoa(unescape(encodeURIComponent(JSON.stringify(S)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");const u=(window.VSLock?VSLock.link:x=>x)(location.origin+location.pathname+"?view=1")+"#c="+s;
  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#st").textContent="✓ Personal link copied. It opens just the bin."}).catch(()=>prompt("Copy this link:",u))};
 addEventListener("resize",fit);
 function tools(){$("#tools").innerHTML=Object.entries(TOOLB).map(([k,[e,n]])=>`<button class="btn sm" data-tool="${k}" aria-pressed="${tool===k}">${e} ${n}</button> `).join("");

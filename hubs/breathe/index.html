@@ -51,7 +51,8 @@ input[type=range]{width:100%}.chk{display:flex;gap:6px;align-items:center;font-w
 </div>
 <script src="../../config.js?v=sync16"></script>
 <script src="../shared/vsset.js?v=sync16"></script>
-<script src="../shared/sensory.js?v=shelf2"></script>
+<script src="../shared/sensory.js?v=lock1"></script>
+<script src="../shared/lock.js?v=lock1"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);
@@ -158,8 +159,8 @@ let sT=0;function status(){const n=performance.now();if(n-sT<300)return;sT=n;if(
  $("#st").textContent=blow>.85&&(S.gentle||S.act==="bubbles")?"Whoa, softer! Slow and steady.":blow>.15?"Blowing… nice and slow":breaths>=S.goal?"Great calm breathing!":"Breathe in… then blow out slowly"}
 $("#again").onclick=()=>reset();
 $("#snd").onclick=()=>{sound=!sound;$("#snd").setAttribute("aria-pressed",sound);$("#snd").textContent=sound?"🔊":"🔇"};
-$("#fs").onclick=()=>{const el=$("#stagebox");(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)};
-$("#link").onclick=()=>{const s=btoa(unescape(encodeURIComponent(JSON.stringify(S)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");const u=location.origin+location.pathname+"?view=1#c="+s;
+$("#fs").onclick=()=>{if(window.VSLock)VSLock.full();else{const el=$("#stagebox");(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)}};
+$("#link").onclick=()=>{const s=btoa(unescape(encodeURIComponent(JSON.stringify(S)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");const u=(window.VSLock?VSLock.link:x=>x)(location.origin+location.pathname+"?view=1")+"#c="+s;
  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#st").textContent="✓ Personal link copied."}).catch(()=>prompt("Copy this link:",u))};
 addEventListener("resize",fit);
 

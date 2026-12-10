@@ -102,7 +102,9 @@
       bar.innerHTML = "<h1>" + esc(o.icon + " " + o.title) + "</h1>" +
         [["pick", "🏠 Start"], ["build", "🛠️ Build"], ["play", o.playLabel || "▶ Play"]].map(function (s) { return '<button class="scr" data-scr="' + s[0] + '" aria-pressed="' + (screen === s[0]) + '">' + s[1] + "</button>"; }).join("") +
         (screen === "pick" ? "" : (o.random ? '<button class="scr" data-act="rnd" title="A random one">🎲</button>' : "") + '<button class="scr" data-act="save" title="Save it to My shelf">💾 Save</button>') + (o.barExtra || "") +
-        (screen === "build" && document.querySelector(".side") ? '<button class="scr" data-act="ed" aria-expanded="' + !edOff() + '" title="Show or hide the editing panel">' + (edOff() ? "✏️ Show editor" : "⇥ Hide editor") + "</button>" : "");
+        (screen === "build" && document.querySelector(".side") ? '<button class="scr" data-act="ed" aria-expanded="' + !edOff() + '" title="Show or hide the editing panel">' + (edOff() ? "✏️ Show editor" : "⇥ Hide editor") + "</button>" : "") +
+        (screen !== "pick" && window.VSLock ? '<button class="scr" data-act="fs" title="Full screen. Lock it so it can only be used, or keep editing.">⛶ Full screen</button>' : "");
+      var fb = bar.querySelector('[data-act="fs"]'); if (fb) fb.onclick = function () { window.VSLock.full(); };
       var eb = bar.querySelector('[data-act="ed"]'); if (eb) eb.onclick = function () { setEdOff(!edOff()); drawBar(); };
       bar.querySelectorAll("[data-scr]").forEach(function (b) { b.onclick = function () { if (b.dataset.scr === "pick") pickView = "home"; go(b.dataset.scr); }; });
       if (o.random && screen !== "pick") bar.querySelector('[data-act="rnd"]').onclick = function () { o.load(o.random()); if (screen === "pick") go("play"); };
@@ -112,7 +114,7 @@
       };
     }
     function go(s) {
-      screen = view ? "play" : s;
+      screen = document.body.classList.contains("view") ? "play" : s;
       document.body.classList.remove("scr-pick", "scr-build", "scr-play"); document.body.classList.add("scr-" + screen);
       if (screen === "pick") drawPick();
       drawBar(); drawQuick(); if (o.remember) try { sessionStorage.setItem("vs:scr:" + o.savedKey, screen); } catch (e) {}
@@ -121,6 +123,8 @@
     }
     var start = view ? "play" : (q.get("screen") || (o.remember && (function () { try { return sessionStorage.getItem("vs:scr:" + o.savedKey); } catch (e) { return null; } })()) || "pick");
     if (q.get("rnd") && o.random) { o.load(o.random()); start = "play"; }
+    /* 🔒 lock (shared lock.js): locking always goes to Play, so nothing can be changed */
+    if (window.VSLock) VSLock.init({ onLock: function (v) { if (v && screen !== "play") go("play"); } });
     go(start);
     return { go: go, saved: saved, setSaved: setSaved, quick: drawQuick };
   };
