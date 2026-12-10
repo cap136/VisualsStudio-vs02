@@ -277,7 +277,7 @@ body.edopen:not(.cbmode):not(.btmode):not(.pgmode):not(.setmode) #ed{display:fle
 body.landmode #vPv,body.landmode #ed{display:none!important}
 @media(min-width:1181px){body.landmode main{padding-right:0!important}}
 body.cbmode #land,body.btmode #land,body.pgmode #land,body.setmode #land{display:none!important}
-.land{min-height:420px}
+#land{min-height:420px}
 .landhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.landhd h2{margin:0}.landhd .sp{flex:1}
 .landhd .back{border:0;background:none;color:var(--mute);font-weight:800;padding:4px 6px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px}.landhd .back:hover{background:#f6f2fa;color:var(--ink)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
@@ -333,7 +333,7 @@ body.cbmode .lblbar,body.btmode .lblbar,body.pgmode .lblbar,body.setmode .lblbar
   <div class="pub" id="pub"></div></div>
  </section>
  <nav class="lblbar" id="lblBar" aria-label="Show timers for"></nav>
- <section class="box land" id="land" hidden></section>
+ <section class="box lpage" id="land" hidden></section>
  <section class="box pv" id="vPv"><div class="pvbar"><h2 id="pvName">Preview</h2><button class="btn pri sm" id="edOpen" aria-pressed="false" title="Open the editor"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit</button><button class="btn sm" id="edMode" aria-pressed="true" title="Tap a picture or word in the preview to change it"><span class="dot"></span>Tap to edit</button><a class="btn sm" id="run" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</a><button class="btn sm" id="copy">Personal link</button><button class="btn sm" id="printBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><path d="M7 14h10v7H7z"/></svg>Print</button></div>
   <div class="stage" id="stage"></div><p class="note" id="copied" style="min-height:1.2em"><span class="edhint">Tap any picture or word in the preview to change it.</span> Drag the timer to set the time. Use the buttons under it to try it.</p>
  </section>
