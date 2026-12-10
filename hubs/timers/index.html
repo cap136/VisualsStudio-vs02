@@ -298,6 +298,22 @@ body.m-nosearch #find{display:none}body.m-nosearch .findrow{justify-content:flex
 body.m-nocount .fold .n{display:none}
 body.m-nopics .side .li .e{display:none}
 .mopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 16px}
+
+/* label bar */
+.side{grid-row:span 3}
+.lblbar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:6px 8px;box-shadow:0 1px 2px rgba(29,22,38,.06),0 8px 24px rgba(29,22,38,.06);min-height:46px}
+body.cbmode .lblbar,body.btmode .lblbar,body.pgmode .lblbar,body.setmode .lblbar{display:none}
+.lblbar .sp{flex:1}.lbsep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.lbw{display:inline-flex;align-items:center}
+.lb{display:inline-flex;align-items:center;gap:6px;border:0;background:none;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;color:var(--mute);cursor:pointer;min-height:34px}
+.lb .ic{width:15px;height:15px}.lb:hover{background:#f6f2fa;color:var(--ink)}
+.lb[aria-pressed=true]{background:var(--soft);color:var(--accent)}
+.lbx{border:0;background:none;color:var(--mute);font-weight:900;font-size:16px;cursor:pointer;padding:0 6px;margin-left:-4px;border-radius:50%}.lbx:hover{color:#e2453c}
+.lbadd{border:1px dashed #cfc3df;background:none;border-radius:999px;padding:4px 11px;font-weight:800;font-size:13px;color:var(--accent);cursor:pointer;min-height:32px}.lbadd:hover{background:#f6f2fa}
+.lbin{border:1px solid var(--accent)!important;border-radius:999px!important;min-height:32px!important;padding:3px 12px!important;font-size:13px;width:150px}
+.sortit .chips button{border:1px solid var(--line);font-weight:800}.sortit .chips button[aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.sortit .chips button[aria-pressed=true]::before{content:"✓ "}
+.sortit .tagrow input{border:1px dashed #cfc3df;border-radius:999px}
 </style>
 </head>
 <body>
@@ -316,6 +332,7 @@ body.m-nopics .side .li .e{display:none}
   <div class="list" id="list"></div>
   <div class="pub" id="pub"></div></div>
  </section>
+ <nav class="lblbar" id="lblBar" aria-label="Show timers for"></nav>
  <section class="box land" id="land" hidden></section>
  <section class="box pv" id="vPv"><div class="pvbar"><h2 id="pvName">Preview</h2><button class="btn pri sm" id="edOpen" aria-pressed="false" title="Open the editor"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit</button><button class="btn sm" id="edMode" aria-pressed="true" title="Tap a picture or word in the preview to change it"><span class="dot"></span>Tap to edit</button><a class="btn sm" id="run" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</a><button class="btn sm" id="copy">Personal link</button><button class="btn sm" id="printBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><path d="M7 14h10v7H7z"/></svg>Print</button></div>
   <div class="stage" id="stage"></div><p class="note" id="copied" style="min-height:1.2em"><span class="edhint">Tap any picture or word in the preview to change it.</span> Drag the timer to set the time. Use the buttons under it to try it.</p>
@@ -403,9 +420,17 @@ function getWho(){try{return JSON.parse(localStorage.getItem("td_visuals_who"))|
 function setWho(m){try{localStorage.setItem("td_visuals_who",JSON.stringify(m))}catch(e){}}
 function tagsOf(p){const t=p.tags||{};return{who:getWho()[p.id]||[],cls:t.cls||[],subj:t.subj||[]}}
 function setTags(p,k,arr){if(k==="who"){const m=getWho();if(arr.length)m[p.id]=arr;else delete m[p.id];setWho(m)}else{p.tags=Object.assign({},p.tags||{},{[k]:arr});save()}}
-function allTags(k){const S=new Set();L.forEach(p=>tagsOf(p)[k].forEach(v=>S.add(v)));return[...S].sort((a,b)=>a.localeCompare(b))}
+/* labels you made stay listed even before any timer uses them (kept in this browser only) */
+function getLbl(){try{return Object.assign({who:[],cls:[],subj:[]},JSON.parse(localStorage.getItem("vs:labels")||"{}"))}catch(e){return{who:[],cls:[],subj:[]}}}
+function setLbl(o){try{localStorage.setItem("vs:labels",JSON.stringify(o))}catch(e){}}
+function addLbl(k,v){const o=getLbl();if(!o[k].includes(v)){o[k].push(v);setLbl(o)}}
+function delLbl(k,v){const o=getLbl();o[k]=o[k].filter(x=>x!==v);setLbl(o);L.forEach(p=>{const c=tagsOf(p)[k];if(c.includes(v))setTags(p,k,c.filter(x=>x!==v))});save()}
+function allTags(k){const S=new Set(getLbl()[k]||[]);L.forEach(p=>tagsOf(p)[k].forEach(v=>S.add(v)));return[...S].sort((a,b)=>a.localeCompare(b))}
 const splitTag=f=>[f.slice(0,f.indexOf(":")),f.slice(f.indexOf(":")+1)];
 let tagF="";
+const LBI={who:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',cls:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5a7 7 0 0 1 4 6.5"/>',subj:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/>'};
+let lblAdding="";
+
 function hasTag(p,f){if(!f)return true;const[k,v]=splitTag(f);return tagsOf(p)[k].includes(v)}
 function autoTag(p){if(!tagF)return;const[k,v]=splitTag(tagF);setTags(p,k,[...new Set([...tagsOf(p)[k],v])])}
 /* list name: whoever opens the page can name their own list (kept in this browser) */
@@ -428,7 +453,7 @@ const KINDS=[["manual","⏱️","My timers"],["routine","🪜","My routines"],["
 function bankMeta(b){return `${SRC[b.source][1]}${b.source==="routine"?" · "+b.steps.length+" steps":b.min?" · "+b.min+" min":""}`}
 function drawList(){
  const tf=$("#tagF"),tg=TAGK.map(([k,e,n])=>{const a=allTags(k);return a.length?`<optgroup label="${e} ${n}">${a.map(v=>`<option value="${esc(k+":"+v)}">${e} ${esc(v)}</option>`).join("")}</optgroup>`:""}).join("");
- tf.innerHTML=`<option value="">📂 Everything</option>${tg}`;tf.value=tagF;if(tf.value!==tagF){tagF="";tf.value=""}tf.hidden=!tg;
+ tf.innerHTML=`<option value="">📂 Everything</option>${tg}`;tf.value=tagF;if(tf.value!==tagF){tagF="";tf.value=""}tf.hidden=true;drawLbl();
  const q=findQ.trim().toLowerCase(),hit=n=>!q||(n||"").toLowerCase().includes(q);
  const bar=(key,e,n,count,body)=>{const open=q?count>0:folds.has(key);if(q&&!count)return "";return `<button type="button" class="fold${land===key?" on":""}" data-fold="${esc(key)}" aria-expanded="${open}" title="Open this folder's page · the arrow opens or closes it here"><span class="ar">▶</span><span class="fe">${e}</span><span>${esc(n)}</span><span class="n">${count}</span></button>${open?`<div class="fbody">${body()}</div>`:""}`};
  let h="";
@@ -541,7 +566,7 @@ ${uses.includes("tokens")?`<div class="tokbox">
  let body="";
  if(edTab==="what")body=`<div class="grp"><h4>What it times</h4><div class="seg">${Object.entries(SRC).filter(([k])=>!(SHARE&&k==="day")).map(([k,[e,n]])=>`<button data-src="${k}" aria-pressed="${p.source===k}">${e} ${n}</button>`).join("")}</div><p class="note">${SRC[p.source][2]}</p></div>
   <div class="grp">${src}</div>
-  <details class="grp sortit"><summary><h4 style="display:inline">🗂️ Sort it</h4> <small class="note">(optional)</small></summary><p class="note">Put it under a ${TM.person}, a ${TM.group} or a ${TM.topic}${TM.sortEx}. Then pick one from the 📂 menu above your list to see just those.</p>${TAGK.map(([k,e,n,one])=>{const mine=tagsOf(p)[k];return `<div class="tagrow"><b>${e} ${n}</b><div class="chips">${allTags(k).map(v=>`<button data-tg="${k}" data-tv="${esc(v)}" aria-pressed="${mine.includes(v)}">${esc(v)}</button>`).join("")}<input type="text" data-tnew="${k}" placeholder="＋ New ${one}" maxlength="30" aria-label="Add a new ${one}"></div>${k==="who"?`<small class="note">${TM.Person} names stay in this browser only and are never published.</small>`:""}</div>`}).join("")}</details>`;
+  <div class="grp sortit"><h4>Labels</h4><p class="note">Tap a label to put this under it. Tap it again to take it off. The labels also show at the top of the page, so you can see just one ${TM.person}, ${TM.group} or ${TM.topic}.</p>${TAGK.map(([k,e,n,one])=>{const mine=tagsOf(p)[k];return `<div class="tagrow"><b>${n}</b><div class="chips">${allTags(k).map(v=>`<button data-tg="${k}" data-tv="${esc(v)}" aria-pressed="${mine.includes(v)}">${esc(v)}</button>`).join("")}<input type="text" data-tnew="${k}" placeholder="+ New ${one}" maxlength="30" aria-label="Add a new ${one}"></div>${k==="who"?`<small class="note">${TM.Person} names stay in this browser only and are never published.</small>`:""}</div>`}).join("")}</div>`;
  if(edTab==="look")body=`<div class="cur"><span>${ST.e||"⏱️"}</span><div><b>${esc(ST.n||"")}</b><small>${esc(ST.d||"")}</small></div></div>
   ${OPTS.trim()?`<div class="grp optsfirst"><h4>Options for ${esc(ST.n||"this look")}</h4>${OPTS}</div>`:""}
   <div class="grp"><h4>Picture size</h4><div class="szr"><span class="szl"><b>Pictures</b><small>Every picture in this timer: cards, steps, tokens, travelers</small></span><span style="font-size:13px">🖼️</span><input type="range" min="0.4" max="2" step="0.1" data-sz="picSize" value="${O.picSize}" aria-label="Picture size"><span style="font-size:24px">🖼️</span><output data-szo="picSize">${Math.round(O.picSize*100)}%</output></div><button class="btn sm gh" data-psr>Reset picture size</button></div>
@@ -581,7 +606,7 @@ function bindEd(){const p=P();const ed=$("#ed");
  $("#nm").oninput=e=>{p.name=e.target.value;save();drawList();$("#pvName").textContent=p.name||"Preview"};
  ed.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{edTab=b.dataset.tab;const eb=$("#ed .edbody");drawEd();if(eb)$("#ed .edbody").scrollTop=0});
  ed.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{const k=b.dataset.tg,v=b.dataset.tv,c=tagsOf(p)[k];setTags(p,k,c.includes(v)?c.filter(x=>x!==v):[...c,v]);drawList();drawEd()});
- ed.querySelectorAll("[data-tnew]").forEach(i=>i.onchange=()=>{const v=i.value.replace(/\s+/g," ").trim().slice(0,30);if(!v)return;const k=i.dataset.tnew;setTags(p,k,[...new Set([...tagsOf(p)[k],v])]);drawList();drawEd();const n=document.querySelector(`[data-tnew="${k}"]`);if(n)n.focus()});
+ ed.querySelectorAll("[data-tnew]").forEach(i=>i.onchange=()=>{const v=i.value.replace(/\s+/g," ").trim().slice(0,30);if(!v)return;const k=i.dataset.tnew;addLbl(k,v);setTags(p,k,[...new Set([...tagsOf(p)[k],v])]);drawList();drawEd();const n=document.querySelector(`[data-tnew="${k}"]`);if(n)n.focus()});
  ed.querySelectorAll("[data-font]").forEach(b=>{T.loadFont(b.dataset.font);b.onclick=()=>setOpt("textFont",b.dataset.font,true)});
  ed.querySelectorAll("[data-tcol]").forEach(b=>b.onclick=()=>setOpt("textColor",b.dataset.tcol,true));
  const tcc=ed.querySelector("[data-tcolc]");if(tcc)tcc.oninput=()=>setOpt("textColor",tcc.value,false);
@@ -1013,6 +1038,17 @@ function freshAsk(p,f){const old=document.getElementById("freshM");if(old)old.re
  m.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const k=b.dataset.f;close();if(k==="stay")return;const i=L.indexOf(p);if(i<0)return;
   if(k==="save"){const c=JSON.parse(JSON.stringify(p));c.id=T.uid();c.name=(p.name||"Timer")+" (my version)";delete c.bk;L.splice(i+1,0,c)}
   L[i]=f;save();if(live&&live.set)live.set(f);drawAll()})}
+/* ---------- label bar: All + every student, class and subject, with + buttons to add new ones ---------- */
+function drawLbl(){const B=$("#lblBar");if(!B)return;const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${LBI[k]}</svg>`;
+ let h=`<button class="lb" data-lbv="" aria-pressed="${!tagF}">All</button>`;
+ TAGK.forEach(([k])=>{const a=allTags(k);if(a.length)h+=`<span class="lbsep"></span>`+a.map(v=>{const on=tagF===k+":"+v;return `<span class="lbw"><button class="lb" data-lbv="${esc(k+":"+v)}" aria-pressed="${on}">${ic(k)}${esc(v)}</button>${on?`<button class="lbx" data-lbdel="${esc(k+":"+v)}" title="Remove this label" aria-label="Remove the label ${esc(v)}">×</button>`:""}</span>`}).join("")});
+ h+=`<span class="sp"></span>`+TAGK.map(([k,e,n,one])=>lblAdding===k?`<input class="lbin" data-lbnew="${k}" placeholder="New ${esc(one)}" maxlength="30" aria-label="Name of the new ${esc(one)}">`:`<button class="lbadd" data-lbadd="${k}">+ ${esc(one.charAt(0).toUpperCase()+one.slice(1))}</button>`).join("");
+ B.innerHTML=h;
+ B.querySelectorAll("[data-lbv]").forEach(b=>b.onclick=()=>{tagF=b.dataset.lbv;drawList();if(land)drawLand()});
+ B.querySelectorAll("[data-lbdel]").forEach(b=>b.onclick=()=>{const[k,v]=splitTag(b.dataset.lbdel);if(!confirm(`Remove the label "${v}"? Your timers stay. They just won't be under "${v}" anymore.`))return;delLbl(k,v);tagF="";drawList();drawEd();if(land)drawLand()});
+ B.querySelectorAll("[data-lbadd]").forEach(b=>b.onclick=()=>{lblAdding=b.dataset.lbadd;drawLbl();const i=B.querySelector("[data-lbnew]");if(i)i.focus()});
+ const ni=B.querySelector("[data-lbnew]");if(ni){let done=false;const fin=()=>{if(done)return;done=true;const v=ni.value.replace(/\s+/g," ").trim().slice(0,30),k=ni.dataset.lbnew;lblAdding="";if(v){addLbl(k,v);tagF=k+":"+v}drawList();drawEd();if(land)drawLand()};
+  ni.onkeydown=e=>{if(e.key==="Enter")fin();if(e.key==="Escape"){ni.value="";fin()}};ni.onblur=fin}}
 /* ---------- folder pages ---------- */
 function landLeave(){land=null;document.body.classList.remove("landmode");$("#land").hidden=true}
 function landShow(k){land=k;document.body.classList.add("landmode");$("#land").hidden=false;drawLand();drawList();if(innerWidth<760)$("#land").scrollIntoView({behavior:"smooth"})}
