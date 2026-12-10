@@ -200,6 +200,10 @@ body.cbfs.cblock main{grid-template-columns:1fr!important}
 body.cbfs.cblock #cbStage{--pic:min(34vh,340px);--fs:38px;--hs:26px}
 .cbprev [data-slot].chosen{outline:7px solid #2bb673!important;outline-offset:-7px;background:#eafaf1}
 @media(max-width:760px){body.cbfs main{grid-template-columns:1fr!important}body.cbfs #cbEd{grid-column:auto!important;margin-top:0}}
+.freshM{position:fixed;inset:0;z-index:900;background:rgba(29,22,38,.45);display:grid;place-items:center;padding:16px}
+.freshBox{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:16px;width:min(420px,100%);display:grid;gap:8px}
+.freshBox h2{margin:0;font:600 22px Fredoka,Nunito,sans-serif}.freshBox p{margin:0 0 4px;color:var(--mute)}
+.freshBox .btn{flex-direction:column;align-items:flex-start;text-align:left;width:100%;padding:8px 12px}.freshBox .btn small{font-weight:700;font-size:12.5px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -864,7 +868,18 @@ if(q.get("tab")==="choice")setMode("cb");if(["bottle","sensory"].includes(q.get(
 
 /* Start fresh: tap the visual that's already open → back to how main (the original) has it, or how it started (keeps its spot, folder tags and links) */
 function freshOf(p){const S=(Array.isArray(window.VS_MAIN_TIMERS)?window.VS_MAIN_TIMERS:[]).concat(Array.isArray(window.TD_TIMERS)?window.TD_TIMERS:[],T.STARTERS||[]);const st=S.find(x=>x.id===p.id);if(st)return JSON.parse(JSON.stringify(st));const bk=(T.BANK||[]).find(x=>x.name===(p.bk||p.name));if(bk){const c=T.fromBank(bk);c.id=p.id;return c}return{id:p.id,name:"New timer",emoji:"⏱️",source:"manual",min:5,label:"",pic:"⏱️",style:"wedge",opts:{}}}
-function startFresh(){if(document.body.classList.contains("lock"))return;const p=P();if(!p)return;const f=freshOf(p);if(p.tags)f.tags=p.tags;const sk=x=>{const c=Object.assign({},x);delete c.tags;delete c.bk;delete c.id;return JSON.stringify(c)};if(sk(f)===sk(p))return;const i=L.indexOf(p);if(!confirm(`Start fresh?\n\nThis puts "${p.name||"this visual"}" back to how it started and removes all the changes you made to it. Your other visuals stay as they are.`))return;if(i<0)return;L[i]=f;save();if(live&&live.set)live.set(f);drawAll()}
+function startFresh(){if(document.body.classList.contains("lock"))return;const p=P();if(!p)return;const f=freshOf(p);if(p.tags)f.tags=p.tags;const sk=x=>{const c=Object.assign({},x);delete c.tags;delete c.bk;delete c.id;return JSON.stringify(c)};if(sk(f)===sk(p))return;freshAsk(p,f)}
+/* asks before starting fresh: ✋ stay, 💾 save my changes as a copy then start fresh, or ↺ start fresh */
+function freshAsk(p,f){const old=document.getElementById("freshM");if(old)old.remove();const nm=esc(p.name||"this visual"),m=document.createElement("div");m.id="freshM";m.className="freshM";
+ m.innerHTML=`<div class="freshBox" role="dialog" aria-modal="true" aria-labelledby="freshH"><h2 id="freshH">${esc(p.emoji||"⏱️")} ${nm} is in use</h2><p>You changed this one. Do you want to start it over?</p>
+  <button class="btn" data-f="stay">✋ Stay<small>Keep it just how it is now</small></button>
+  <button class="btn yel" data-f="save">💾 Save a copy, then start fresh<small>Your version is kept as "${nm} (my version)"</small></button>
+  <button class="btn gh" data-f="reset">↺ Start fresh<small>Back to how it started. Your changes go away.</small></button></div>`;
+ document.body.appendChild(m);const close=()=>{m.remove();document.removeEventListener("keydown",esc1)},esc1=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",esc1);
+ m.onclick=e=>{if(e.target===m)close()};m.querySelector("[data-f=stay]").focus();
+ m.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const k=b.dataset.f;close();if(k==="stay")return;const i=L.indexOf(p);if(i<0)return;
+  if(k==="save"){const c=JSON.parse(JSON.stringify(p));c.id=T.uid();c.name=(p.name||"Timer")+" (my version)";delete c.bk;L.splice(i+1,0,c)}
+  L[i]=f;save();if(live&&live.set)live.set(f);drawAll()})}
 function drawAll(){drawList();drawEd();$("#pvName").textContent=P()?P().name||"Preview":"Preview";if(P()){if(!live)live=T.mount($("#stage"),P());else live.set(P())}else $("#stage").innerHTML="";updLinks()}
 drawAll();pubNote();
 })();
