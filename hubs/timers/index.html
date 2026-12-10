@@ -210,7 +210,7 @@ body.cbfs.cblock #cbStage{--pic:min(34vh,340px);--fs:38px;--hs:26px}
 /* ---------- v17 calmer layout (like the cookbook): line icons, quiet side menu, editor in a floating box ---------- */
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
 body{background:#f6f2fa}
-header{padding:12px 18px}header h1{font-size:24px}header>.note{display:none}
+header{padding:12px 18px}header h1{font-size:24px}header>.note,body.share header>.shonly{display:none!important}
 header .btn{border:0;background:transparent;box-shadow:none;color:var(--mute)}header .btn:hover,header .btn[aria-pressed=true]{background:#fff;color:var(--ink)}
 .topName{border:1px solid var(--line);box-shadow:none;border-radius:999px;padding:2px 14px}.topName h2{font-size:18px}
 .box{border:0;border-radius:18px;box-shadow:0 1px 2px rgba(29,22,38,.06),0 8px 24px rgba(29,22,38,.06)}
@@ -256,6 +256,9 @@ body.sideMin main{grid-template-columns:46px minmax(0,1fr)}body.sideMin.cbmode m
 /* the editor: a floating box. Drag the bar to move it, Smaller folds it up, double-tap the bar to put it back on the right */
 #ed{position:fixed;z-index:500;right:18px;top:84px;width:min(400px,calc(100vw - 16px));max-height:calc(100vh - 100px);display:none;flex-direction:column;padding:0;overflow:hidden;box-shadow:0 14px 40px rgba(29,22,38,.22),0 2px 6px rgba(29,22,38,.08)}
 body.edopen:not(.cbmode):not(.btmode):not(.pgmode):not(.setmode) #ed{display:flex}
+/* docked on the right (not moved): the page makes room for it so nothing hides under it */
+@media(min-width:1181px){body.edopen.eddock:not(.cbmode):not(.btmode):not(.pgmode):not(.setmode) main{padding-right:436px}}
+#ed{top:58px}
 #ed .edbar{display:flex;align-items:center;gap:6px;padding:8px 10px 8px 12px;border-bottom:1px solid var(--line);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:#fbf9fd}
 #ed .edbar:active{cursor:grabbing}
 #ed .edbar .grip{color:#b8aec6;display:flex}#ed .edbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
@@ -627,8 +630,9 @@ $("#stage").addEventListener("tdtimer:set",()=>{const p=P();if(!p||!live)return;
 
 /* ---------- the editor box: open/close, drag by its bar, Smaller, double-tap the bar to put it back ---------- */
 function edBar(t){return `<div class="edbar" title="Drag to move · double-tap to put it back"><span class="grip"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/></svg></span><b>${esc(t)}</b><button type="button" data-edmin>${$("#ed").classList.contains("min")?"Bigger":"Smaller"}</button><button type="button" data-edx>Close</button></div>`}
-function edShow(v){document.body.classList.toggle("edopen",v);const b=$("#edOpen");if(b)b.setAttribute("aria-pressed",v);try{localStorage.setItem("vs:edOpen",v?"1":"0")}catch(e){}}
+function edShow(v){document.body.classList.toggle("edopen",v);const b=$("#edOpen");if(b)b.setAttribute("aria-pressed",v);try{localStorage.setItem("vs:edOpen",v?"1":"0")}catch(e){}setTimeout(()=>window.dispatchEvent(new Event("resize")),30)}
 function edPlace(){const E=$("#ed");let ps=null;try{ps=JSON.parse(localStorage.getItem("vs:edPos")||"null")}catch(e){}
+ document.body.classList.toggle("eddock",!(ps&&innerWidth>760));
  if(ps&&innerWidth>760){E.style.left=Math.max(0,Math.min(innerWidth-120,ps.x))+"px";E.style.top=Math.max(0,Math.min(innerHeight-44,ps.y))+"px";E.style.right="auto"}else{E.style.left="";E.style.top="";E.style.right=""}}
 (function(){const E=$("#ed");let dg=null;
  try{const o=localStorage.getItem("vs:edOpen");edShow(o===null?innerWidth>1180:o==="1");if(localStorage.getItem("vs:edMin"))E.classList.add("min")}catch(e){edShow(innerWidth>1180)}
@@ -636,10 +640,10 @@ function edPlace(){const E=$("#ed");let ps=null;try{ps=JSON.parse(localStorage.g
  $("#edOpen").onclick=()=>edShow(!document.body.classList.contains("edopen"));
  E.addEventListener("click",e=>{if(e.target.closest("[data-edx]"))edShow(false);
   else if(e.target.closest("[data-edmin]")){const m=E.classList.toggle("min");e.target.textContent=m?"Bigger":"Smaller";try{localStorage.setItem("vs:edMin",m?"1":"")}catch(x){}}});
- E.addEventListener("dblclick",e=>{if(!e.target.closest(".edbar")||e.target.closest("button"))return;try{localStorage.removeItem("vs:edPos")}catch(x){}edPlace()});
+ E.addEventListener("dblclick",e=>{if(!e.target.closest(".edbar")||e.target.closest("button"))return;try{localStorage.removeItem("vs:edPos")}catch(x){}edPlace();window.dispatchEvent(new Event("resize"))});
  E.addEventListener("pointerdown",e=>{const bar=e.target.closest(".edbar");if(!bar||e.target.closest("button")||innerWidth<=760)return;const r=E.getBoundingClientRect();dg={dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};try{bar.setPointerCapture(e.pointerId)}catch(x){}});
- E.addEventListener("pointermove",e=>{if(!dg||e.pointerId!==dg.id)return;const x=Math.max(0,Math.min(innerWidth-120,e.clientX-dg.dx)),y=Math.max(0,Math.min(innerHeight-44,e.clientY-dg.dy));E.style.left=x+"px";E.style.top=y+"px";E.style.right="auto"});
- const up=e=>{if(!dg)return;dg=null;const r=E.getBoundingClientRect();try{localStorage.setItem("vs:edPos",JSON.stringify({x:Math.round(r.left),y:Math.round(r.top)}))}catch(x){}};
+ E.addEventListener("pointermove",e=>{if(!dg||e.pointerId!==dg.id)return;const x=Math.max(0,Math.min(innerWidth-120,e.clientX-dg.dx)),y=Math.max(0,Math.min(innerHeight-44,e.clientY-dg.dy));E.style.left=x+"px";E.style.top=y+"px";E.style.right="auto";document.body.classList.remove("eddock")});
+ const up=e=>{if(!dg)return;dg=null;const r=E.getBoundingClientRect();try{localStorage.setItem("vs:edPos",JSON.stringify({x:Math.round(r.left),y:Math.round(r.top)}))}catch(x){}window.dispatchEvent(new Event("resize"))};
  E.addEventListener("pointerup",up);E.addEventListener("pointercancel",up)})();
 let edMode=true;document.body.classList.add("edon");
 $("#edMode").onclick=()=>{edMode=!edMode;document.body.classList.toggle("edon",edMode);$("#edMode").setAttribute("aria-pressed",edMode);closePop()};
