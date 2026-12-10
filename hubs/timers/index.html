@@ -38,7 +38,8 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr) 400px;gap:16px;paddi
 .side input[type=search]{width:100%;border:2px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px;background:#fff;margin-bottom:6px}
 .topName{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:4px 12px;box-shadow:0 2px 0 var(--ink)}.topName h2{margin:0;font:600 22px Fredoka,Nunito,sans-serif;min-width:4ch;outline:none;border-bottom:2px dashed var(--line)}.topName h2:focus{border-bottom-color:var(--accent)}.topName .note{margin:0;font-size:12px}
 .land{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.land button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px;font-weight:900;font-size:14px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:58px}.land button small{color:var(--mute);font-size:12px;font-weight:800}.land button[aria-pressed=true]{border-color:var(--ink);background:var(--yel)}.land button.all{grid-column:1/-1}
-.listTg{display:block;width:100%;margin:0 0 8px;border:2px dashed var(--line);background:none;border-radius:12px;padding:6px;font-weight:900;color:var(--accent);cursor:pointer}
+.fold{display:flex;align-items:center;gap:8px;width:100%;border:2px solid var(--line);background:var(--soft,#f4f1ff);border-radius:12px;padding:7px 10px;font-weight:900;font-size:14px;text-align:left;cursor:pointer;min-height:42px}.fold .ar{display:inline-block;transition:transform .15s;color:var(--mute);width:12px}.fold[aria-expanded=true]{border-color:var(--ink);background:var(--yel,#ffe27a)}.fold[aria-expanded=true] .ar{transform:rotate(90deg)}.fold .n{margin-left:auto;font-size:12px;color:var(--mute);background:#fff;border-radius:99px;padding:1px 8px}.fbody{display:flex;flex-direction:column;gap:5px;padding:2px 0 6px 12px;border-left:3px solid var(--line);margin-left:10px}.fsec{font-size:12px;font-weight:900;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:8px 2px 0}.lib{display:flex;align-items:center;gap:6px}.lib .li{flex:1;min-width:0}.lib .add{flex:none;border:2px solid var(--line);background:#fff;border-radius:10px;font-weight:900;padding:4px 8px;min-height:36px;cursor:pointer}.lib .add.have{color:#2bb673;border-color:#2bb673}.lib .li.rm{border-style:dashed}
+.listTg[hidden]{display:none!important}.listTg{display:block;width:100%;margin:0 0 8px;border:2px dashed var(--line);background:none;border-radius:12px;padding:6px;font-weight:900;color:var(--accent);cursor:pointer}
 body.listShut #find,body.listShut #tagF,body.listShut #list,body.listShut #listTg{display:none!important}
 .kinds{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.kinds button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:900;min-height:32px}.kinds button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .li{padding:5px 8px}.li .e{font-size:22px}.li b{font-size:15px}
@@ -211,10 +212,10 @@ body.cbfs.cblock #cbStage{--pic:min(34vh,340px);--fs:38px;--hs:26px}
 </header>
 <main>
  <section class="box side"><button type="button" class="sideTg" id="sideTg" aria-expanded="true" title="Hide the side menu">◂ Hide menu</button><div class="modes" role="tablist" id="modes"></div>
-  <div id="setSide"><h2 style="margin:0 0 6px">⚙️ Settings</h2><p class="note">Choose the content, which tabs show, add your own tabs, hide looks you don't use, and lock settings with a staff PIN.</p></div><div id="pgSide"></div><div id="btSide"><h2 style="margin:0 0 6px">🧪 Sensory bottle</h2><p class="note">Build a calm-down bottle: pick the bottle, the liquid (how slow things fall) and the color, then drop in glitter, pom poms, beads, toys and more.</p><p class="note">Shake it, flip it, or drag it to move everything. It shows how long it takes to settle, so it works as a calm-down timer.</p><p class="note"><b>🔗 Personal link</b> opens just the bottle on a phone or tablet, and <b>📱 Tilt</b> lets them tip the device to move it.</p><a class="btn sm" href="../bottle/" target="_blank" rel="noopener">Open in its own tab ↗</a></div><div id="cbSide"></div><div id="visSide"><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="row" style="gap:6px"><button class="btn pri sm" id="new">＋ New</button><button class="btn yel sm" id="bankBtn">📚 Bank</button></span></div>
-  <div class="land" id="kinds"></div>
+  <div id="setSide"><h2 style="margin:0 0 6px">⚙️ Settings</h2><p class="note">Choose the content, which tabs show, add your own tabs, hide looks you don't use, and lock settings with a staff PIN.</p></div><div id="pgSide"></div><div id="btSide"><h2 style="margin:0 0 6px">🧪 Sensory bottle</h2><p class="note">Build a calm-down bottle: pick the bottle, the liquid (how slow things fall) and the color, then drop in glitter, pom poms, beads, toys and more.</p><p class="note">Shake it, flip it, or drag it to move everything. It shows how long it takes to settle, so it works as a calm-down timer.</p><p class="note"><b>🔗 Personal link</b> opens just the bottle on a phone or tablet, and <b>📱 Tilt</b> lets them tip the device to move it.</p><a class="btn sm" href="../bottle/" target="_blank" rel="noopener">Open in its own tab ↗</a></div><div id="cbSide"></div><div id="visSide"><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="row" style="gap:6px"><button class="btn pri sm" id="new">＋ New</button></span></div>
+  <div class="land" id="kinds" hidden></div>
   <input type="search" id="find" placeholder="Search" aria-label="Search my timers and routines">
-  <select id="tagF" aria-label="Show timers for a participant, crew or skill area" hidden></select><button type="button" class="listTg" id="listTg">▴ Hide the list</button>
+  <select id="tagF" aria-label="Show timers for a participant, crew or skill area" hidden></select><button type="button" class="listTg" id="listTg" hidden>▴ Close all folders</button>
   <div class="list" id="list"></div>
   <div class="pub" id="pub"></div></div>
  </section>
@@ -319,21 +320,34 @@ function autoTag(p){if(!tagF)return;const[k,v]=splitTag(tagF);setTags(p,k,[...ne
 })();
 const SRC={day:["🕒","By the clock","Follows your school day (the Day wheel plan)."],manual:["⏱️","Quick timer","Pick minutes, then Start, Pause, +1 min."],routine:["🪜","Routine","A few steps, each with its own minutes."]};
 
-/* All / Timers / Routines is a landing: tap one to open the list, tap it again (or ▴ Hide) to tuck the list away. Remembered in this browser. */
-let listOpen=false;try{listOpen=localStorage.getItem("vs:listOpen")==="1"}catch(e){}
-function setListOpen(v){listOpen=v;document.body.classList.toggle("listShut",!v);try{localStorage.setItem("vs:listOpen",v?"1":"")}catch(e){}}
-setListOpen(listOpen);
-$("#listTg").onclick=()=>{setListOpen(false);drawList()};
-const KINDS=[["all","All"],["manual","⏱️ Timers"],["routine","🪜 Routines"],["day","🕒 Clock"]].filter(([k])=>!(SHARE&&k==="day"));
+/* The list is a set of folder bars: your own timers, routines and clock visuals, then the ready-made ones (what used to be the Bank), grouped.
+   Every bar starts closed; tap a bar to open or close it. Which bars are open is remembered in this browser. Searching opens every bar with a match. */
+let folds=new Set();try{folds=new Set(JSON.parse(localStorage.getItem("vs:folds"))||[])}catch(e){}
+const saveFolds=()=>{try{localStorage.setItem("vs:folds",JSON.stringify([...folds]))}catch(e){}};
+document.body.classList.remove("listShut");
+$("#listTg").onclick=()=>{folds.clear();saveFolds();drawList()};
+const KINDS=[["manual","⏱️","My timers"],["routine","🪜","My routines"],["day","🕒","Clock"]].filter(([k])=>!(SHARE&&k==="day"));
+function bankMeta(b){return `${SRC[b.source][1]}${b.source==="routine"?" · "+b.steps.length+" steps":b.min?" · "+b.min+" min":""}`}
 function drawList(){
- const cnt=k=>L.filter(p=>k==="all"||p.source===k).length;
- $("#kinds").innerHTML=KINDS.map(([k,n])=>`<button data-kind="${k}" class="${k==="all"?"all":""}" aria-pressed="${listOpen&&kindF===k}" aria-expanded="${listOpen&&kindF===k}">${k==="all"?"🗂️ All":n}<small>${cnt(k)} ${listOpen&&kindF===k?"· tap to hide":"· tap to show"}</small></button>`).join("");
- document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{const k=b.dataset.kind;if(listOpen&&kindF===k)setListOpen(false);else{kindF=k;setListOpen(true)}drawList()});
  const tf=$("#tagF"),tg=TAGK.map(([k,e,n])=>{const a=allTags(k);return a.length?`<optgroup label="${e} ${n}">${a.map(v=>`<option value="${esc(k+":"+v)}">${e} ${esc(v)}</option>`).join("")}</optgroup>`:""}).join("");
  tf.innerHTML=`<option value="">📂 Everything</option>${tg}`;tf.value=tagF;if(tf.value!==tagF){tagF="";tf.value=""}tf.hidden=!tg;
- const q=findQ.toLowerCase(),shown=L.filter(p=>(kindF==="all"||p.source===kindF)&&hasTag(p,tagF)&&(!q||(p.name||"").toLowerCase().includes(q)));
- $("#list").innerHTML=shown.map(p=>`<button class="li" data-id="${p.id}" aria-current="${p.id===cur}"><span class="e">${esc(p.emoji||"⏱️")}</span><span><b>${esc(p.name||"Untitled")}</b><small>${esc((T.STYLES[p.style]||{}).n||"")}</small></span></button>`).join("")||`<p class="note">${tagF?`Nothing for ${esc(splitTag(tagF)[1])} yet. Tap ＋ New or 📚 Bank and it goes here.`:L.length?"Nothing matches.":"Nothing yet. Tap 📚 Bank for ready-made ones."}</p>`;
- document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{cur=b.dataset.id;drawAll();if(innerWidth<760)$(".pv").scrollIntoView({behavior:"smooth"})});
+ const q=findQ.trim().toLowerCase(),hit=n=>!q||(n||"").toLowerCase().includes(q);
+ const bar=(key,e,n,count,body)=>{const open=q?count>0:folds.has(key);if(q&&!count)return "";return `<button type="button" class="fold" data-fold="${esc(key)}" aria-expanded="${open}"><span class="ar">▶</span><span>${e}</span><span>${esc(n)}</span><span class="n">${count}</span></button>${open?`<div class="fbody">${body()}</div>`:""}`};
+ let h="";
+ KINDS.forEach(([k,e,n])=>{const mine=L.filter(p=>p.source===k);if(k==="day"&&!mine.length)return;const its=mine.filter(p=>hasTag(p,tagF)&&hit(p.name));
+  h+=bar("m:"+k,e,n,its.length,()=>its.map(p=>`<button class="li" data-id="${p.id}" aria-current="${p.id===cur}"><span class="e">${esc(p.emoji||"⏱️")}</span><span><b>${esc(p.name||"Untitled")}</b><small>${esc((T.STYLES[p.style]||{}).n||"")}</small></span></button>`).join("")||`<p class="note" style="margin:4px 0">${tagF?`Nothing for ${esc(splitTag(tagF)[1])} yet.`:"Nothing yet."} Tap ＋ New, or open a ready-made folder below and tap ＋.</p>`)});
+ const BK=T.BANK.filter(b=>!(VSS.hideBank||[]).includes(b.g)&&!(SHARE&&b.source==="day")),have=new Set(L.map(p=>p.name)),G=[...new Set(BK.map(b=>b.g))];
+ let bh="";G.forEach(g=>{const its=BK.filter(b=>b.g===g&&hit(b.name));
+  bh+=bar("b:"+g,"📁",g,its.length,()=>its.map(b=>{const i=T.BANK.indexOf(b),hv=have.has(b.name);return `<div class="lib"><button class="li rm" data-try="${i}" title="Tap to try it in the preview"><span class="e">${esc(b.emoji)}</span><span><b>${esc(b.name)}</b><small>${bankMeta(b)}</small></span></button><button class="add ${hv?"have":""}" data-add="${i}" title="${hv?"Already in your list · tap to add another copy":"Add to my list"}" aria-label="${hv?"Add another copy of":"Add"} ${esc(b.name)}">${hv?"✓":"＋"}</button></div>`}).join("")+(its.length>1?`<button class="btn sm gh" data-addall="${esc(g)}" style="align-self:flex-start">＋ Add all ${its.length}</button>`:""))});
+ if(bh)h+=`<div class="fsec">📚 Ready-made</div>`+bh;
+ $("#list").innerHTML=h||`<p class="note">Nothing matches.</p>`;
+ $("#listTg").hidden=!folds.size||!!q;
+ const L2=$("#list");
+ L2.querySelectorAll("[data-fold]").forEach(b=>b.onclick=()=>{if(q)return;const k=b.dataset.fold;folds.has(k)?folds.delete(k):folds.add(k);saveFolds();drawList()});
+ L2.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{cur=b.dataset.id;drawAll();if(innerWidth<760)$(".pv").scrollIntoView({behavior:"smooth"})});
+ L2.querySelectorAll("[data-try]").forEach(b=>b.onclick=()=>{const t=T.fromBank(T.BANK[+b.dataset.try]);if(!live)live=T.mount($("#stage"),t);else live.set(t);$("#pvName").textContent="Trying: "+t.name;if(innerWidth<760)$(".pv").scrollIntoView({behavior:"smooth"})});
+ L2.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const t=T.fromBank(T.BANK[+b.dataset.add]);L.push(t);autoTag(t);cur=t.id;folds.add("m:"+t.source);saveFolds();save();edTab="what";drawAll()});
+ L2.querySelectorAll("[data-addall]").forEach(b=>b.onclick=()=>{const g=b.dataset.addall;BK.filter(x=>x.g===g&&hit(x.name)).forEach(x=>{if(!have.has(x.name)){const t=T.fromBank(x);L.push(t);autoTag(t);folds.add("m:"+t.source)}});saveFolds();save();drawList()});
 }
 $("#find").oninput=e=>{findQ=e.target.value;drawList()};
 $("#tagF").onchange=e=>{tagF=e.target.value;drawList()};
@@ -342,7 +356,7 @@ function setOpt(k,v,redraw){const p=P();p.opts=p.opts||{};p.opts[k]=v;save();ref
 function refresh(full){drawList();if(full)drawEd();if(live)live.set(P());updLinks()}
 
 function openBank(){$("#bankM").hidden=false;drawBank();$("#bankX").focus()}
-function closeBank(){$("#bankM").hidden=true;$("#bankBtn").focus()}
+function closeBank(){$("#bankM").hidden=true}
 $("#bankM").onclick=e=>{if(e.target.id==="bankM")closeBank()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bankM").hidden)closeBank()});
 function drawBank(){
@@ -523,8 +537,8 @@ function packT(p){try{const b=btoa(unescape(encodeURIComponent(JSON.stringify(p)
 function updLinks(){const p=P();if(!p)return;const base=location.href.split(/[?#]/)[0],pk=packT(p);const u=new URL(base);u.searchParams.set("run",p.id);if(SHARE)u.searchParams.set("share","1");$("#run").href=u.toString()+pk;
  const s=new URL(base);s.searchParams.set("run",p.id);s.searchParams.set("lock","1");try{const pn=window.VS&&VS.get().pin;if(pn)s.searchParams.set("k",pn)}catch(e){}if(SHARE)s.searchParams.set("share","1");$("#copy").dataset.url=s.toString()+pk}
 $("#copy").onclick=()=>{const u=$("#copy").dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#copied").textContent=`✓ ${TM.link} copied. They only see the timer, not the Studio.`}).catch(()=>prompt("Copy this link:",u))};
-$("#bankBtn").onclick=openBank;
-$("#new").onclick=()=>{edTab="what";const p={id:T.uid(),name:"New timer",emoji:"⏱️",source:"manual",min:5,label:"",pic:"⏱️",style:"wedge",opts:{}};L.push(p);autoTag(p);cur=p.id;save();drawAll();$("#nm").select()};
+
+$("#new").onclick=()=>{edTab="what";const p={id:T.uid(),name:"New timer",emoji:"⏱️",source:"manual",min:5,label:"",pic:"⏱️",style:"wedge",opts:{}};L.push(p);autoTag(p);cur=p.id;folds.add("m:manual");saveFolds();save();drawAll();$("#nm").select()};
 function pubNote(s){const g=T.gh();const el=$("#pub");
  if(s==="busy")el.textContent="⏳ Publishing to every device…";
  else if(s==="ok")el.textContent="✅ Published. Every device gets your timers in a minute or two.";
